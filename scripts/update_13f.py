@@ -100,6 +100,9 @@ def http_get(url: str, headers=None, data=None, retries: int = 3) -> bytes:
                 return resp.read()
         except urllib.error.HTTPError as e:
             last = e
+            if e.code == 403:
+                body = e.read(300).decode("utf-8", "replace").replace("\n", " ")
+                last = f"HTTP 403 (UA={UA!r}) {body}"
             if e.code in (403, 404):  # 재시도해도 같은 결과
                 break
             time.sleep(2 * (attempt + 1))
