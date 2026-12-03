@@ -6,7 +6,7 @@ GitHub Actions 에서 실행한다(SEC 도메인 접근 필요).
     python scripts/update_13f.py
 
 환경변수
-    SEC_USER_AGENT     SEC 요청 헤더. "이름 이메일" 형식 권장 (기본값은 저장소 이름)
+    SEC_USER_AGENT     SEC 요청 헤더. SEC 정책상 "이름 이메일" 형식이 필요하다 (없으면 403)
     OPENFIGI_API_KEY   (선택) CUSIP -> 티커 변환 속도 향상
 """
 import json
@@ -25,7 +25,7 @@ OUT_PATH = ROOT / "data" / "13f.json"
 CUSIP_CACHE = ROOT / "data" / "cusip_map.json"
 SYMBOL_DIR = ROOT / "data" / "symbols"
 
-UA = os.environ.get("SEC_USER_AGENT") or "nq-report github.com/vx1224/nq-report"
+UA = os.environ.get("SEC_USER_AGENT") or "nq-report vx1224@users.noreply.github.com"
 TOP_HOLDINGS = 40  # 화면에 쓰는 매니저별 상위 보유 종목 수
 DIFF_POOL = 100  # 분기 비교에 쓰는 상위 종목 수 (현재 ∪ 직전)
 TOP_MOVES = 25  # 매니저별 저장할 매매 건수
