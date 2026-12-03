@@ -1,0 +1,40 @@
+name: Update 13F Holdings
+
+on:
+  schedule:
+    - cron: "17 21 * * *" # 매일 1회 (13F는 분기마다 갱신)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-13f:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch 13F filings from SEC EDGAR
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}
+        run: python scripts/update_13f.py
+
+      - name: Commit and push if data changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/13f.json data/cusip_map.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update 13f.json"
+            for i in 1 2 3; do git pull --rebase origin main && git push && break || sleep 5; done
+          fi

@@ -172,9 +172,31 @@ def quote_from_close(close) -> dict | None:
     def ma(n):
         return round(float(close.rolling(n).mean().iloc[-1]), 2) if len(close) >= n else None
 
+    def ret(n):
+        """n 거래일 전 종가 대비 등락률(%). 데이터가 모자라면 None."""
+        if len(close) <= n:
+            return None
+        base = float(close.iloc[-1 - n])
+        return round((price - base) / base * 100, 2) if base > 0 else None
+
+    def ytd():
+        try:
+            last_year = close.index[-1].year - 1
+            prior = close[close.index.year == last_year]
+            base = float(prior.iloc[-1]) if len(prior) else None
+        except Exception:
+            base = None
+        return round((price - base) / base * 100, 2) if base and base > 0 else None
+
+    first = float(window.iloc[0])
     return {
         "p": round(price, 2),
         "chg": round((price - prev) / prev * 100, 2) if prev else 0.0,
+        "w1": ret(5),
+        "m1": ret(21),
+        "m6": ret(126),
+        "ytd": ytd(),
+        "y1": round((price - first) / first * 100, 2) if len(window) >= 200 and first > 0 else None,
         "ma20": ma(20),
         "ma60": ma(60),
         "ma120": ma(120),
