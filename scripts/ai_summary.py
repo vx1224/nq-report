@@ -25,7 +25,19 @@ MARKET_PATH = Path("data/market_data.json")
 UNIVERSE_PATH = Path("data/universe.json")
 OUTPUT_PATH = Path("data/ai_summary.json")
 
-API_URL = "https://models.github.ai/inference/chat/completions"
+API_URLS = [
+    "https://models.github.ai/inference/chat/completions",
+    "https://models.inference.ai.azure.com/chat/completions",  # 예전 주소 (같은 GITHUB_TOKEN 사용)
+]
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """POST 가 리다이렉트되면 본문 없는 GET 으로 바뀌어 엉뚱한 응답을 받으므로 따라가지 않는다."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise RuntimeError(f"리다이렉트 {code} → {newurl}")
+
+
+_opener = urllib.request.build_opener(_NoRedirect)
 # 앞의 모델이 안 되면 다음 모델로 넘어간다. MODELS 환경변수로 바꿀 수 있다 (쉼표로 구분).
 DEFAULT_MODELS = ["openai/gpt-4.1-mini", "openai/gpt-4o-mini"]
 MAX_ATTEMPTS = 3  # 검증 실패 시 다시 요청하는 횟수
@@ -194,17 +206,26 @@ SYSTEM_PROMPT = """너는 한국 개인투자자를 위한 미국 증시 시황 
 
 def call_model(model: str, messages: list, token: str) -> str:
     body = json.dumps({"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 900}).encode()
-    req = urllib.request.Request(API_URL, data=body, method="POST", headers={
-        "Authorization": f"Bearer {token}", "Content-Type": "application/json",
-        "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "nq-report-ai-summary"})
-    with urllib.request.urlopen(req, timeout=90) as r:
-        status, ctype, raw = r.status, r.headers.get("Content-Type", ""), r.read().decode("utf-8", errors="replace")
-    try:
-        data = json.loads(raw)
-        return data["choices"][0]["message"]["content"]
-    except Exception as e:
-        raise RuntimeError(f"예상과 다른 응답 (HTTP {status}, {ctype}, {len(raw)}자): {raw[:200]!r}") from e
+    errs = []
+    for url in API_URLS:
+        m = model if "github.ai" in url else model.split("/")[-1]  # 예전 주소는 'gpt-4o-mini' 처럼 접두어 없이
+        req = urllib.request.Request(url, data=json.dumps({**json.loads(body), "model": m}).encode(), method="POST", headers={
+            "Authorization": f"Bearer {token}", "Content-Type": "application/json",
+            "Accept": "application/json", "User-Agent": "nq-report-ai-summary"})
+        try:
+            with _opener.open(req, timeout=90) as r:
+                status, ctype, raw = r.status, r.headers.get("Content-Type", ""), r.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as e:
+            errs.append(f"{url} HTTP {e.code}: {e.read().decode(errors='replace')[:200]}")
+            continue
+        except Exception as e:
+            errs.append(f"{url}: {e}")
+            continue
+        try:
+            return json.loads(raw)["choices"][0]["message"]["content"]
+        except Exception:
+            errs.append(f"{url} 예상과 다른 응답 (HTTP {status}, {ctype}): {raw[:120]!r}")
+    raise RuntimeError(" / ".join(errs))
 
 
 def parse_json(text: str) -> dict:
