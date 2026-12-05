@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-05 04:50:54 UTC",
+  "updated_at_utc": "2026-12-05 05:50:26 UTC",
   "session": "closed",
   "indices": {
     "sp500_spot": {
@@ -35,12 +35,12 @@
     "nasdaq_futures": {
       "symbol": "NQ=F",
       "session": "closed",
-      "price": 26925.0,
-      "change_pct": -2.64,
-      "ma20": 27185.5,
-      "ma60": 29026.55,
-      "ma120": 29230.96,
-      "rsi14": 43.15
+      "price": 26937.75,
+      "change_pct": -2.6,
+      "ma20": 27186.14,
+      "ma60": 29026.77,
+      "ma120": 29231.07,
+      "rsi14": 43.22
     },
     "qqq": {
       "symbol": "QQQ",
