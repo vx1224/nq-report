@@ -16,7 +16,7 @@
         extend: {
           fontFamily: {
             sans: ['Pretendard Variable', 'Pretendard', '-apple-system', 'Malgun Gothic', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+            mono: ['JetBrains Mono', 'Pretendard Variable', 'Pretendard', 'monospace'],
           },
           colors: {
             // 중립 그래파이트 램프: 파란 기가 도는 기본 gray 를 대체
@@ -86,7 +86,7 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- 1. 상단 헤더 & 상태 바 -->
-  <header class="sticky top-0 z-40 border-b border-gray-800/80 bg-[#141415]">
+  <header class="lg:sticky lg:top-0 z-40 border-b border-gray-800/80 bg-[#141415]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <!-- 타이틀 & 라이브 인디케이터 -->
