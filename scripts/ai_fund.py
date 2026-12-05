@@ -78,6 +78,8 @@ SYSTEM_PROMPT = (
     + "\n".join(f"- {k}: {v}" for k, v in AGENTS.items())
     + "\n\nReturn ONLY a JSON object with exactly these keys: " + ", ".join(AGENTS)
     + ". Each value: {\"signal\": \"bullish\"|\"neutral\"|\"bearish\", \"confidence\": 0-100 integer, "
+      "\"summary\": \"one-line Korean verdict, max 30 characters, no numbers\", "
+      "\"key_metrics\": [2-3 short Korean labels with the exact figures this investor relied on, e.g. \"ROE 117%\", \"PER 14.9\", \"3개월 -39.6%\"], "
       "\"reasoning\": \"2-3 sentences in Korean, in that investor's voice, citing the specific figures used\"}. "
       "Disagreement between investors is expected; judge each strictly by his own philosophy."
 )
@@ -218,6 +220,8 @@ def pead_signal(t: str, closes: pd.DataFrame, as_of: date) -> dict:
         value = max(-1.0, min(1.0, 0.6 * math.tanh(surprise / 15) + 0.4 * math.tanh(drift * 6)))
         sig = "bullish" if value > 0.1 else "bearish" if value < -0.1 else "neutral"
         return {**base, "value": round(value, 3), "signal": sig, "abstained": False,
+                "summary": f"{when.month}/{when.day} 실적 발표, {age}일 경과",
+                "metrics": [f"EPS 서프 {surprise:+.1f}%", f"발표 후 {drift * 100:+.1f}%"],
                 "reasoning": f"{when} 실적 발표: EPS 서프라이즈 {surprise:+.1f}%, 발표 후 주가 {drift * 100:+.1f}% ({age}일 경과)."}
     except Exception as exc:
         return {**base, "value": 0.0, "signal": "neutral", "abstained": True, "reasoning": f"실적 데이터 없음: {exc}"[:200]}
@@ -259,7 +263,10 @@ def parse_views(text: str) -> dict:
         conf = float(v.get("confidence", -1))
         if sig not in SIGN or not 0 <= conf <= 100:
             raise ValueError(f"{a} 형식 오류")
-        out[a] = {"signal": sig, "confidence": round(conf), "reasoning": str(v.get("reasoning", "")).strip()[:1200]}
+        km = v.get("key_metrics") if isinstance(v.get("key_metrics"), list) else []
+        out[a] = {"signal": sig, "confidence": round(conf), "reasoning": str(v.get("reasoning", "")).strip()[:1200],
+                  "summary": str(v.get("summary", "")).strip()[:60],
+                  "metrics": [str(x).strip()[:24] for x in km if str(x).strip()][:3]}
     return out
 
 
@@ -294,7 +301,8 @@ def decide(universe: list[str], closes: pd.DataFrame, as_of: date):
             v = (views or {}).get(a)
             if v:
                 signals.append({"strategy": "legends", "agent": a, "t": t, "value": round(SIGN[v["signal"]] * v["confidence"] / 100, 3),
-                                "signal": v["signal"], "confidence": v["confidence"], "abstained": False, "reasoning": v["reasoning"]})
+                                "signal": v["signal"], "confidence": v["confidence"], "abstained": False, "reasoning": v["reasoning"],
+                                "summary": v["summary"], "metrics": v["metrics"]})
             else:
                 signals.append({"strategy": "legends", "agent": a, "t": t, "value": 0.0, "signal": "neutral",
                                 "confidence": None, "abstained": True, "reasoning": "AI 호출 실패로 판단을 보류했습니다."})

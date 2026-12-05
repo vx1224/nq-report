@@ -128,14 +128,30 @@
   .hf-chart svg { width: 100%; height: 220px; display: block; }
   .hf-legend { display: flex; gap: 14px; padding: 0 14px 10px; font-size: 11.5px; color: var(--mute); }
   .hf-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
-  .why { padding: 0 14px 12px; }
-  .why .it { border-top: 1px solid var(--line); padding: 10px 0; line-height: 1.65; }
-  .why .it b { margin-right: 6px; }
-  .why .it p { margin: 4px 0 0; color: #cfcfd6; white-space: pre-wrap; }
+  .why { padding: 0 14px 6px; }
+  .cons { padding: 0 14px 10px; }
+  .cons .stack { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--panel2); }
+  .cons .stack span { display: block; height: 100%; }
+  .cons .meta { margin-top: 6px; color: var(--mute); font-size: 12px; }
+  .ag { display: grid; grid-template-columns: 128px 58px 92px minmax(0, 1fr); gap: 12px; align-items: start; padding: 11px 0; border-top: 1px solid var(--line); }
+  .ag .who { font-weight: 600; padding-top: 2px; }
+  .ag .pl { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 3px 0; width: 52px; text-align: center; border-radius: 5px; }
+  .pl.buy { background: rgba(47,191,113,.16); color: var(--up); } .pl.sell { background: rgba(239,77,77,.16); color: var(--down); } .pl.neu, .pl.na { background: var(--panel2); color: var(--mute); }
+  .ag .cb { padding-top: 5px; } .ag .cb .tr { height: 5px; border-radius: 3px; background: var(--panel2); overflow: hidden; } .ag .cb .tr i { display: block; height: 100%; }
+  .ag .cb small { display: block; margin-top: 3px; color: var(--mute); font-size: 11px; }
+  .ag .kc { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 5px; background: var(--panel2); border: 1px solid var(--line); color: #cfcfd6; margin: 0 4px 5px 0; font-variant-numeric: tabular-nums; }
+  .ag .one { line-height: 1.55; }
+  .ag .mr { color: var(--accent); font-size: 11.5px; margin-left: 6px; cursor: pointer; background: none; border: 0; padding: 0; }
+  .ag .full { display: none; margin-top: 6px; color: var(--mute); line-height: 1.65; white-space: pre-wrap; }
+  .ag.open .full { display: block; }
+  .ag.quant .who, .ag.quant .one { color: var(--mute); font-weight: 400; }
   .ai-card .badge.err { color: var(--down); border-color: #6b2a2a; }
 
   @media (max-width: 1100px) { .grid-home { grid-template-columns: minmax(0, 1fr); } .two { grid-template-columns: 1fr; } }
   @media (max-width: 800px) {
+    .ag { grid-template-columns: 1fr auto; gap: 6px 10px; }
+    .ag .cb { display: none; }
+    .ag > div:last-child { grid-column: 1 / -1; }
     .shell { grid-template-columns: 1fr; }
     nav.side { position: fixed; top: 52px; left: 0; width: 230px; background: var(--bg); z-index: 40; transform: translateX(-100%); transition: transform .2s; height: calc(100vh - 52px); }
     nav.side.open { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.5); }
@@ -565,6 +581,41 @@ function hfChart(hist) {
     <text x="${P.l}" y="${H - 5}" fill="#9a9aa6" font-size="11">${esc(hist[0].d)}</text><text x="${W - P.r}" y="${H - 5}" fill="#9a9aa6" font-size="11" text-anchor="end">${esc(hist[hist.length - 1].d)}</text>
   </svg></div>`;
 }
+const SIG_RANK = { bullish: 0, neutral: 1, bearish: 2 };
+const firstSentence = (t) => { const m = String(t || '').split(/(?<=[.!?])\s+/)[0] || ''; return m.length > 70 ? m.slice(0, 68) + '…' : m; };
+function guessMetrics(text) {
+  const re = /(선행 PER|PER|PBR|PEG(?: 비율)?|ROE|FCF|잉여현금흐름|부채비율|유동비율|영업이익률|순이익률|매출 성장률|순이익 성장률|베타|3개월(?:간)?(?: 수익률)?|12개월(?: 수익률)?|52주 고점 대비|목표가 상승여력)[^\d+\-]{0,8}([+\-−]?[\d][\d.,]*\s?(?:%|배|억 달러)?)/g;
+  const out = [], seen = new Set(); let m;
+  while ((m = re.exec(text || '')) && out.length < 3) { const k = m[1].replace(/ 비율$/, '').replace(/간$/, ''); if (seen.has(k)) continue; seen.add(k); out.push(`${k} ${m[2].replace(/배$/, '')}`); }
+  return out;
+}
+function hfWhy(sel, items, weight) {
+  if (!items.length) return `<div class="card" style="margin-top:14px" id="hfWhy"><div class="card-h">${esc(sel)} 판단 근거</div><div class="note">이 종목에 대한 신호가 없습니다.</div></div>`;
+  const ai = items.filter((s) => s.strategy !== 'earnings-drift'), quant = items.filter((s) => s.strategy === 'earnings-drift');
+  const live = ai.filter((s) => !s.abstained);
+  const cnt = { bullish: 0, neutral: 0, bearish: 0 }; live.forEach((s) => { cnt[s.signal] = (cnt[s.signal] || 0) + 1; });
+  const n = live.length || 1, avg = live.reduce((a, s) => a + (Number(s.value) || 0), 0) / n;
+  ai.sort((a, b) => (a.abstained - b.abstained) || (SIG_RANK[a.signal] - SIG_RANK[b.signal]) || ((b.confidence || 0) - (a.confidence || 0)));
+  const row = (s, isQuant) => {
+    const v = Number(s.value) || 0, cls = s.abstained ? 'na' : s.signal === 'bullish' ? 'buy' : s.signal === 'bearish' ? 'sell' : 'neu';
+    const label = s.abstained ? '보류' : HF_SIG[s.signal] || '중립';
+    const strength = isQuant ? Math.min(100, Math.abs(v) * 100) : (s.confidence || 0);
+    const barColor = s.abstained ? 'transparent' : v > 0 ? 'var(--up)' : v < 0 ? 'var(--down)' : '#6b6b75';
+    const metrics = (s.metrics && s.metrics.length ? s.metrics : guessMetrics(s.reasoning)).slice(0, 3);
+    const one = s.summary || firstSentence(s.reasoning) || (s.abstained ? '데이터 부족 등으로 판단을 보류했습니다.' : '');
+    const first = String(s.reasoning || '').split(/(?<=[.!?])\s+/)[0] || '';
+    const rest = s.summary || first.length > 70 ? String(s.reasoning || '') : String(s.reasoning || '').slice(first.length).trim();
+    const hasMore = !!rest && rest.trim() !== one.trim();
+    return `<div class="ag${isQuant ? ' quant' : ''}"><div class="who">${esc(agentKo(s.agent))}</div><div><span class="pl ${cls}">${label}</span></div>
+      <div class="cb"><div class="tr"><i style="width:${strength.toFixed(0)}%;background:${barColor}"></i></div><small>${isQuant ? (v > 0 ? '+' : '') + v.toFixed(2) : s.abstained ? '-' : '확신 ' + Math.round(strength)}</small></div>
+      <div>${metrics.map((k) => `<span class="kc">${esc(k)}</span>`).join('')}<div class="one">${esc(one)}${hasMore ? '<button class="mr" data-more="1">더보기</button>' : ''}</div>${hasMore ? `<div class="full">${esc(rest)}</div>` : ''}</div></div>`;
+  };
+  const pct = (k) => (live.length ? (cnt[k] / live.length) * 100 : 0);
+  return `<div class="card" style="margin-top:14px" id="hfWhy"><div class="card-h"><span>${esc(sel)} 판단 근거</span><span class="mute" style="font-weight:400;font-size:11.5px">최종 비중 ${isNum(weight) ? (weight * 100).toFixed(1) + '%' : '0%'} · 표에서 종목을 누르면 바뀝니다</span></div>
+    <div class="cons"><div class="stack"><span style="width:${pct('bullish')}%;background:var(--up)"></span><span style="width:${pct('neutral')}%;background:#55555f"></span><span style="width:${pct('bearish')}%;background:var(--down)"></span></div>
+    <div class="meta">거장 ${ai.length}명 중 매수 ${cnt.bullish} · 중립 ${cnt.neutral} · 매도 ${cnt.bearish}${ai.length - live.length ? ` · 보류 ${ai.length - live.length}` : ''} · 평균 확신도 ${avg >= 0 ? '+' : ''}${avg.toFixed(2)}</div></div>
+    <div class="why">${ai.map((s) => row(s, false)).join('')}${quant.map((s) => row(s, true)).join('')}</div></div>`;
+}
 function guruCount(t) {
   if (!f13Ready()) return null;
   return S.f13.managers.filter((mg) => mg.top.some((h) => h.t === t)).length;
@@ -601,10 +652,7 @@ function viewHf() {
       ${tickers.map((t) => { const gc = guruCount(t); return `<tr class="click" data-hft="${esc(t)}"><td class="nm"><b>${esc(t)}</b><small>${esc(u[t]?.n || skipped[t] || '')}</small></td>${agents.map((a) => `<td style="text-align:center">${sigCell(get(t, a), t)}</td>`).join('')}<td class="num">${isNum(fw[t]) ? fmtPct(fw[t] * 100, false) : '<span class="mute">0%</span>'}</td><td class="num">${gc == null ? '-' : gc ? gc + '명' : '<span class="mute">0</span>'}</td></tr>`; }).join('')}
     </tbody></table></div>`;
     const sel = S.hfTicker && tickers.includes(S.hfTicker) ? S.hfTicker : tickers[0];
-    const items = dec.signals.filter((s) => s.t === sel);
-    whyHtml = `<div class="card" style="margin-top:14px" id="hfWhy"><div class="card-h"><span>${esc(sel)} 에이전트별 판단 근거</span><span class="mute" style="font-weight:400;font-size:11.5px">표에서 종목을 누르면 바뀝니다</span></div><div class="why">
-      ${items.length ? items.map((s) => `<div class="it"><b>${esc(agentKo(s.agent))}</b>${sigCell(s, sel)}<span class="mute" style="margin-left:6px">${esc(s.strategy)}</span><p>${esc(s.reasoning || (s.abstained ? '데이터 부족 등으로 판단을 보류했습니다.' : '근거 없음'))}</p></div>`).join('') : '<div class="note">이 종목에 대한 신호가 없습니다.</div>'}
-    </div></div>`;
+    whyHtml = hfWhy(sel, dec.signals.filter((s) => s.t === sel), fw[sel]);
   }
 
   const pos = h.positions || [];
@@ -626,7 +674,7 @@ function viewHf() {
       <div class="card"><div class="card-h">현재 보유</div><div class="tbl-wrap">${posHtml}</div></div>
       <div class="card"><div class="card-h">최근 체결</div><div class="tbl-wrap">${trHtml}</div></div>
     </div>`;
-  $('#view').onclick = (e) => { const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  $('#view').onclick = (e) => { const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; } const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
 }
 
 /* ---------------------------------------------------------------- 검색 */
