@@ -121,6 +121,19 @@
   .back { margin-bottom: 12px; }
   .pill { display: inline-block; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; margin: 1px 3px 1px 0; font-size: 11.5px; }
 
+  /* AI 헤지펀드 */
+  .sig { display: inline-block; min-width: 46px; padding: 3px 6px; border-radius: 5px; font-size: 11.5px; font-weight: 600; text-align: center; cursor: pointer; }
+  .sig.na { background: var(--panel2); color: var(--mute); cursor: default; }
+  .hf-chart { padding: 0 14px 10px; }
+  .hf-chart svg { width: 100%; height: 220px; display: block; }
+  .hf-legend { display: flex; gap: 14px; padding: 0 14px 10px; font-size: 11.5px; color: var(--mute); }
+  .hf-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  .why { padding: 0 14px 12px; }
+  .why .it { border-top: 1px solid var(--line); padding: 10px 0; line-height: 1.65; }
+  .why .it b { margin-right: 6px; }
+  .why .it p { margin: 4px 0 0; color: #cfcfd6; white-space: pre-wrap; }
+  .ai-card .badge.err { color: var(--down); border-color: #6b2a2a; }
+
   @media (max-width: 1100px) { .grid-home { grid-template-columns: minmax(0, 1fr); } .two { grid-template-columns: 1fr; } }
   @media (max-width: 800px) {
     .shell { grid-template-columns: 1fr; }
@@ -155,6 +168,9 @@
     <a href="#gurus" data-v="gurus">거장 포트폴리오</a>
     <a href="#common" data-v="common">공통 보유종목</a>
     <hr />
+    <h4>AI 헤지펀드</h4>
+    <a href="#aihf" data-v="aihf">AI 모의투자 펀드</a>
+    <hr />
     <h4>기타</h4>
     <a href="index.html">기존 테마 리포트 ↗</a>
   </nav>
@@ -166,7 +182,7 @@
 /* ---------------------------------------------------------------- 상태 */
 const S = {
   uni: [], quotes: {}, idx: {}, updated: '', f13: null,
-  ai: null, sel: null, theme: '전체', sortKey: 'mc', sortDir: -1, page: 1, topTab: 'down_gain',
+  ai: null, hf: null, hfTicker: null, sel: null, theme: '전체', sortKey: 'mc', sortDir: -1, page: 1, topTab: 'down_gain',
   gPage: 1, gQuery: '', gSort: 'aum', tradeBuy: 'buy', tradeSell: 'sell', heatBy: 'sector',
 };
 const PAGE_SIZE = 20;
@@ -218,6 +234,7 @@ async function loadMarket() {
   if (!S.sel && S.uni.length) S.sel = [...S.uni].sort((a, b) => b.mc - a.mc)[0].s;
 }
 async function load13f() { S.f13 = await getJson('data/13f.json', true); }
+async function loadHf() { S.hf = await getJson('data/hedge_fund.json', true); }
 
 /* ---------------------------------------------------------------- 차트 */
 function drawChart() {
@@ -519,6 +536,99 @@ function viewCommon() {
     </tbody></table></div></div>`;
 }
 
+/* ---------------------------------------------------------------- AI 헤지펀드 (virattt/ai-hedge-fund) */
+const HF_DISCLAIMER = 'github.com/virattt/ai-hedge-fund(aihf)의 LLM 투자 거장 에이전트와 계량 모델이 매일 미국장 마감 후 모의투자 펀드를 운용한 결과입니다. 실제 주문은 나가지 않는 가상 매매이며, AI 의견은 틀릴 수 있고 투자 권유가 아닙니다. 투자 판단의 책임은 본인에게 있습니다.';
+const HF_AGENT = { buffett: '워런 버핏', munger: '찰리 멍거', graham: '벤저민 그레이엄', lynch: '피터 린치', druckenmiller: '스탠리 드러켄밀러', pead: '실적 모멘텀(PEAD)' };
+const HF_SIG = { bullish: '매수', bearish: '매도', neutral: '중립' };
+const agentKo = (a) => HF_AGENT[a] || a;
+function sigCell(s, t) {
+  if (!s) return '<span class="sig na">-</span>';
+  if (s.abstained) return `<span class="sig na" data-hft="${esc(t)}" title="판단 보류">보류</span>`;
+  const v = Number(s.value) || 0;
+  const label = HF_SIG[s.signal] || (v > 0 ? '매수' : v < 0 ? '매도' : '중립');
+  const conf = isNum(s.confidence) ? ` ${Math.round(s.confidence)}` : ` ${v > 0 ? '+' : ''}${v.toFixed(2)}`;
+  return `<span class="sig" data-hft="${esc(t)}" style="background:${s.signal === 'neutral' || v === 0 ? 'var(--panel2)' : heatColor(v * 100, 100)};color:#fff" title="확신도 ${esc(s.confidence ?? v)}">${label}${conf}</span>`;
+}
+function hfChart(hist) {
+  if (!hist || hist.length < 2) return '<div class="note">기록이 2일 이상 쌓이면 수익률 차트가 표시됩니다.</div>';
+  const f0 = hist[0].nav, b0 = hist[0].bench;
+  const fund = hist.map((h) => (h.nav / f0 - 1) * 100), bench = hist.map((h) => (b0 ? (h.bench / b0 - 1) * 100 : 0));
+  const all = fund.concat(bench); let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
+  const W = 800, H = 220, P = { l: 44, r: 10, t: 10, b: 22 };
+  const x = (i) => P.l + (i / (hist.length - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
+  const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${P.l - 6}" y="${y(v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${v.toFixed(1)}%</text><line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2d2d34" />`).join('');
+  return `<div class="hf-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${ticks}
+    <line x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}" stroke="#55555f" stroke-dasharray="3 3" />
+    <path d="${path(bench)}" fill="none" stroke="#9a9aa6" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+    <path d="${path(fund)}" fill="none" stroke="#4f8cff" stroke-width="2.2" vector-effect="non-scaling-stroke" />
+    <text x="${P.l}" y="${H - 5}" fill="#9a9aa6" font-size="11">${esc(hist[0].d)}</text><text x="${W - P.r}" y="${H - 5}" fill="#9a9aa6" font-size="11" text-anchor="end">${esc(hist[hist.length - 1].d)}</text>
+  </svg></div>`;
+}
+function guruCount(t) {
+  if (!f13Ready()) return null;
+  return S.f13.managers.filter((mg) => mg.top.some((h) => h.t === t)).length;
+}
+function viewHf() {
+  const h = S.hf;
+  if (!h || !h.fund) {
+    const why = h && h.last_error ? `<br /><span class="down">마지막 실행 오류: ${esc(h.last_error)}</span>` : '';
+    $('#view').innerHTML = `<div class="card"><div class="card-h">AI 모의투자 펀드</div><div class="empty">아직 펀드 데이터가 없습니다.<br />GitHub 저장소 Settings → Secrets 에 <b>FINANCIAL_DATASETS_API_KEY</b> 와 LLM 키(<b>GEMINI_API_KEY</b> 등)를 넣고<br />Actions → <b>AI Hedge Fund (paper)</b> 워크플로를 실행하면 만들어집니다.${why}</div></div>`;
+    return;
+  }
+  const sm = h.summary || {}, dec = h.decision, mand = h.mandate || {};
+  const badge = h.status === 'ok' ? '<span class="badge ok">정상</span>' : `<span class="badge err" title="${esc(h.last_error || '')}">업데이트 실패</span>`;
+  const bench = mand.benchmark || '벤치마크';
+  const strip = [
+    ['순자산(NAV)', fmtPrice(sm.nav)],
+    ['누적 수익률', fmtPct(sm.return_pct)],
+    [`${esc(bench)} 같은 기간`, fmtPct(sm.bench_return_pct)],
+    ['초과 수익', isNum(sm.return_pct) && isNum(sm.bench_return_pct) ? fmtPct(sm.return_pct - sm.bench_return_pct) : '-'],
+    ['운용 일수', `${h.sessions || 0}일`],
+  ].map(([l, v]) => `<div class="card idx"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+
+  let decHtml = '<div class="note">아직 매매 판단이 없습니다. 리밸런싱 주기(' + esc(mand.rebalance || '') + ')가 돌아오면 에이전트 의견이 표시됩니다.</div>';
+  let whyHtml = '';
+  if (dec) {
+    const agents = [...new Set(dec.signals.map((s) => s.agent))];
+    const tickers = [...new Set([...(h.universe || []), ...dec.signals.map((s) => s.t)])];
+    const get = (t, a) => dec.signals.find((s) => s.t === t && s.agent === a);
+    const fw = dec.final_weights || {};
+    tickers.sort((a, b) => (fw[b] || 0) - (fw[a] || 0) || a.localeCompare(b));
+    const u = byTicker();
+    const skipped = Object.fromEntries((dec.skipped || []).map((k) => [k.t, k.reason]));
+    decHtml = `<div class="tbl-wrap"><table><thead><tr><th>종목</th>${agents.map((a) => `<th style="text-align:center">${esc(agentKo(a))}</th>`).join('')}<th class="num">최종 비중</th><th class="num" title="13F 상위 보유 기준">거장 보유</th></tr></thead><tbody>
+      ${tickers.map((t) => { const gc = guruCount(t); return `<tr class="click" data-hft="${esc(t)}"><td class="nm"><b>${esc(t)}</b><small>${esc(u[t]?.n || skipped[t] || '')}</small></td>${agents.map((a) => `<td style="text-align:center">${sigCell(get(t, a), t)}</td>`).join('')}<td class="num">${isNum(fw[t]) ? fmtPct(fw[t] * 100, false) : '<span class="mute">0%</span>'}</td><td class="num">${gc == null ? '-' : gc ? gc + '명' : '<span class="mute">0</span>'}</td></tr>`; }).join('')}
+    </tbody></table></div>`;
+    const sel = S.hfTicker && tickers.includes(S.hfTicker) ? S.hfTicker : tickers[0];
+    const items = dec.signals.filter((s) => s.t === sel);
+    whyHtml = `<div class="card" style="margin-top:14px" id="hfWhy"><div class="card-h"><span>${esc(sel)} 에이전트별 판단 근거</span><span class="mute" style="font-weight:400;font-size:11.5px">표에서 종목을 누르면 바뀝니다</span></div><div class="why">
+      ${items.length ? items.map((s) => `<div class="it"><b>${esc(agentKo(s.agent))}</b>${sigCell(s, sel)}<span class="mute" style="margin-left:6px">${esc(s.strategy)}</span><p>${esc(s.reasoning || (s.abstained ? '데이터 부족 등으로 판단을 보류했습니다.' : '근거 없음'))}</p></div>`).join('') : '<div class="note">이 종목에 대한 신호가 없습니다.</div>'}
+    </div></div>`;
+  }
+
+  const pos = h.positions || [];
+  const posHtml = pos.length ? `<table><thead><tr><th>종목</th><th class="num">수량</th><th class="num">평가가</th><th class="num">평가액</th><th class="num">비중</th></tr></thead><tbody>${pos.map((p) => `<tr><td><b>${esc(p.t)}</b></td><td class="num">${p.shares.toLocaleString()}</td><td class="num">${fmtPrice(p.mark)}</td><td class="num">${fmtUsd(p.value)}</td><td class="num">${isNum(p.weight_pct) ? p.weight_pct.toFixed(1) + '%' : '-'}</td></tr>`).join('')}
+    <tr><td class="mute">현금</td><td></td><td></td><td class="num">${fmtUsd(sm.cash)}</td><td class="num mute">${isNum(sm.cash) && sm.nav ? (sm.cash / sm.nav * 100).toFixed(1) + '%' : '-'}</td></tr></tbody></table>` : '<div class="note">보유 종목이 없습니다 (전액 현금).</div>';
+  const tr = h.trades || [];
+  const trHtml = tr.length ? `<table><thead><tr><th>날짜</th><th>종목</th><th>구분</th><th class="num">수량</th><th class="num">체결가</th></tr></thead><tbody>${tr.slice(0, 20).map((f) => `<tr><td class="mute">${esc(f.d)}</td><td><b>${esc(f.t)}</b></td><td class="${f.side === 'buy' ? 'up' : 'down'}">${f.side === 'buy' ? '매수' : '매도'}</td><td class="num">${Number(f.qty).toLocaleString()}</td><td class="num">${fmtPrice(f.price)}</td></tr>`).join('')}</tbody></table>` : '<div class="note">아직 체결된 매매가 없습니다. 판단은 다음 장 마감 가격에 체결됩니다.</div>';
+
+  $('#view').innerHTML = `<div class="note" style="padding-top:0">${esc(HF_DISCLAIMER)}</div>
+    <div class="card ai-card"><div class="card-h"><span>AI 모의투자 펀드 · ${esc(mand.name || h.fund)}</span>${badge}</div>
+      <div class="note" style="padding-top:0">시작 ${esc(sm.since || h.created || '-')} · 마지막 세션 ${esc(sm.session || '-')} · 리밸런싱 ${esc(mand.rebalance || '-')} · 모델 ${esc(h.llm_model || '-')} · 업데이트 ${esc(kst(h.updated_at_utc))}${h.halted ? ` · <span class="down">거래 중지: ${esc(h.halted)}</span>` : ''}${h.status !== 'ok' && h.last_error ? `<br /><span class="down">마지막 실행 오류: ${esc(h.last_error)}</span>` : ''}<br />
+      전략: ${(mand.strategies || []).map((s) => `<span class="pill">${esc(s.name)} ${Math.round((s.weight || 0) * 100)}% · ${s.models.map(agentKo).map(esc).join(', ')}</span>`).join('')}</div></div>
+    <div class="strip">${strip}</div>
+    <div class="card" style="margin-bottom:14px"><div class="card-h">누적 수익률 <span class="mute" style="font-weight:400">펀드 vs ${esc(bench)}</span></div>
+      <div class="hf-legend"><span><i style="background:#4f8cff"></i>AI 펀드</span><span><i style="background:#9a9aa6"></i>${esc(bench)}</span></div>${hfChart(h.nav_history)}</div>
+    <div class="card"><div class="card-h">에이전트 판단 <span class="mute" style="font-weight:400">${dec ? esc(dec.as_of) + ' 장 마감 기준 · 숫자는 확신도(0~100)' : ''}</span></div>${decHtml}</div>
+    ${whyHtml}
+    <div class="two" style="margin-top:14px">
+      <div class="card"><div class="card-h">현재 보유</div><div class="tbl-wrap">${posHtml}</div></div>
+      <div class="card"><div class="card-h">최근 체결</div><div class="tbl-wrap">${trHtml}</div></div>
+    </div>`;
+  $('#view').onclick = (e) => { const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+}
+
 /* ---------------------------------------------------------------- 검색 */
 function setupSearch() {
   const input = $('#q'), box = $('#sugg');
@@ -540,14 +650,14 @@ function route() {
   $('#side').classList.remove('open');
   $('#view').onclick = null;
   window.scrollTo(0, 0);
-  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon }[v] || viewMarket)();
+  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, aihf: viewHf }[v] || viewMarket)();
 }
 window.addEventListener('hashchange', route);
 $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
 
 (async function init() {
   setupSearch();
-  await Promise.all([loadMarket(), load13f()]);
+  await Promise.all([loadMarket(), load13f(), loadHf()]);
   route();
   setInterval(async () => { await loadMarket(); if ((location.hash || '#market').startsWith('#market') && !document.activeElement?.closest?.('.search')) { renderTable(); renderTop(); renderThemeHeat(); } }, 5 * 60 * 1000);
 })();

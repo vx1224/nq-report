@@ -1,0 +1,62 @@
+name: AI Hedge Fund (paper)
+
+on:
+  schedule:
+    - cron: "43 22 * * 1-5" # 미국장 마감 후 (한국 시간 화~토 오전 7시 43분)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ai-hedge-fund
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ai-hedge-fund (aihf)
+        run: pip install "aihf==2.7.2"
+
+      - name: Restore data / LLM cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.hedge-fund/cache
+          key: aihf-cache-${{ github.run_id }}
+          restore-keys: aihf-cache-
+
+      - name: Advance paper fund and export dashboard JSON
+        env:
+          PYTHONUTF8: "1"
+          FINANCIAL_DATASETS_API_KEY: ${{ secrets.FINANCIAL_DATASETS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          HEDGE_FUND_LLM_MODEL: ${{ vars.HEDGE_FUND_LLM_MODEL }}
+          HF_UNIVERSE: ${{ vars.HF_UNIVERSE }}
+        run: python scripts/ai_hedge_fund.py
+
+      - name: Commit and push ledger + JSON
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f data/hedge_fund.json ] || exit 0
+          git add data/hedge_fund.json
+          [ -d aihf/paper ] && git add aihf/paper
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update ai hedge fund"
+            for i in 1 2 3; do git pull --rebase origin main && git push && break || sleep 5; done
+          fi
