@@ -5,24 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NASDAQ & US Big Tech AI 자동 분석 터미널</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            sans: ['Pretendard Variable', 'Pretendard', '-apple-system', 'Malgun Gothic', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
+            // 중립 그래파이트 램프: 파란 기가 도는 기본 gray 를 대체
+            gray: {50:'#fafafa',100:'#f4f4f5',200:'#e4e4e7',300:'#d4d4d8',400:'#a1a1a6',500:'#85858b',600:'#5c5c62',700:'#3a3a3e',800:'#2a2a2d',900:'#19191b',950:'#0f0f10'},
+            // 장식용 보조색은 하나의 강조색(blue)으로 통일
+            cyan: {50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a',950:'#172554'}, indigo: {50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a',950:'#172554'}, violet: {50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a',950:'#172554'},
             terminal: {
-              bg: '#0b0f19',
-              card: '#111827',
-              cardHover: '#161f33',
-              border: '#1f2937',
+              bg: '#141415',
+              card: '#19191b',
+              cardHover: '#232325',
+              border: '#2a2a2d',
               accent: '#3b82f6',
             }
           }
@@ -32,24 +37,27 @@
   </script>
   <style>
     body {
-      background-color: #0b0f19;
+      background-color: #141415;
       color: #f3f4f6;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Malgun Gothic', sans-serif;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
     }
+    .font-mono { font-variant-numeric: tabular-nums; }
     /* 커스텀 스크롤바 */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #0b0f19;
+      background: #141415;
     }
     ::-webkit-scrollbar-thumb {
-      background: #1f2937;
+      background: #2a2a2d;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #374151;
+      background: #3a3a3e;
     }
     /* 슬라이더 커스텀 */
     input[type="range"] {
@@ -57,7 +65,7 @@
       appearance: none;
       height: 6px;
       border-radius: 9999px;
-      background: #1f2937;
+      background: #2a2a2d;
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
@@ -68,15 +76,7 @@
       border-radius: 50%;
       background: #3b82f6;
       cursor: pointer;
-      border: 2px solid #0b0f19;
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
-    }
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-    }
-    .animate-pulse-dot {
-      animation: pulse-dot 2s infinite ease-in-out;
+      border: 2px solid #141415;
     }
   </style>
 </head>
@@ -86,14 +86,14 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- 1. 상단 헤더 & 상태 바 -->
-  <header class="sticky top-0 z-40 border-b border-gray-800/80 bg-[#0b0f19]/90 backdrop-blur-md">
+  <header class="sticky top-0 z-40 border-b border-gray-800/80 bg-[#141415]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <!-- 타이틀 & 라이브 인디케이터 -->
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-9 h-9 rounded-lg bg-gray-800 border border-white/10 flex items-center justify-center">
+              <svg class="w-[18px] h-[18px] text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
               </svg>
             </div>
@@ -101,7 +101,7 @@
               <div class="flex items-center gap-2">
                 <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">NASDAQ & US Big Tech AI 자동 분석 터미널</h1>
                 <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                   AI 엔진 가동중
                 </span>
               </div>
@@ -148,12 +148,12 @@
           <button
             id="reanalyze-btn"
             onclick="runReanalysis()"
-            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white shadow-lg shadow-blue-600/20 transition cursor-pointer"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white transition cursor-pointer"
           >
             <svg id="reanalyze-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span id="reanalyze-text">실시간 AI 재분석 실행</span>
+            <span id="reanalyze-text">AI 재분석</span>
           </button>
         </div>
       </div>
@@ -175,12 +175,11 @@
       </div>
 
       <!-- 나스닥(QQQ) & S&P 500 핵심 이슈 & 3단계 기간별 방향성 예측 카드 -->
-      <div class="bg-[#111827] border border-gray-800/90 rounded-2xl p-4 sm:p-6 shadow-xl">
+      <div class="bg-[#19191b] border border-gray-800/90 rounded-2xl p-4 sm:p-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-gray-800">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">MARKET PULSE & DIRECTION</span>
-              <h2 class="text-base sm:text-lg font-bold text-white">나스닥(NQ/QQQ) · S&P 500(ES) 핵심 이슈 & 기간별 방향성 예측</h2>
+                            <h2 class="text-base sm:text-lg font-bold text-white">나스닥(NQ/QQQ) · S&P 500(ES) 핵심 이슈 & 기간별 방향성 예측</h2>
             </div>
             <p class="text-xs sm:text-sm text-gray-400 mt-1" id="market-headline-summary">
               AI 섹터 단기 조정 이후 선물 시장(NQ +2.81%, ES +1.96%) 중심의 강한 반발 매수세 유입 · 비AI 가치주 방어력 및 2027년 실적 성장 모멘텀 주목
@@ -201,11 +200,11 @@
 
     <!-- 3. Section 2 & 3: 개별 종목 분석 (🔥 지금 핫한 주식 vs 🗂️ 테마별 대표 대기업) & AI 딥다이브 패널 -->
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-  <div class="xl:col-span-7 xl:self-start bg-[#111827] border border-gray-800/90 rounded-2xl p-4 sm:p-6 shadow-xl space-y-5" id="deep-dive-panel">
+  <div class="xl:col-span-7 xl:self-start bg-[#19191b] border border-gray-800/90 rounded-2xl p-4 sm:p-6 space-y-5" id="deep-dive-panel">
         <!-- JS로 선택된 종목 상세 렌더링 -->
       </div>
       <!-- 좌측/상단: 개별 종목 뷰 컨테이너 (7컬럼) -->
-      <div class="xl:col-span-5 h-full bg-[#111827] border border-gray-800/90 rounded-2xl overflow-hidden shadow-xl">
+      <div class="xl:col-span-5 h-full bg-[#19191b] border border-gray-800/90 rounded-2xl overflow-hidden">
         <!-- 상단 보기 모드 전환 헤더 -->
         <div class="p-4 sm:p-5 border-b border-gray-800 space-y-3.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -224,14 +223,14 @@
                 onclick="switchViewMode('HOT')"
                 class="view-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow transition cursor-pointer flex items-center gap-1.5"
               >
-                <span>🔥 지금 핫한 주식</span>
+                <span>지금 핫한 주식</span>
               </button>
               <button
                 data-mode="THEMES"
                 onclick="switchViewMode('THEMES')"
                 class="view-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer flex items-center gap-1.5"
               >
-                <span>🗂️ 테마별 대표 대기업</span>
+                <span>테마별 대표 대기업</span>
               </button>
             </div>
           </div>
@@ -289,7 +288,7 @@
     </section>
 
     <!-- 4. Section 4: 내 서버에서 실제 데이터로 구동하기 (Full-Stack 아키텍처 & 코드 가이드) -->
-    <section class="bg-[#111827] border border-gray-800/90 rounded-2xl overflow-hidden shadow-xl">
+    <section class="bg-[#19191b] border border-gray-800/90 rounded-2xl overflow-hidden">
       <button
         id="toggle-dev-guide"
         onclick="toggleDevGuide()"
@@ -309,7 +308,7 @@
         </span>
       </button>
 
-      <div id="dev-guide-content" class="hidden border-t border-gray-800 p-5 space-y-4 bg-[#0d1322]">
+      <div id="dev-guide-content" class="hidden border-t border-gray-800 p-5 space-y-4 bg-[#141415]">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div class="p-3.5 rounded-xl bg-gray-900/90 border border-gray-800">
             <span class="text-blue-400 font-bold block mb-1">1. 패키지 설치</span>
@@ -325,7 +324,7 @@
           </div>
         </div>
 
-        <div class="relative rounded-xl bg-[#080b12] border border-gray-800 overflow-hidden">
+        <div class="relative rounded-xl bg-[#0f0f10] border border-gray-800 overflow-hidden">
           <div class="flex items-center justify-between px-4 py-2.5 bg-gray-900/90 border-b border-gray-800">
             <span class="text-xs font-mono text-gray-300">server.py — 실시간 나스닥·빅테크 데이터 수집 및 Gemini JSON 분석 API</span>
             <button
@@ -1218,8 +1217,8 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
         .map((item) => {
           const isFutures = item.id.includes('fut');
           return `
-            <div class="bg-[#111827] border ${
-              isFutures ? 'border-cyan-500/35 bg-gradient-to-b from-[#111827] to-cyan-950/15' : 'border-gray-800/90'
+            <div class="bg-[#19191b] border ${
+              isFutures ? 'border-blue-500/30' : 'border-gray-800/90'
             } rounded-2xl p-4 hover:border-gray-700 transition">
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${item.badgeColor}">${item.badge}</span>
@@ -1230,7 +1229,7 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
                 </span>
               </div>
               <div class="text-xs font-medium text-gray-400 mt-1">${item.label}</div>
-              <div class="text-xl sm:text-2xl font-extrabold font-mono text-white mt-0.5 tracking-tight">${item.value}</div>
+              <div class="text-xl sm:text-2xl font-semibold font-mono text-white mt-0.5 tracking-tight">${item.value}</div>
               <div class="text-[11px] text-gray-400 mt-1.5 truncate">${item.sub}</div>
             </div>
           `;
@@ -1241,7 +1240,7 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
       macroContainer.innerHTML = macroIndicators
         .map(
           (item) => `
-          <div class="bg-[#111827]/80 border border-gray-800/80 rounded-xl px-4 py-3 hover:border-gray-700 transition">
+          <div class="bg-[#19191b]/80 border border-gray-800/80 rounded-xl px-4 py-3 hover:border-gray-700 transition">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-medium text-gray-400">${item.label}</span>
               <span class="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded ${
@@ -1297,8 +1296,8 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
                 <!-- 방향성 예측 & 목표 지수 밴드 하이라이트 박스 -->
                 <div class="p-3 rounded-xl border ${style.dirBox} mb-3">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-extrabold text-white">${card.directionLabel}</span>
-                    <span class="text-base font-mono font-extrabold">${card.directionArrow}</span>
+                    <span class="text-sm font-semibold text-white">${card.directionLabel}</span>
+                    <span class="text-base font-mono font-semibold">${card.directionArrow}</span>
                   </div>
                   <div class="text-xs font-mono font-semibold mt-1 text-gray-100">${card.targetBand}</div>
                   <div class="text-[11px] opacity-85 mt-0.5">${card.expectedReturn}</div>
@@ -1398,7 +1397,7 @@ const preTag = stock.isPremarket ? ' (PRE)' : '';
                       <span class="font-mono font-bold text-white">${stock.ticker}</span>
                       ${
                         stock.isHot
-                          ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">🔥 HOT</span>'
+                          ? '<span class="text-[10px] px-1.5 py-0.2 rounded text-rose-300 border border-rose-500/30 font-medium">화제</span>'
                           : ''
                       }
                       <span class="text-[10px] px-1.5 py-0.2 rounded bg-gray-800 text-gray-300">${stock.theme}</span>
@@ -1573,7 +1572,7 @@ const preTag = stock.isPremarket ? ' (PRE)' : '';
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-gray-800/80">
                 <div>
                   <div class="flex items-center gap-2">
-                    <span class="text-base">${metaInfo.icon}</span>
+                    
                     <h3 class="text-sm sm:text-base font-bold text-white">${metaInfo.title}</h3>
                     <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-gray-800 text-gray-300">${allThemeStocks.length}종목</span>
                   </div>
@@ -1605,14 +1604,14 @@ const preTag = stock.isPremarket ? ' (PRE)' : '';
                         onclick="selectTicker('${stock.ticker}')"
                         class="p-3.5 rounded-xl border cursor-pointer transition ${
                           isSelected
-                            ? 'bg-blue-600/15 border-blue-500/60 shadow-lg shadow-blue-500/10'
-                            : 'bg-[#111827] border-gray-800 hover:border-gray-700'
+                            ? 'bg-blue-600/15 border-blue-500/60'
+                            : 'bg-[#19191b] border-gray-800 hover:border-gray-700'
                         }"
                       >
                         <div class="flex items-start justify-between gap-2">
                           <div>
                             <div class="flex items-center gap-1.5">
-                              <span class="font-mono font-extrabold text-sm text-white">${stock.ticker}</span>
+                              <span class="font-mono font-semibold text-sm text-white">${stock.ticker}</span>
                               ${
                                 stock.isHot
                                   ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold">HOT</span>'
@@ -1779,7 +1778,7 @@ function editStockTheme(ticker) {
       }
 
       panel.innerHTML = `
-      <div class="mt-4 rounded-xl border border-gray-800 bg-[#0d1322] p-3">
+      <div class="mt-4 rounded-xl border border-gray-800 bg-[#141415] p-3">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-semibold text-cyan-300">TradingView 실시간 차트 · ${stock.ticker}</span>
           <span class="text-[11px] text-gray-400">일봉(D) · KST</span>
@@ -1790,7 +1789,7 @@ function editStockTheme(ticker) {
         <div class="flex items-start justify-between gap-3 pb-4 border-b border-gray-800">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xl font-extrabold font-mono text-white">${stock.ticker}</span>
+              <span class="text-xl font-semibold font-mono text-white">${stock.ticker}</span>
               <span class="text-xs px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold">${stock.theme}</span>
               <span class="text-xs px-2 py-0.5 rounded-md bg-gray-800 text-gray-300">${stock.sector}</span>
             </div>
@@ -1814,7 +1813,7 @@ function editStockTheme(ticker) {
             <span class="inline-block px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}">
               ${meta.label}
             </span>
-            <div class="text-lg font-extrabold font-mono text-white mt-1">${compScore}<span class="text-xs text-gray-400 font-normal"> / 100</span></div>
+            <div class="text-lg font-semibold font-mono text-white mt-1">${compScore}<span class="text-xs text-gray-400 font-normal"> / 100</span></div>
           </div>
         </div>
 
@@ -1883,7 +1882,7 @@ function editStockTheme(ticker) {
               <span class="font-mono ${rsiColor}">RSI ${stock.rsi}</span>
             </div>
             <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-emerald-500 via-blue-500 to-rose-500 rounded-full" style="width: ${Math.min(100, Math.max(0, stock.rsi))}%"></div>
+              <div class="h-full bg-gray-400 rounded-full" style="width: ${Math.min(100, Math.max(0, stock.rsi))}%"></div>
             </div>
             <div class="text-[11px] text-gray-400 flex justify-between">
               <span>상태: <strong class="${rsiColor}">${rsiStatus}</strong></span>
