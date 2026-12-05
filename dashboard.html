@@ -131,8 +131,8 @@
   .hf-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
   .why { padding: 0 14px 6px; }
   .cons { padding: 0 14px 10px; }
-  .cons .stack { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--panel2); }
-  .cons .stack span { display: block; height: 100%; }
+  .cons .seg { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--panel2); }
+  .cons .seg span { display: block; height: 100%; }
   .cons .meta { margin-top: 6px; color: var(--mute); font-size: 12px; }
   .ag { display: grid; grid-template-columns: 128px 58px 92px minmax(0, 1fr); gap: 12px; align-items: start; padding: 11px 0; border-top: 1px solid var(--line); }
   .ag .who { font-weight: 600; padding-top: 2px; }
@@ -613,7 +613,7 @@ function hfWhy(sel, items, weight) {
   };
   const pct = (k) => (live.length ? (cnt[k] / live.length) * 100 : 0);
   return `<div class="card" style="margin-top:14px" id="hfWhy"><div class="card-h"><span>${esc(sel)} 판단 근거</span><span class="mute" style="font-weight:400;font-size:11.5px">최종 비중 ${isNum(weight) ? (weight * 100).toFixed(1) + '%' : '0%'} · 표에서 종목을 누르면 바뀝니다</span></div>
-    <div class="cons"><div class="stack"><span style="width:${pct('bullish')}%;background:var(--up)"></span><span style="width:${pct('neutral')}%;background:#55555f"></span><span style="width:${pct('bearish')}%;background:var(--down)"></span></div>
+    <div class="cons"><div class="seg"><span style="width:${pct('bullish')}%;background:var(--up)"></span><span style="width:${pct('neutral')}%;background:#55555f"></span><span style="width:${pct('bearish')}%;background:var(--down)"></span></div>
     <div class="meta">거장 ${ai.length}명 중 매수 ${cnt.bullish} · 중립 ${cnt.neutral} · 매도 ${cnt.bearish}${ai.length - live.length ? ` · 보류 ${ai.length - live.length}` : ''} · 평균 확신도 ${avg >= 0 ? '+' : ''}${avg.toFixed(2)}</div></div>
     <div class="why">${ai.map((s) => row(s, false)).join('')}${quant.map((s) => row(s, true)).join('')}</div></div>`;
 }
