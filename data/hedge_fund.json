@@ -1,5 +1,52 @@
 {
- "updated_at_utc": "2026-12-05 15:50:59 UTC",
+ "updated_at_utc": "2026-12-05 15:53:09 UTC",
  "status": "error",
- "last_error": "ValueError: universe is empty — a run needs at least one ticker"
+ "last_error": "FDClientError: GET /prices/ returned 401: {\"error\":\"Invalid API key\",\"message\":\"Please provide a valid API key from https://financialdatasets.ai\"}",
+ "fund": "nq-ai",
+ "mandate": {
+  "name": "nq-legends",
+  "rebalance": "weekly",
+  "benchmark": "QQQ",
+  "capital": 100000.0,
+  "strategies": [
+   {
+    "name": "legends",
+    "weight": 0.7,
+    "mode": "long_only",
+    "models": [
+     "buffett",
+     "munger",
+     "graham",
+     "lynch",
+     "druckenmiller"
+    ]
+   },
+   {
+    "name": "earnings-drift",
+    "weight": 0.3,
+    "mode": "long_short",
+    "models": [
+     "pead"
+    ]
+   }
+  ]
+ },
+ "universe": [
+  "AAPL",
+  "MSFT",
+  "NVDA",
+  "AMZN",
+  "GOOGL",
+  "META",
+  "AVGO",
+  "TSLA"
+ ],
+ "created": "2026-12-05",
+ "halted": null,
+ "sessions": 0,
+ "nav_history": [],
+ "positions": [],
+ "decision": null,
+ "trades": [],
+ "summary": null
 }

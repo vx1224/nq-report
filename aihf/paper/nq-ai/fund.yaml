@@ -1,0 +1,59 @@
+schema_version: 2
+name: nq-ai
+spec:
+  schema_version: 2
+  name: nq-legends
+  strategies:
+  - name: legends
+    display_name: null
+    weight: 0.7
+    models:
+    - name: buffett
+      weight: 1.0
+      params: {}
+    - name: munger
+      weight: 1.0
+      params: {}
+    - name: graham
+      weight: 1.0
+      params: {}
+    - name: lynch
+      weight: 1.0
+      params: {}
+    - name: druckenmiller
+      weight: 1.0
+      params: {}
+    blend:
+      method: conviction_weighted
+      gross_target: 1.0
+      mode: long_only
+  - name: earnings-drift
+    display_name: null
+    weight: 0.3
+    models:
+    - name: pead
+      weight: 1.0
+      params: {}
+    blend:
+      method: conviction_weighted
+      gross_target: 1.0
+      mode: long_short
+  risk:
+    max_position_pct: 0.25
+    max_gross_exposure: 1.0
+    max_drawdown_pct: 0.2
+    halve_drawdown_pct: 0.1
+  capital: 100000.0
+  rebalance: weekly
+  benchmark: QQQ
+universe:
+- AAPL
+- MSFT
+- NVDA
+- AMZN
+- GOOGL
+- META
+- AVGO
+- TSLA
+broker: paper
+created: '2026-12-05'
