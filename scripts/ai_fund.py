@@ -1,0 +1,474 @@
+"""AI 펀드 스코어: 투자 거장 AI 에이전트들이 운용하는 모의투자 펀드 (무료 버전).
+
+github.com/virattt/ai-hedge-fund 의 구조(거장 페르소나 LLM 에이전트 + 실적 모멘텀 계량 모델 →
+비중 결정 → 다음 장 마감가 체결 → 순자산 기록)를 따르되, 유료 데이터 API 대신
+- 주가·재무: yfinance (무료)
+- 에이전트 판단: Google Gemini API 무료 등급 (GEMINI_API_KEY, ai_summary.py 와 같은 키)
+를 쓴다. 실제 주문은 나가지 않는다.
+
+매일 미국장 마감 후 실행:
+1. 아직 기록하지 않은 장 마감일을 오래된 것부터 처리한다(최대 MAX_CATCHUP 일).
+   전날 내린 판단이 있으면 그날 종가로 체결하고, 순자산(NAV)을 기록한다.
+2. 마지막 판단 후 REBALANCE_SESSIONS 거래일이 지났으면(주 1회) 최신 데이터로 새 판단을 내린다.
+   판단은 다음 거래일 종가에 체결된다.
+3. 상태는 ai_fund/state.json, 대시보드용 결과는 data/hedge_fund.json 에 쓴다.
+
+선택 환경변수: HF_UNIVERSE (예: "AAPL,MSFT,NVDA"; 처음 시작할 때만 적용), MODELS (Gemini 모델 순서)
+무료 등급에서는 보낸 데이터(공개 재무·주가 수치)가 Google 제품 개선에 쓰일 수 있다.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+from datetime import date, datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+import yfinance as yf
+
+ROOT = Path(__file__).resolve().parent.parent
+STATE_PATH = ROOT / "ai_fund" / "state.json"
+OUTPUT_PATH = ROOT / "data" / "hedge_fund.json"
+
+DEFAULT_UNIVERSE = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "AVGO", "TSLA"]
+BENCHMARK = "QQQ"
+CAPITAL = 100_000.0
+FUND_NAME = "nq-legends"
+REBALANCE_SESSIONS = 5          # 거래일 기준 주 1회
+MAX_CATCHUP = 10                # 한 번에 따라잡는 최대 거래일 수
+LEGENDS_WEIGHT, PEAD_WEIGHT = 0.7, 0.3
+MAX_POSITION = 0.25             # 종목당 최대 비중
+MAX_GROSS = 1.0                 # 레버리지 없음
+COST_BPS = 5                    # 매매 비용 (편도)
+PEAD_WINDOW_DAYS = 60           # 실적 발표 후 이 기간 안에서만 PEAD 신호를 낸다
+
+API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+KEY_ENV = "GEMINI_API_KEY"
+DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-3.6-flash", "gemini-2.5-flash-lite"]
+CALL_GAP_SEC = 5                # 무료 등급 분당 호출 제한 여유
+
+AGENTS = {
+    "buffett": "Warren Buffett: durable competitive moat, consistent high ROE, low debt, strong free cash flow, "
+               "honest owner-oriented management; buys wonderful businesses at fair prices with a margin of safety.",
+    "munger": "Charlie Munger: business quality above all, high returns on capital, pricing power, simple predictable "
+              "economics; avoids stupidity and over-paying, inverts to look for what could go wrong.",
+    "graham": "Benjamin Graham: deep value and margin of safety; low P/E and P/B, strong balance sheet (current ratio, "
+              "low debt), earnings stability; skeptical of growth stories and high multiples.",
+    "lynch": "Peter Lynch: growth at a reasonable price (PEG near or below 1), understandable businesses, strong "
+             "earnings and revenue growth, looks for ten-baggers but avoids overhyped valuations.",
+    "druckenmiller": "Stanley Druckenmiller: macro-aware momentum and asymmetric risk/reward; follows price trend and "
+                     "earnings revisions, concentrates in the strongest names, cuts losers fast.",
+}
+STRATEGIES = [
+    {"name": "legends", "weight": LEGENDS_WEIGHT, "mode": "long_only", "models": list(AGENTS)},
+    {"name": "earnings-drift", "weight": PEAD_WEIGHT, "mode": "long_short", "models": ["pead"]},
+]
+SYSTEM_PROMPT = (
+    "You role-play five legendary investors and give each one's independent view on ONE stock, using ONLY the "
+    "data provided (do not invent numbers). Investors:\n"
+    + "\n".join(f"- {k}: {v}" for k, v in AGENTS.items())
+    + "\n\nReturn ONLY a JSON object with exactly these keys: " + ", ".join(AGENTS)
+    + ". Each value: {\"signal\": \"bullish\"|\"neutral\"|\"bearish\", \"confidence\": 0-100 integer, "
+      "\"reasoning\": \"2-3 sentences in Korean, in that investor's voice, citing the specific figures used\"}. "
+      "Disagreement between investors is expected; judge each strictly by his own philosophy."
+)
+SIGN = {"bullish": 1.0, "neutral": 0.0, "bearish": -1.0}
+
+
+# ---------------------------------------------------------------- 유틸
+def now_utc() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def num(v, nd=4):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(f) or math.isinf(f) else round(f, nd)
+
+
+def pct(v, nd=1):
+    f = num(v, 8)
+    return None if f is None else round(f * 100, nd)
+
+
+def load_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def write_json(path: Path, data) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+# ---------------------------------------------------------------- 데이터 (yfinance)
+def download_closes(tickers: list[str]) -> pd.DataFrame:
+    try:
+        df = yf.download(tickers, period="14mo", interval="1d", auto_adjust=True, progress=False, threads=False)
+        closes = df["Close"] if isinstance(df.columns, pd.MultiIndex) else df[["Close"]].rename(columns={"Close": tickers[0]})
+    except Exception as exc:
+        print(f"[ai_fund] bulk download failed: {exc}")
+        closes = pd.DataFrame()
+    # 한꺼번에 받기가 일부/전부 실패하면 종목별로 다시 받는다
+    for t in tickers:
+        if t in closes.columns and closes[t].notna().any():
+            continue
+        for attempt in range(3):
+            try:
+                h = yf.Ticker(t).history(period="14mo", interval="1d", auto_adjust=True)["Close"]
+                if len(h):
+                    h.index = h.index.tz_localize(None) if getattr(h.index, "tz", None) else h.index
+                    closes = closes.drop(columns=[t], errors="ignore").join(h.rename(t), how="outer") if len(closes.columns) else h.rename(t).to_frame()
+                    break
+            except Exception as exc:
+                print(f"[ai_fund] {t} history failed: {exc}")
+            time.sleep(2 * (attempt + 1))
+    if getattr(closes.index, "tz", None) is not None:
+        closes.index = closes.index.tz_localize(None)
+    closes.index = [d.date() if hasattr(d, "date") else d for d in closes.index]
+    closes = closes.groupby(level=0).last().sort_index().dropna(how="all")
+    # 장중에 수동 실행하면 오늘 행은 아직 확정 종가가 아니다 → 뺀다
+    ny = datetime.now(ZoneInfo("America/New_York"))
+    if len(closes) and closes.index[-1] == ny.date() and (ny.hour, ny.minute) < (16, 20):
+        closes = closes.iloc[:-1]
+    return closes
+
+
+def ret(series: pd.Series, days: int):
+    s = series.dropna()
+    if len(s) <= days:
+        return None
+    return num((s.iloc[-1] / s.iloc[-1 - days] - 1) * 100, 2)
+
+
+def snapshot(t: str, closes: pd.DataFrame) -> dict:
+    """에이전트에게 보여 줄 재무·주가 요약. 없는 값은 빠진다."""
+    info = {}
+    try:
+        info = yf.Ticker(t).info or {}
+    except Exception as exc:
+        print(f"[ai_fund] {t} info failed: {exc}")
+    s = closes[t].dropna()
+    px = float(s.iloc[-1]) if len(s) else None
+    mc, fcf = num(info.get("marketCap")), num(info.get("freeCashflow"))
+    target = num(info.get("targetMeanPrice"))
+    snap = {
+        "ticker": t, "name": info.get("longName") or info.get("shortName"),
+        "sector": info.get("sector"), "industry": info.get("industry"),
+        "price": num(px, 2),
+        "market_cap_usd_bn": num(mc / 1e9, 1) if mc else None,
+        "trailing_pe": num(info.get("trailingPE"), 1), "forward_pe": num(info.get("forwardPE"), 1),
+        "peg_ratio": num(info.get("trailingPegRatio") or info.get("pegRatio"), 2),
+        "price_to_book": num(info.get("priceToBook"), 2), "ev_to_ebitda": num(info.get("enterpriseToEbitda"), 1),
+        "roe_pct": pct(info.get("returnOnEquity")),
+        "gross_margin_pct": pct(info.get("grossMargins")),
+        "operating_margin_pct": pct(info.get("operatingMargins")),
+        "net_margin_pct": pct(info.get("profitMargins")),
+        "revenue_growth_yoy_pct": pct(info.get("revenueGrowth")),
+        "earnings_growth_yoy_pct": pct(info.get("earningsGrowth")),
+        "debt_to_equity_pct": num(info.get("debtToEquity"), 1), "current_ratio": num(info.get("currentRatio"), 2),
+        "free_cash_flow_usd_bn": num(fcf / 1e9, 2) if fcf else None,
+        "fcf_yield_pct": num(fcf / mc * 100, 2) if fcf and mc else None,
+        "dividend_yield_pct": num(info.get("dividendYield"), 2), "beta": num(info.get("beta"), 2),
+        "return_1m_pct": ret(s, 21), "return_3m_pct": ret(s, 63), "return_6m_pct": ret(s, 126), "return_12m_pct": ret(s, 252),
+        "below_52w_high_pct": num((px / s.iloc[-252:].max() - 1) * 100, 1) if px else None,
+        "analyst_target_upside_pct": num((target / px - 1) * 100, 1) if target and px else None,
+    }
+    return {k: v for k, v in snap.items() if v is not None}
+
+
+def pead_signal(t: str, closes: pd.DataFrame, as_of: date) -> dict:
+    """실적 발표 후 주가 흐름(PEAD): 최근 실적 서프라이즈 + 발표 후 주가 반응."""
+    base = {"strategy": "earnings-drift", "agent": "pead", "t": t, "confidence": None}
+    try:
+        ed = yf.Ticker(t).get_earnings_dates(limit=8)
+        if ed is None or ed.empty:
+            raise ValueError("실적 일정 없음")
+        ed = ed.dropna(subset=["Reported EPS"])
+        ed.index = [d.date() for d in ed.index]
+        ed = ed[[d <= as_of for d in ed.index]]
+        if ed.empty:
+            raise ValueError("발표된 실적 없음")
+        when = max(ed.index)
+        row = ed.loc[when]
+        row = row.iloc[0] if isinstance(row, pd.DataFrame) else row
+        age = (as_of - when).days
+        if age > PEAD_WINDOW_DAYS:
+            return {**base, "value": 0.0, "signal": "neutral", "abstained": False,
+                    "reasoning": f"최근 실적 발표({when})가 {age}일 전이라 실적 모멘텀 신호가 없습니다."}
+        surprise = num(row.get("Surprise(%)")) or 0.0
+        s = closes[t].dropna()
+        before = s[[d < when for d in s.index]]
+        drift = float(s.iloc[-1] / before.iloc[-1] - 1) if len(before) else 0.0
+        value = max(-1.0, min(1.0, 0.6 * math.tanh(surprise / 15) + 0.4 * math.tanh(drift * 6)))
+        sig = "bullish" if value > 0.1 else "bearish" if value < -0.1 else "neutral"
+        return {**base, "value": round(value, 3), "signal": sig, "abstained": False,
+                "reasoning": f"{when} 실적 발표: EPS 서프라이즈 {surprise:+.1f}%, 발표 후 주가 {drift * 100:+.1f}% ({age}일 경과)."}
+    except Exception as exc:
+        return {**base, "value": 0.0, "signal": "neutral", "abstained": True, "reasoning": f"실적 데이터 없음: {exc}"[:200]}
+
+
+# ---------------------------------------------------------------- LLM (Gemini, OpenAI 호환)
+def call_model(model: str, messages: list, token: str) -> str:
+    """키가 명령줄에 보이지 않게 헤더는 임시 파일로 curl 에 넘긴다 (ai_summary.py 와 같은 방식)."""
+    payload = json.dumps({"model": model, "messages": messages, "temperature": 0.3, "max_tokens": 3000,
+                          "response_format": {"type": "json_object"}})
+    with tempfile.NamedTemporaryFile("w", suffix=".hdr", delete=False) as h:
+        h.write(f"Authorization: Bearer {token}\nContent-Type: application/json\n")
+        hdr = h.name
+    try:
+        p = subprocess.run(["curl", "-sS", "--max-time", "120", "-X", "POST", API_URL, "-H", f"@{hdr}",
+                            "--data-binary", "@-", "-w", "\n__HTTP__%{http_code}"],
+                           input=payload, capture_output=True, text=True, encoding="utf-8")
+    finally:
+        os.unlink(hdr)
+    if p.returncode != 0:
+        raise RuntimeError(f"curl 오류 {p.returncode}: {p.stderr.strip()[:150]}")
+    raw, _, code = p.stdout.rpartition("\n__HTTP__")
+    if code != "200":
+        raise RuntimeError(f"HTTP {code}: {raw[:200]}")
+    return json.loads(raw)["choices"][0]["message"]["content"]
+
+
+def parse_views(text: str) -> dict:
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        raise ValueError("응답에서 JSON 을 찾지 못함")
+    data = json.loads(m.group(0))
+    out = {}
+    for a in AGENTS:
+        v = data.get(a)
+        if not isinstance(v, dict):
+            raise ValueError(f"{a} 의견 없음")
+        sig = str(v.get("signal", "")).lower()
+        conf = float(v.get("confidence", -1))
+        if sig not in SIGN or not 0 <= conf <= 100:
+            raise ValueError(f"{a} 형식 오류")
+        out[a] = {"signal": sig, "confidence": round(conf), "reasoning": str(v.get("reasoning", "")).strip()[:1200]}
+    return out
+
+
+def agent_views(snap: dict, token: str | None, models: list[str]):
+    """(에이전트별 의견, 쓴 모델, 오류)"""
+    if not token:
+        return None, None, f"{KEY_ENV} 시크릿이 없습니다."
+    messages = [{"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": "Data as of the latest close:\n" + json.dumps(snap, ensure_ascii=False, indent=1)}]
+    errors = []
+    for model in models:
+        for attempt in range(2):
+            try:
+                return parse_views(call_model(model, messages, token)), model, None
+            except Exception as exc:
+                errors.append(f"{model}: {exc}")
+                time.sleep(CALL_GAP_SEC * (attempt + 2))
+    return None, None, " / ".join(errors)[-300:]
+
+
+# ---------------------------------------------------------------- 포트폴리오
+def decide(universe: list[str], closes: pd.DataFrame, as_of: date):
+    token = os.environ.get(KEY_ENV, "").strip() or None
+    models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
+    signals, used, errors = [], None, []
+    for i, t in enumerate(universe):
+        views, model, err = agent_views(snapshot(t, closes), token, models)
+        used = used or model
+        if err:
+            errors.append(f"{t}: {err}")
+        for a in AGENTS:
+            v = (views or {}).get(a)
+            if v:
+                signals.append({"strategy": "legends", "agent": a, "t": t, "value": round(SIGN[v["signal"]] * v["confidence"] / 100, 3),
+                                "signal": v["signal"], "confidence": v["confidence"], "abstained": False, "reasoning": v["reasoning"]})
+            else:
+                signals.append({"strategy": "legends", "agent": a, "t": t, "value": 0.0, "signal": "neutral",
+                                "confidence": None, "abstained": True, "reasoning": "AI 호출 실패로 판단을 보류했습니다."})
+        signals.append(pead_signal(t, closes, as_of))
+        print(f"[ai_fund] decided {t} ({i + 1}/{len(universe)}){' - ' + err[:80] if err else ''}")
+        if token and i < len(universe) - 1:
+            time.sleep(CALL_GAP_SEC)
+
+    def conviction(strategy):
+        out = {}
+        for t in universe:
+            vals = [s["value"] for s in signals if s["t"] == t and s["strategy"] == strategy and not s["abstained"]]
+            out[t] = sum(vals) / len(vals) if vals else 0.0
+        return out
+
+    legends, pead = conviction("legends"), conviction("earnings-drift")
+    long_only = {t: max(c, 0.0) for t, c in legends.items()}
+    tot = sum(long_only.values())
+    sleeve_l = {t: c / tot for t, c in long_only.items()} if tot > 0 else {}
+    gross_p = sum(abs(c) for c in pead.values())
+    sleeve_p = {t: c / gross_p for t, c in pead.items()} if gross_p > 0 else {}
+    target = {t: LEGENDS_WEIGHT * sleeve_l.get(t, 0.0) + PEAD_WEIGHT * sleeve_p.get(t, 0.0) for t in universe}
+
+    final, clamps = {}, []
+    for t, w in target.items():
+        c = max(-MAX_POSITION, min(MAX_POSITION, w))
+        if abs(c - w) > 1e-9:
+            clamps.append({"limit": "max_position_pct", "t": t, "before": round(w, 4), "after": round(c, 4)})
+        final[t] = c
+    gross = sum(abs(w) for w in final.values())
+    if gross > MAX_GROSS:
+        clamps.append({"limit": "max_gross_exposure", "before": round(gross, 4), "after": MAX_GROSS})
+        final = {t: w * MAX_GROSS / gross for t, w in final.items()}
+    final = {t: round(w, 4) for t, w in final.items() if abs(w) >= 0.005}
+
+    decision = {
+        "as_of": as_of.isoformat(),
+        "final_weights": dict(sorted(final.items(), key=lambda x: -abs(x[1]))),
+        "target_weights": {t: round(w, 4) for t, w in target.items()},
+        "convictions": {"legends": {t: round(c, 3) for t, c in legends.items()},
+                        "earnings-drift": {t: round(c, 3) for t, c in pead.items()}},
+        "skipped": [], "clamps": clamps, "stopped_out": False, "signals": signals,
+    }
+    return decision, used, errors
+
+
+def execute(state: dict, weights: dict, prices: dict, day: str) -> None:
+    nav = state["cash"] + sum(sh * prices.get(t, 0.0) for t, sh in state["positions"].items())
+    for t in sorted(set(state["positions"]) | set(weights)):
+        px = prices.get(t)
+        if not px:
+            continue
+        want = int(weights.get(t, 0.0) * nav / px)
+        qty = want - state["positions"].get(t, 0)
+        if qty == 0:
+            continue
+        fill = px * (1 + COST_BPS / 1e4 * (1 if qty > 0 else -1))
+        state["cash"] -= qty * fill
+        state["positions"][t] = want
+        state["trades"].insert(0, {"d": day, "t": t, "side": "buy" if qty > 0 else "sell", "qty": abs(qty), "price": round(fill, 2)})
+    state["positions"] = {t: sh for t, sh in state["positions"].items() if sh}
+    state["trades"] = state["trades"][:200]
+
+
+# ---------------------------------------------------------------- 실행
+def new_state(universe: list[str]) -> dict:
+    return {"version": 1, "fund": FUND_NAME, "created": date.today().isoformat(), "capital": CAPITAL,
+            "benchmark": BENCHMARK, "universe": universe, "cash": CAPITAL, "positions": {}, "nav_history": [],
+            "pending": None, "decision": None, "last_decision_session": None, "llm_model": None,
+            "trades": [], "last_marks": {}}
+
+
+def run(state: dict) -> list[str]:
+    universe, bench = state["universe"], state["benchmark"]
+    closes = download_closes(universe + [bench])
+    missing = [t for t in universe + [bench] if t not in closes.columns or closes[t].dropna().empty]
+    if bench in missing:
+        raise RuntimeError(f"벤치마크 {bench} 주가를 받지 못했습니다.")
+    errors = [f"{t}: 주가 없음" for t in missing]
+    days = [d for d in closes.index if pd.notna(closes.loc[d, bench])]
+    last = state["nav_history"][-1]["d"] if state["nav_history"] else None
+    todo = [d for d in days if last is None or d.isoformat() > last]
+    if last is None:
+        todo = todo[-1:]  # 처음에는 가장 최근 장 마감일부터 시작
+    todo = todo[-MAX_CATCHUP:]
+    if not todo:
+        print("[ai_fund] no new session")
+    for d in todo:
+        ds = d.isoformat()
+        prices = {}
+        for t in set(universe) | set(state["positions"]):
+            if t in closes.columns:
+                prev = closes[t].loc[:d].dropna()  # 그날 값이 비면 직전 종가
+                if len(prev):
+                    prices[t] = float(prev.iloc[-1])
+        if state["pending"]:
+            execute(state, state["pending"]["final_weights"], prices, ds)
+            print(f"[ai_fund] {ds} executed decision from {state['pending']['as_of']}")
+            state["pending"] = None
+        nav = state["cash"] + sum(sh * prices.get(t, 0.0) for t, sh in state["positions"].items())
+        state["nav_history"].append({"d": ds, "nav": round(nav, 2), "bench": round(float(closes.loc[d, bench]), 4)})
+        state["last_marks"] = {t: round(p, 4) for t, p in prices.items()}
+        print(f"[ai_fund] {ds} NAV ${nav:,.2f}")
+
+    # 판단: 최신 장 마감일에만. 첫 실행, 마지막 판단 후 REBALANCE_SESSIONS 거래일 경과,
+    # 또는 지난번 AI 호출이 전부 실패했을 때.
+    latest = state["nav_history"][-1]["d"] if state["nav_history"] else None
+    if not latest or latest == state["last_decision_session"]:
+        return errors
+    since = sum(1 for h in state["nav_history"] if h["d"] > (state["last_decision_session"] or ""))
+    all_failed = bool(state["decision"]) and all(s["abstained"] for s in state["decision"]["signals"] if s["strategy"] == "legends")
+    if state["last_decision_session"] is None or since >= REBALANCE_SESSIONS or all_failed:
+        decision, model, errs = decide(universe, closes.loc[: date.fromisoformat(latest)], date.fromisoformat(latest))
+        state["decision"], state["pending"] = decision, {"as_of": latest, "final_weights": decision["final_weights"]}
+        state["last_decision_session"] = latest
+        state["llm_model"] = model or state.get("llm_model")
+        errors += errs
+    return errors
+
+
+def export(state: dict, error: str | None, previous: dict | None) -> dict:
+    hist, marks = state["nav_history"], state.get("last_marks", {})
+    out = {
+        "updated_at_utc": now_utc(), "status": "ok" if not error else "error", "last_error": error,
+        "engine": "yfinance + Gemini (virattt/ai-hedge-fund 방식)",
+        "fund": state["fund"],
+        "mandate": {"name": FUND_NAME, "rebalance": "weekly", "benchmark": state["benchmark"],
+                    "capital": state["capital"], "strategies": STRATEGIES},
+        "universe": state["universe"], "created": state["created"], "halted": None,
+        "llm_model": state.get("llm_model"), "sessions": len(hist), "nav_history": hist[-400:],
+        "decision": state["decision"], "pending": state["pending"], "trades": state["trades"][:60],
+        "summary": None, "positions": [],
+    }
+    if error and previous and previous.get("last_success_utc"):
+        out["last_success_utc"] = previous["last_success_utc"]
+    elif not error:
+        out["last_success_utc"] = out["updated_at_utc"]
+    if hist:
+        nav = hist[-1]["nav"]
+        out["summary"] = {
+            "session": hist[-1]["d"], "nav": nav, "cash": round(state["cash"], 2),
+            "return_pct": round((nav / state["capital"] - 1) * 100, 3),
+            "bench_return_pct": round((hist[-1]["bench"] / hist[0]["bench"] - 1) * 100, 3), "since": hist[0]["d"],
+        }
+        out["positions"] = sorted(
+            [{"t": t, "shares": sh, "mark": round(marks.get(t, 0.0), 2), "value": round(sh * marks.get(t, 0.0), 2),
+              "weight_pct": round(sh * marks.get(t, 0.0) / nav * 100, 2) if nav else None}
+             for t, sh in state["positions"].items()],
+            key=lambda p: -abs(p["value"]))
+    return out
+
+
+def main() -> int:
+    previous = load_json(OUTPUT_PATH)
+    state = load_json(STATE_PATH)
+    if not state:
+        raw = os.environ.get("HF_UNIVERSE") or ",".join(DEFAULT_UNIVERSE)
+        universe = [t.strip().upper() for t in raw.replace(" ", ",").split(",") if t.strip()]
+        state = new_state(universe)
+        print(f"[ai_fund] new fund over {', '.join(universe)}")
+    error = None
+    try:
+        errs = run(state)
+        if errs:
+            error = "; ".join(errs)[:400]
+    except Exception as exc:
+        traceback.print_exc()
+        error = f"{type(exc).__name__}: {exc}"[:400]
+    write_json(STATE_PATH, state)
+    write_json(OUTPUT_PATH, export(state, error, previous))
+    print(f"[ai_fund] wrote {OUTPUT_PATH.relative_to(ROOT)}" + (f" (error: {error})" if error else ""))
+    # 일부 종목 AI 호출 실패는 결과를 남기고 성공 처리, 기록 자체를 못 했을 때만 실패
+    return 1 if error and not state["nav_history"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

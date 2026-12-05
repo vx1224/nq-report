@@ -537,7 +537,7 @@ function viewCommon() {
 }
 
 /* ---------------------------------------------------------------- AI 헤지펀드 (virattt/ai-hedge-fund) */
-const HF_DISCLAIMER = 'github.com/virattt/ai-hedge-fund(aihf)의 LLM 투자 거장 에이전트와 계량 모델이 매일 미국장 마감 후 모의투자 펀드를 운용한 결과입니다. 실제 주문은 나가지 않는 가상 매매이며, AI 의견은 틀릴 수 있고 투자 권유가 아닙니다. 투자 판단의 책임은 본인에게 있습니다.';
+const HF_DISCLAIMER = 'github.com/virattt/ai-hedge-fund 방식으로, 투자 거장 페르소나 AI 에이전트(Gemini)와 실적 모멘텀 계량 모델이 yfinance 무료 데이터를 보고 매주 판단하고 매일 미국장 마감 후 순자산을 기록하는 모의투자 펀드입니다. 실제 주문은 나가지 않으며, AI 의견은 틀릴 수 있고 투자 권유가 아닙니다. 투자 판단의 책임은 본인에게 있습니다.';
 const HF_AGENT = { buffett: '워런 버핏', munger: '찰리 멍거', graham: '벤저민 그레이엄', lynch: '피터 린치', druckenmiller: '스탠리 드러켄밀러', pead: '실적 모멘텀(PEAD)' };
 const HF_SIG = { bullish: '매수', bearish: '매도', neutral: '중립' };
 const agentKo = (a) => HF_AGENT[a] || a;
@@ -573,7 +573,7 @@ function viewHf() {
   const h = S.hf;
   if (!h || !h.fund) {
     const why = h && h.last_error ? `<br /><span class="down">마지막 실행 오류: ${esc(h.last_error)}</span>` : '';
-    $('#view').innerHTML = `<div class="card"><div class="card-h">AI 펀드 스코어</div><div class="empty">아직 펀드 데이터가 없습니다.<br />GitHub 저장소 Settings → Secrets 에 <b>FINANCIAL_DATASETS_API_KEY</b> 와 LLM 키(<b>GEMINI_API_KEY</b> 등)를 넣고<br />Actions → <b>AI Hedge Fund (paper)</b> 워크플로를 실행하면 만들어집니다.${why}</div></div>`;
+    $('#view').innerHTML = `<div class="card"><div class="card-h">AI 펀드 스코어</div><div class="empty">아직 펀드 데이터가 없습니다.<br />GitHub 저장소 Secrets 에 <b>GEMINI_API_KEY</b>(무료)가 있으면<br />Actions → <b>AI Fund Score</b> 워크플로가 미국장 마감 후 자동으로 만듭니다.${why}</div></div>`;
     return;
   }
   const sm = h.summary || {}, dec = h.decision, mand = h.mandate || {};

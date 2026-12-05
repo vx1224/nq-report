@@ -1,4 +1,4 @@
-name: AI Hedge Fund (paper)
+name: AI Fund Score
 
 on:
   schedule:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,38 +25,27 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install ai-hedge-fund (aihf)
-        run: pip install "aihf==2.7.2"
+      - name: Install dependencies
+        run: pip install yfinance pandas
 
-      - name: Restore data / LLM cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.hedge-fund/cache
-          key: aihf-cache-${{ github.run_id }}
-          restore-keys: aihf-cache-
-
-      - name: Advance paper fund and export dashboard JSON
+      - name: Run AI fund (yfinance + Gemini, free)
         env:
           PYTHONUTF8: "1"
-          FINANCIAL_DATASETS_API_KEY: ${{ secrets.FINANCIAL_DATASETS_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          HEDGE_FUND_LLM_MODEL: ${{ vars.HEDGE_FUND_LLM_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # ai-summary 와 같은 무료 키
           HF_UNIVERSE: ${{ vars.HF_UNIVERSE }}
-        run: python scripts/ai_hedge_fund.py
+        run: python scripts/ai_fund.py
 
-      - name: Commit and push ledger + JSON
+      - name: Commit and push state + JSON
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f data/hedge_fund.json ] || exit 0
           git add data/hedge_fund.json
-          [ -d aihf/paper ] && git add aihf/paper
+          [ -f ai_fund/state.json ] && git add ai_fund/state.json
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: update ai hedge fund"
+            git commit -m "chore: update ai fund score"
             for i in 1 2 3; do git pull --rebase origin main && git push && break || sleep 5; done
           fi
