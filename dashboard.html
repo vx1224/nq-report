@@ -169,7 +169,7 @@
     <a href="#common" data-v="common">공통 보유종목</a>
     <hr />
     <h4>AI 헤지펀드</h4>
-    <a href="#aihf" data-v="aihf">AI 모의투자 펀드</a>
+    <a href="#aihf" data-v="aihf">AI 펀드 스코어</a>
     <hr />
     <h4>기타</h4>
     <a href="index.html">기존 테마 리포트 ↗</a>
@@ -573,7 +573,7 @@ function viewHf() {
   const h = S.hf;
   if (!h || !h.fund) {
     const why = h && h.last_error ? `<br /><span class="down">마지막 실행 오류: ${esc(h.last_error)}</span>` : '';
-    $('#view').innerHTML = `<div class="card"><div class="card-h">AI 모의투자 펀드</div><div class="empty">아직 펀드 데이터가 없습니다.<br />GitHub 저장소 Settings → Secrets 에 <b>FINANCIAL_DATASETS_API_KEY</b> 와 LLM 키(<b>GEMINI_API_KEY</b> 등)를 넣고<br />Actions → <b>AI Hedge Fund (paper)</b> 워크플로를 실행하면 만들어집니다.${why}</div></div>`;
+    $('#view').innerHTML = `<div class="card"><div class="card-h">AI 펀드 스코어</div><div class="empty">아직 펀드 데이터가 없습니다.<br />GitHub 저장소 Settings → Secrets 에 <b>FINANCIAL_DATASETS_API_KEY</b> 와 LLM 키(<b>GEMINI_API_KEY</b> 등)를 넣고<br />Actions → <b>AI Hedge Fund (paper)</b> 워크플로를 실행하면 만들어집니다.${why}</div></div>`;
     return;
   }
   const sm = h.summary || {}, dec = h.decision, mand = h.mandate || {};
@@ -614,7 +614,7 @@ function viewHf() {
   const trHtml = tr.length ? `<table><thead><tr><th>날짜</th><th>종목</th><th>구분</th><th class="num">수량</th><th class="num">체결가</th></tr></thead><tbody>${tr.slice(0, 20).map((f) => `<tr><td class="mute">${esc(f.d)}</td><td><b>${esc(f.t)}</b></td><td class="${f.side === 'buy' ? 'up' : 'down'}">${f.side === 'buy' ? '매수' : '매도'}</td><td class="num">${Number(f.qty).toLocaleString()}</td><td class="num">${fmtPrice(f.price)}</td></tr>`).join('')}</tbody></table>` : '<div class="note">아직 체결된 매매가 없습니다. 판단은 다음 장 마감 가격에 체결됩니다.</div>';
 
   $('#view').innerHTML = `<div class="note" style="padding-top:0">${esc(HF_DISCLAIMER)}</div>
-    <div class="card ai-card"><div class="card-h"><span>AI 모의투자 펀드 · ${esc(mand.name || h.fund)}</span>${badge}</div>
+    <div class="card ai-card"><div class="card-h"><span>AI 펀드 스코어 · ${esc(mand.name || h.fund)}</span>${badge}</div>
       <div class="note" style="padding-top:0">시작 ${esc(sm.since || h.created || '-')} · 마지막 세션 ${esc(sm.session || '-')} · 리밸런싱 ${esc(mand.rebalance || '-')} · 모델 ${esc(h.llm_model || '-')} · 업데이트 ${esc(kst(h.updated_at_utc))}${h.halted ? ` · <span class="down">거래 중지: ${esc(h.halted)}</span>` : ''}${h.status !== 'ok' && h.last_error ? `<br /><span class="down">마지막 실행 오류: ${esc(h.last_error)}</span>` : ''}<br />
       전략: ${(mand.strategies || []).map((s) => `<span class="pill">${esc(s.name)} ${Math.round((s.weight || 0) * 100)}% · ${s.models.map(agentKo).map(esc).join(', ')}</span>`).join('')}</div></div>
     <div class="strip">${strip}</div>

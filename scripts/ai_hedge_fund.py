@@ -70,7 +70,7 @@ def ensure_fund() -> Path:
     directory = PAPER_ROOT / FUND_NAME
     if (directory / "fund.yaml").exists():
         return directory
-    universe = normalize_universe(os.environ.get("HF_UNIVERSE", DEFAULT_UNIVERSE).replace(",", " ").split())
+    universe = normalize_universe((os.environ.get("HF_UNIVERSE") or DEFAULT_UNIVERSE).replace(",", " ").split())
     spec = load_spec(str(MANDATE_PATH))
     PAPER_ROOT.mkdir(parents=True, exist_ok=True)
     print(f"[hedge_fund] deploying {FUND_NAME}: {spec.name} over {', '.join(universe)}")
