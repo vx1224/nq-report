@@ -1,7 +1,7 @@
 {
- "updated_at_utc": "2026-12-05 15:53:09 UTC",
+ "updated_at_utc": "2026-12-05 15:57:27 UTC",
  "status": "error",
- "last_error": "FDClientError: GET /prices/ returned 401: {\"error\":\"Invalid API key\",\"message\":\"Please provide a valid API key from https://financialdatasets.ai\"}",
+ "last_error": "FDClientError: GET /prices/ returned 402: {\"feedback\": \"POST https://api.financialdatasets.ai/feedback\", \"error\":\"Insufficient credits\",\"message\":\"Your current balance is $0.00. Please add more credits to continue using the API.\"}",
  "fund": "nq-ai",
  "mandate": {
   "name": "nq-legends",
