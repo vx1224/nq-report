@@ -1,5 +1,5 @@
 {
  "status": "failed",
- "last_attempt_utc": "2026-12-05 13:14:33 UTC",
- "last_error": "openai/gpt-4o-mini 호출 실패: Expecting value: line 1 column 1 (char 0)"
+ "last_attempt_utc": "2026-12-05 13:16:32 UTC",
+ "last_error": "openai/gpt-4.1-mini 호출 실패: 예상과 다른 응답 (HTTP 200, text/plain, 4자): 'OK\\r\\n' | openai/gpt-4o-mini 호출 실패: 예상과 다른 응답 (HTTP 200, text/plain, 4자): 'OK\\r\\n' | openai/gpt-4o-mini 호출 실패: 예상과 다른 응답 (HTTP 200, text/plain, 4자): 'OK\\r\\n' | openai/gpt-4o-mini 호출 실패: 예상과 다른 응답 (HTTP 200, text/plain, 4자): 'OK\\r\\n'"
 }
