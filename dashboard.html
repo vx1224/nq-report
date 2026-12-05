@@ -90,7 +90,12 @@
   .tabs button.on { color: #fff; border-bottom-color: var(--accent); font-weight: 600; }
 
   /* rank list (TOP 10) */
-  .rank td { padding: 7px 12px; }
+  .rank { table-layout: fixed; }
+  .rank td { padding: 7px 6px; }
+  .rank td:first-child { width: 30px; padding-left: 14px; }
+  .rank td:nth-child(3) { width: 80px; }
+  .rank td:nth-child(4) { width: 68px; padding-right: 14px; }
+  .rank .nm b, .rank .nm small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* heatmaps */
   .heat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 14px 14px; }
@@ -263,7 +268,7 @@ function viewMarket() {
       </div>
       <div class="stack">
         <div class="card"><div class="card-h"><span>주식 TOP 10 <span class="mute" style="font-weight:400">1일</span></span></div>
-          <div class="tabs" id="topTabs"></div><div class="tbl-wrap"><table class="rank"><tbody id="topBody"></tbody></table></div></div>
+          <div class="tabs" id="topTabs"></div><div><table class="rank"><tbody id="topBody"></tbody></table></div></div>
         <div class="card"><div class="card-h"><span>테마 수익률 히트맵 <span class="mute" style="font-weight:400">1일 · 시총 가중</span></span></div><div class="heat" id="themeHeat"></div></div>
       </div>
     </div>`;
@@ -308,7 +313,7 @@ function renderTop() {
   $('#topTabs').innerHTML = tabs.map(([k, l]) => `<button data-t="${k}" class="${S.topTab === k ? 'on' : ''}">${l}</button>`).join('');
   $('#topTabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; S.topTab = b.dataset.t; renderTop(); };
   const rows = stockRows().filter((r) => isNum(r.q?.chg)).sort((a, b) => (S.topTab === 'down_gain' ? b.q.chg - a.q.chg : a.q.chg - b.q.chg)).slice(0, 10);
-  $('#topBody').innerHTML = rows.map((r, i) => `<tr class="click" data-s="${esc(r.s)}"><td class="mute">${i + 1}</td><td class="nm"><b>${esc(r.s)}</b><small>${esc(r.n)}</small></td><td class="num">${fmtPrice(r.q.p)}</td><td class="num">${fmtPct(r.q.chg)}</td></tr>`).join('');
+  $('#topBody').innerHTML = rows.map((r, i) => `<tr class="click" data-s="${esc(r.s)}"><td class="mute">${i + 1}</td><td class="nm" title="${esc(r.n)}"><b>${esc(r.s)}</b><small>${esc(r.n)}</small></td><td class="num">${fmtPrice(r.q.p)}</td><td class="num">${fmtPct(r.q.chg)}</td></tr>`).join('');
   $('#topBody').onclick = (e) => { const tr = e.target.closest('[data-s]'); if (tr) selectStock(tr.dataset.s); };
 }
 function groupChange(rows, keyFn) {
