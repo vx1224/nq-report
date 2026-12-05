@@ -15,6 +15,7 @@ GitHub Models 를 부를 수 있어서 별도 API 키가 필요 없다.
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -205,26 +206,26 @@ SYSTEM_PROMPT = """너는 한국 개인투자자를 위한 미국 증시 시황 
 
 
 def call_model(model: str, messages: list, token: str) -> str:
-    body = json.dumps({"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 900}).encode()
+    """GitHub 문서의 curl 예시와 같은 방식으로 호출한다 (Actions 러너에 curl 기본 설치)."""
+    body = json.dumps({"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 900})
     errs = []
     for url in API_URLS:
-        m = model if "github.ai" in url else model.split("/")[-1]  # 예전 주소는 'gpt-4o-mini' 처럼 접두어 없이
-        req = urllib.request.Request(url, data=json.dumps({**json.loads(body), "model": m}).encode(), method="POST", headers={
-            "Authorization": f"Bearer {token}", "Content-Type": "application/json",
-            "Accept": "application/json", "User-Agent": "nq-report-ai-summary"})
-        try:
-            with _opener.open(req, timeout=90) as r:
-                status, ctype, raw = r.status, r.headers.get("Content-Type", ""), r.read().decode("utf-8", errors="replace")
-        except urllib.error.HTTPError as e:
-            errs.append(f"{url} HTTP {e.code}: {e.read().decode(errors='replace')[:200]}")
-            continue
-        except Exception as e:
-            errs.append(f"{url}: {e}")
+        m = model if "github.ai" in url else model.split("/")[-1]
+        payload = json.dumps({**json.loads(body), "model": m})
+        p = subprocess.run(
+            ["curl", "-sS", "--max-time", "90", "-X", "POST", url,
+             "-H", "Content-Type: application/json", "-H", f"Authorization: Bearer {token}",
+             "--data-binary", "@-", "-w", "\n__HTTP__%{http_code}"],
+            input=payload, capture_output=True, text=True)
+        out = p.stdout
+        raw, _, code = out.rpartition("\n__HTTP__")
+        if p.returncode != 0:
+            errs.append(f"{url}: curl 오류 {p.returncode} {p.stderr.strip()[:150]}")
             continue
         try:
             return json.loads(raw)["choices"][0]["message"]["content"]
         except Exception:
-            errs.append(f"{url} 예상과 다른 응답 (HTTP {status}, {ctype}): {raw[:120]!r}")
+            errs.append(f"{url} HTTP {code}: {raw[:200]!r}")
     raise RuntimeError(" / ".join(errs))
 
 
