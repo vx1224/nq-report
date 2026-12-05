@@ -61,7 +61,7 @@ MANAGERS = [
     (1061768, "Seth Klarman", "Baupost Group LLC", "baupost"),
     (949509, "Howard Marks", "Oaktree Capital Management LP", "oaktree"),
     (1345471, "Nelson Peltz", "Trian Fund Management LP", "trianfund"),
-    (1418814, "Jeffrey Ubben", "ValueAct Holdings", "valueact"),
+    (1418814, "Mason Morfit", "ValueAct Holdings", "valueact"),
     (1791786, "Paul Singer", "Elliott Investment Management LP", "elliott"),
     (1603466, "Steve Cohen", "Point72 Asset Management LP", "point72"),
     (1709323, "Li Lu", "Himalaya Capital Management LLC", "himalaya"),
