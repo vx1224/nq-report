@@ -12,7 +12,6 @@ on:
 
 permissions:
   contents: write
-  models: read # GitHub Models 무료 사용 (별도 API 키 불필요)
 
 concurrency:
   group: ai-summary
@@ -33,7 +32,7 @@ jobs:
 
       - name: Write AI summary (numbers verified against data)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # Google AI Studio 무료 키
         run: python scripts/ai_summary.py
 
       - name: Commit and push summary

@@ -2,14 +2,15 @@
 
 역할 분담 (위임 계획)
 - 숫자: 코드가 market_data.json 에서 직접 뽑는다.
-- 해석 초안: AI(GitHub Models, 무료)가 그 숫자만 써서 요약한다.
+- 해석 초안: AI(Google Gemini API 무료 등급)가 그 숫자만 써서 요약한다.
 - 검증: 요약문에 나온 숫자와 티커가 입력 데이터에 실제로 있는지 코드가 확인한다.
   하나라도 없으면 그 요약은 버리고 다시 요청한다. 끝내 실패하면 이전 요약을 남기고
   "업데이트 실패"로 표시한다.
 
-GitHub Actions 에서는 워크플로 권한에 `models: read` 가 있으면 기본 GITHUB_TOKEN 으로
-GitHub Models 를 부를 수 있어서 별도 API 키가 필요 없다.
-외부 패키지 없이 표준 라이브러리만 쓴다.
+필요한 것: GitHub 저장소 시크릿 GEMINI_API_KEY (Google AI Studio 에서 무료 발급).
+무료 등급에서는 보낸 데이터가 Google 제품 개선에 쓰일 수 있다 (공개 시세 데이터만 보냄).
+AI 회사를 바꾸려면 API_URL, 키 이름, DEFAULT_MODELS 만 바꾸면 된다 (OpenAI 호환 형식).
+외부 패키지 없이 표준 라이브러리와 curl 만 쓴다.
 """
 
 import json
@@ -17,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -26,21 +28,10 @@ MARKET_PATH = Path("data/market_data.json")
 UNIVERSE_PATH = Path("data/universe.json")
 OUTPUT_PATH = Path("data/ai_summary.json")
 
-API_URLS = [
-    "https://models.github.ai/inference/chat/completions",
-    "https://models.inference.ai.azure.com/chat/completions",  # 예전 주소 (같은 GITHUB_TOKEN 사용)
-]
-
-
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    """POST 가 리다이렉트되면 본문 없는 GET 으로 바뀌어 엉뚱한 응답을 받으므로 따라가지 않는다."""
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise RuntimeError(f"리다이렉트 {code} → {newurl}")
-
-
-_opener = urllib.request.build_opener(_NoRedirect)
-# 앞의 모델이 안 되면 다음 모델로 넘어간다. MODELS 환경변수로 바꿀 수 있다 (쉼표로 구분).
-DEFAULT_MODELS = ["openai/gpt-4.1-mini", "openai/gpt-4o-mini"]
+API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+KEY_ENV = "GEMINI_API_KEY"
+# 앞의 모델이 안 되면 다음 모델로 넘어간다 (모두 무료 등급 대상). MODELS 환경변수로 바꿀 수 있다.
+DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-3.6-flash", "gemini-2.5-flash-lite"]
 MAX_ATTEMPTS = 3  # 검증 실패 시 다시 요청하는 횟수
 
 INDEX_LABEL = {
@@ -206,27 +197,27 @@ SYSTEM_PROMPT = """너는 한국 개인투자자를 위한 미국 증시 시황 
 
 
 def call_model(model: str, messages: list, token: str) -> str:
-    """GitHub 문서의 curl 예시와 같은 방식으로 호출한다 (Actions 러너에 curl 기본 설치)."""
-    body = json.dumps({"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 900})
-    errs = []
-    for url in API_URLS:
-        m = model if "github.ai" in url else model.split("/")[-1]
-        payload = json.dumps({**json.loads(body), "model": m})
+    """OpenAI 호환 chat/completions 호출. 키가 명령줄에 보이지 않게 헤더는 표준입력으로 넘긴다."""
+    payload = json.dumps({"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 4000})
+    with tempfile.NamedTemporaryFile("w", suffix=".hdr", delete=False) as h:
+        h.write(f"Authorization: Bearer {token}\nContent-Type: application/json\n")
+        hdr = h.name
+    try:
         p = subprocess.run(
-            ["curl", "-sS", "--max-time", "90", "-X", "POST", url,
-             "-H", "Content-Type: application/json", "-H", f"Authorization: Bearer {token}",
+            ["curl", "-sS", "--max-time", "120", "-X", "POST", API_URL, "-H", f"@{hdr}",
              "--data-binary", "@-", "-w", "\n__HTTP__%{http_code}"],
             input=payload, capture_output=True, text=True)
-        out = p.stdout
-        raw, _, code = out.rpartition("\n__HTTP__")
-        if p.returncode != 0:
-            errs.append(f"{url}: curl 오류 {p.returncode} {p.stderr.strip()[:150]}")
-            continue
-        try:
-            return json.loads(raw)["choices"][0]["message"]["content"]
-        except Exception:
-            errs.append(f"{url} HTTP {code}: {raw[:200]!r}")
-    raise RuntimeError(" / ".join(errs))
+    finally:
+        os.unlink(hdr)
+    if p.returncode != 0:
+        raise RuntimeError(f"curl 오류 {p.returncode}: {p.stderr.strip()[:150]}")
+    raw, _, code = p.stdout.rpartition("\n__HTTP__")
+    if code != "200":
+        raise urllib.error.HTTPError(API_URL, int(code or 0), raw[:300], None, None)
+    try:
+        return json.loads(raw)["choices"][0]["message"]["content"]
+    except Exception:
+        raise RuntimeError(f"예상과 다른 응답: {raw[:200]!r}")
 
 
 def parse_json(text: str) -> dict:
@@ -246,7 +237,7 @@ def summarize(facts: dict, token: str, models: list[str]) -> tuple[dict, str, in
             try:
                 raw = call_model(model, messages, token)
             except urllib.error.HTTPError as e:
-                detail = e.read().decode(errors="replace")[:300]
+                detail = str(e.msg)[:300]
                 errors.append(f"{model} HTTP {e.code}: {detail}")
                 print("  ", errors[-1])
                 break  # 이 모델은 포기하고 다음 모델로
@@ -272,7 +263,7 @@ def summarize(facts: dict, token: str, models: list[str]) -> tuple[dict, str, in
 
 # ------------------------------------------------------------------ 4. 실행
 def main() -> int:
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_MODELS_TOKEN")
+    token = os.environ.get(KEY_ENV, "").strip()
     models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
 
     market = json.loads(MARKET_PATH.read_text(encoding="utf-8"))
@@ -286,7 +277,7 @@ def main() -> int:
 
     try:
         if not token:
-            raise RuntimeError("GITHUB_TOKEN 이 없음 (워크플로 permissions 에 models: read 필요)")
+            raise RuntimeError(f"{KEY_ENV} 시크릿이 아직 없음 (Settings → Secrets and variables → Actions 에 추가 필요)")
         summary, model, attempts = summarize(facts, token, models)
     except Exception as e:
         out = dict(prev)
