@@ -1,5 +1,5 @@
 {
  "status": "failed",
- "last_attempt_utc": "2026-12-05 13:16:32 UTC",
- "last_error": "openai/gpt-4.1-mini 호출 실패: 예상과 다른 응답 (HTTP 200, text/plain, 4자): 'OK\\r\\n' | openai/gpt-4o-mini 호출 실패: 예상과 다른 응답 (HTTP 200, text/plain, 4자): 'OK\\r\\n' | openai/gpt-4o-mini 호출 실패: 예상과 다른 응답 (HTTP 200, text/plain, 4자): 'OK\\r\\n' | openai/gpt-4o-mini 호출 실패: 예상과 다른 응답 (HTTP 200, text/plain, 4자): 'OK\\r\\n'"
+ "last_attempt_utc": "2026-12-05 13:18:35 UTC",
+ "last_error": "openai/gpt-4.1-mini 호출 실패: https://models.github.ai/inference/chat/completions 예상과 다른 응답 (HTTP 200, text/plain): 'OK\\r\\n' / https://models.inference.ai.azure.com/chat/completions: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4o-mini 호출 실패: https://models.github.ai/inference/chat/completions 예상과 다른 응답 (HTTP 200, text/plain): 'OK\\r\\n' / https://models.inference.ai.azure.com/chat/completions: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4o-mini 호출 실패: https"
 }
