@@ -47,7 +47,7 @@ def calc_rsi(close_series, period: int = 14):
     loss = (-delta.where(delta < 0, 0.0)).rolling(period).mean()
     last_loss = loss.iloc[-1]
     if last_loss is None or last_loss == 0:
-        return 50.0
+        return 100.0 if gain.iloc[-1] > 0 else 50.0  # 하락일이 없으면 RSI 100 (오르기만 함)
     rs = gain.iloc[-1] / last_loss
     return round(float(100 - (100 / (1 + rs))), 2)
 

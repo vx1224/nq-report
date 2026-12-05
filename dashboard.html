@@ -582,7 +582,7 @@ function hfChart(hist) {
   </svg></div>`;
 }
 const SIG_RANK = { bullish: 0, neutral: 1, bearish: 2 };
-const firstSentence = (t) => { const m = String(t || '').split(/(?<=[.!?])\s+/)[0] || ''; return m.length > 70 ? m.slice(0, 68) + '…' : m; };
+const firstSentence = (t) => { const s = String(t || ''); return (s.match(/^[\s\S]*?[.!?](?=\s|$)/) || [s])[0]; };
 function guessMetrics(text) {
   const re = /(선행 PER|PER|PBR|PEG(?: 비율)?|ROE|FCF|잉여현금흐름|부채비율|유동비율|영업이익률|순이익률|매출 성장률|순이익 성장률|베타|3개월(?:간)?(?: 수익률)?|12개월(?: 수익률)?|52주 고점 대비|목표가 상승여력)[^\d+\-]{0,8}([+\-−]?[\d][\d.,]*\s?(?:%|배|억 달러)?)/g;
   const out = [], seen = new Set(); let m;
@@ -602,8 +602,8 @@ function hfWhy(sel, items, weight) {
     const strength = isQuant ? Math.min(100, Math.abs(v) * 100) : (s.confidence || 0);
     const barColor = s.abstained ? 'transparent' : v > 0 ? 'var(--up)' : v < 0 ? 'var(--down)' : '#6b6b75';
     const metrics = (s.metrics && s.metrics.length ? s.metrics : guessMetrics(s.reasoning)).slice(0, 3);
-    const one = s.summary || firstSentence(s.reasoning) || (s.abstained ? '데이터 부족 등으로 판단을 보류했습니다.' : '');
-    const first = String(s.reasoning || '').split(/(?<=[.!?])\s+/)[0] || '';
+    const first = firstSentence(s.reasoning);
+    const one = s.summary || (first.length > 70 ? first.slice(0, 68) + '…' : first) || (s.abstained ? '데이터 부족 등으로 판단을 보류했습니다.' : '');
     const rest = s.summary || first.length > 70 ? String(s.reasoning || '') : String(s.reasoning || '').slice(first.length).trim();
     const hasMore = !!rest && rest.trim() !== one.trim();
     return `<div class="ag${isQuant ? ' quant' : ''}"><div class="who">${esc(agentKo(s.agent))}</div><div><span class="pl ${cls}">${label}</span></div>
