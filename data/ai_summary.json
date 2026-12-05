@@ -1,5 +1,5 @@
 {
  "status": "failed",
- "last_attempt_utc": "2026-12-05 13:20:29 UTC",
- "last_error": "openai/gpt-4.1-mini 호출 실패: https://models.github.ai/inference/chat/completions HTTP 200: 'OK\\n' / https://models.inference.ai.azure.com/chat/completions: curl 오류 6 curl: (6) Could not resolve host: models.inference.ai.azure.com | openai/gpt-4o-mini 호출 실패: https://models.github.ai/inference/chat/completions HTTP 200: 'OK\\n' / https://models.inference.ai.azure.com/chat/completions: curl 오류 6 curl: (6) Could not resolve host: models.inference.ai.azure.com | openai/gpt-4o-mini 호출 실패: https://models."
+ "last_attempt_utc": "2026-12-05 13:26:56 UTC",
+ "last_error": "GEMINI_API_KEY 시크릿이 아직 없음 (Settings → Secrets and variables → Actions 에 추가 필요)"
 }
