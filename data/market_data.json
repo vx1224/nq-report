@@ -1,10 +1,10 @@
 {
-  "updated_at_utc": "2026-12-05 00:56:24 UTC",
-  "session": "afterhours",
+  "updated_at_utc": "2026-12-05 02:25:57 UTC",
+  "session": "closed",
   "indices": {
     "sp500_spot": {
       "symbol": "^GSPC",
-      "session": "afterhours",
+      "session": "closed",
       "price": 7297.07,
       "change_pct": -1.47,
       "ma20": 7358.0,
@@ -14,7 +14,7 @@
     },
     "sp500_futures": {
       "symbol": "ES=F",
-      "session": "afterhours",
+      "session": "closed",
       "price": 7300.25,
       "change_pct": -1.55,
       "ma20": 7375.14,
@@ -24,7 +24,7 @@
     },
     "nasdaq_spot": {
       "symbol": "^IXIC",
-      "session": "afterhours",
+      "session": "closed",
       "price": 24186.78,
       "change_pct": -2.37,
       "ma20": 24454.92,
@@ -34,7 +34,7 @@
     },
     "nasdaq_futures": {
       "symbol": "NQ=F",
-      "session": "afterhours",
+      "session": "closed",
       "price": 26925.0,
       "change_pct": -2.64,
       "ma20": 27185.5,
@@ -44,7 +44,7 @@
     },
     "qqq": {
       "symbol": "QQQ",
-      "session": "afterhours",
+      "session": "closed",
       "price": 654.41,
       "change_pct": -2.64,
       "ma20": 659.77,
@@ -54,7 +54,7 @@
     },
     "ndx_spot": {
       "symbol": "^NDX",
-      "session": "afterhours",
+      "session": "closed",
       "price": 26895.39,
       "change_pct": -2.59,
       "ma20": 27115.18,
@@ -64,7 +64,7 @@
     },
     "vix": {
       "symbol": "^VIX",
-      "session": "afterhours",
+      "session": "closed",
       "price": 21.67,
       "change_pct": 17.39,
       "ma20": 23.19,
@@ -74,7 +74,7 @@
     },
     "us10y": {
       "symbol": "^TNX",
-      "session": "afterhours",
+      "session": "closed",
       "price": 5.02,
       "change_pct": -1.1,
       "ma20": 5.0,
@@ -84,7 +84,7 @@
     },
     "usdkrw": {
       "symbol": "KRW=X",
-      "session": "afterhours",
+      "session": "closed",
       "price": 1316.39,
       "change_pct": -0.69,
       "ma20": 1336.25,
@@ -96,7 +96,7 @@
   "stocks": [
     {
       "symbol": "NVDA",
-      "session": "afterhours",
+      "session": "closed",
       "price": 138.81,
       "change_pct": -7.81,
       "ma20": 156.86,
@@ -106,7 +106,7 @@
     },
     {
       "symbol": "MSFT",
-      "session": "afterhours",
+      "session": "closed",
       "price": 450.0,
       "change_pct": -3.66,
       "ma20": 500.55,
@@ -116,7 +116,7 @@
     },
     {
       "symbol": "AAPL",
-      "session": "afterhours",
+      "session": "closed",
       "price": 345.87,
       "change_pct": -0.28,
       "ma20": 351.12,
@@ -126,7 +126,7 @@
     },
     {
       "symbol": "AMZN",
-      "session": "afterhours",
+      "session": "closed",
       "price": 254.52,
       "change_pct": -1.65,
       "ma20": 259.41,
@@ -136,7 +136,7 @@
     },
     {
       "symbol": "META",
-      "session": "afterhours",
+      "session": "closed",
       "price": 625.7,
       "change_pct": -0.29,
       "ma20": 620.65,
@@ -146,7 +146,7 @@
     },
     {
       "symbol": "SPCX",
-      "session": "afterhours",
+      "session": "closed",
       "price": 132.01,
       "change_pct": -4.85,
       "ma20": 136.66,
@@ -156,7 +156,7 @@
     },
     {
       "symbol": "INTC",
-      "session": "afterhours",
+      "session": "closed",
       "price": 58.51,
       "change_pct": -7.22,
       "ma20": 57.98,
@@ -166,7 +166,7 @@
     },
     {
       "symbol": "ANT",
-      "session": "afterhours",
+      "session": "closed",
       "price": 126.0,
       "change_pct": 4.1,
       "ma20": null,
@@ -176,7 +176,7 @@
     },
     {
       "symbol": "ORCL",
-      "session": "afterhours",
+      "session": "closed",
       "price": 97.52,
       "change_pct": -9.44,
       "ma20": 113.04,
@@ -186,7 +186,7 @@
     },
     {
       "symbol": "GOOGL",
-      "session": "afterhours",
+      "session": "closed",
       "price": 285.39,
       "change_pct": -2.17,
       "ma20": 285.28,
@@ -196,7 +196,7 @@
     },
     {
       "symbol": "TSLA",
-      "session": "afterhours",
+      "session": "closed",
       "price": 410.65,
       "change_pct": -3.32,
       "ma20": 390.34,
@@ -206,7 +206,7 @@
     },
     {
       "symbol": "AVGO",
-      "session": "afterhours",
+      "session": "closed",
       "price": 317.18,
       "change_pct": -7.82,
       "ma20": 328.87,
@@ -216,7 +216,7 @@
     },
     {
       "symbol": "PLTR",
-      "session": "afterhours",
+      "session": "closed",
       "price": 177.92,
       "change_pct": -2.12,
       "ma20": 166.5,
@@ -226,7 +226,7 @@
     },
     {
       "symbol": "TSM",
-      "session": "afterhours",
+      "session": "closed",
       "price": 358.41,
       "change_pct": -4.69,
       "ma20": 370.1,
@@ -236,7 +236,7 @@
     },
     {
       "symbol": "GEV",
-      "session": "afterhours",
+      "session": "closed",
       "price": 785.17,
       "change_pct": -6.68,
       "ma20": 777.71,
@@ -246,7 +246,7 @@
     },
     {
       "symbol": "NFLX",
-      "session": "afterhours",
+      "session": "closed",
       "price": 57.98,
       "change_pct": -3.01,
       "ma20": 60.67,
@@ -256,7 +256,7 @@
     },
     {
       "symbol": "MU",
-      "session": "afterhours",
+      "session": "closed",
       "price": 727.08,
       "change_pct": -4.47,
       "ma20": 708.67,
@@ -266,13 +266,13 @@
     },
     {
       "symbol": "BAC",
-      "session": "afterhours",
+      "session": "closed",
       "price": 46.8,
-      "change_pct": -1.45,
-      "ma20": 49.07,
-      "ma60": 52.2,
-      "ma120": 56.53,
-      "rsi14": 25.0
+      "change_pct": -0.78,
+      "ma20": 48.75,
+      "ma60": 51.85,
+      "ma120": 56.15,
+      "rsi14": 25.98
     }
   ],
   "universe": {
@@ -320,7 +320,7 @@
     "AZN": {"p":189.13,"chg":1.54,"w1":2.96,"m1":0.06,"m6":1.71,"ytd":2.87,"y1":4.86,"ma20":183.26,"ma60":172.49,"ma120":171.16,"rsi":57.63,"hi":209.48,"lo":155.62},
     "HSBC": {"p":82.98,"chg":-0.93,"w1":-0.47,"m1":-7.15,"m6":-8.61,"ytd":5.48,"y1":16.87,"ma20":85.3,"ma60":91.89,"ma120":96.6,"rsi":32.64,"hi":107.86,"lo":70.79},
     "TM": {"p":217.22,"chg":2.41,"w1":1.03,"m1":8.9,"m6":22.61,"ytd":1.48,"y1":10.51,"ma20":213.03,"ma60":199.09,"ma120":191.46,"rsi":57.18,"hi":248.29,"lo":166.5},
-    "SHEL": {"p":97.87,"chg":0.14,"w1":2.51,"m1":-3.92,"m6":14.6,"ytd":33.19,"y1":34.05,"ma20":96.57,"ma60":99.1,"ma120":93.07,"rsi":45.59,"hi":108.69,"lo":70.31},
+    "SHEL": {"p":97.73,"chg":-1.3,"w1":3.82,"m1":-6.21,"m6":12.68,"ytd":33.0,"y1":33.86,"ma20":96.68,"ma60":99.07,"ma120":92.94,"rsi":47.05,"hi":108.69,"lo":70.31},
     "RTX": {"p":206.26,"chg":0.37,"w1":3.92,"m1":3.95,"m6":13.96,"ytd":12.46,"y1":20.55,"ma20":197.89,"ma60":193.64,"ma120":199.18,"rsi":62.5,"hi":225.49,"lo":171.1},
     "MS": {"p":169.9,"chg":-2.2,"w1":-0.57,"m1":-12.41,"m6":-19.83,"ytd":-4.3,"y1":-3.74,"ma20":178.13,"ma60":186.84,"ma120":201.64,"rsi":28.89,"hi":228.55,"lo":154.37},
     "RY": {"p":189.5,"chg":1.07,"w1":0.09,"m1":-9.67,"m6":-2.34,"ytd":11.15,"y1":16.63,"ma20":193.41,"ma60":197.9,"ma120":203.21,"rsi":31.61,"hi":217.87,"lo":157.85},
