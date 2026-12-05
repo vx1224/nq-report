@@ -195,10 +195,16 @@ SYSTEM_PROMPT = """너는 한국 개인투자자를 위한 미국 증시 시황 
 def call_model(model: str, messages: list, token: str) -> str:
     body = json.dumps({"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 900}).encode()
     req = urllib.request.Request(API_URL, data=body, method="POST", headers={
-        "Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json"})
+        "Authorization": f"Bearer {token}", "Content-Type": "application/json",
+        "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "nq-report-ai-summary"})
     with urllib.request.urlopen(req, timeout=90) as r:
-        data = json.load(r)
-    return data["choices"][0]["message"]["content"]
+        status, ctype, raw = r.status, r.headers.get("Content-Type", ""), r.read().decode("utf-8", errors="replace")
+    try:
+        data = json.loads(raw)
+        return data["choices"][0]["message"]["content"]
+    except Exception as e:
+        raise RuntimeError(f"예상과 다른 응답 (HTTP {status}, {ctype}, {len(raw)}자): {raw[:200]!r}") from e
 
 
 def parse_json(text: str) -> dict:
@@ -211,7 +217,7 @@ def parse_json(text: str) -> dict:
 def summarize(facts: dict, token: str, models: list[str]) -> tuple[dict, str, int]:
     base = [{"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": "오늘 데이터:\n" + json.dumps(facts, ensure_ascii=False, indent=1)}]
-    last_err = "알 수 없는 오류"
+    errors = []
     for model in models:
         messages = list(base)
         for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -219,12 +225,12 @@ def summarize(facts: dict, token: str, models: list[str]) -> tuple[dict, str, in
                 raw = call_model(model, messages, token)
             except urllib.error.HTTPError as e:
                 detail = e.read().decode(errors="replace")[:300]
-                last_err = f"{model} HTTP {e.code}: {detail}"
-                print("  ", last_err)
+                errors.append(f"{model} HTTP {e.code}: {detail}")
+                print("  ", errors[-1])
                 break  # 이 모델은 포기하고 다음 모델로
-            except Exception as e:  # 네트워크 오류 등
-                last_err = f"{model} 호출 실패: {e}"
-                print("  ", last_err)
+            except Exception as e:  # 네트워크 오류, 이상한 응답 등
+                errors.append(f"{model} 호출 실패: {e}")
+                print("  ", errors[-1])
                 continue
             try:
                 summary = parse_json(raw)
@@ -235,11 +241,11 @@ def summarize(facts: dict, token: str, models: list[str]) -> tuple[dict, str, in
                 if not problems:
                     print(f"   {model} {attempt}번째 시도에서 검증 통과")
                     return {"headline": summary["headline"].strip(), "points": [p.strip() for p in summary["points"]]}, model, attempt
-            last_err = f"{model} 검증 실패: " + "; ".join(problems)
+            errors.append(f"{model} 검증 실패: " + "; ".join(problems))
             print(f"   {attempt}번째 시도 검증 실패 → {problems}")
             messages = base + [{"role": "assistant", "content": raw},
                                {"role": "user", "content": "다음 문제가 있다. 규칙을 지켜 JSON 으로 다시 써라:\n- " + "\n- ".join(problems)}]
-    raise RuntimeError(last_err)
+    raise RuntimeError(" | ".join(errors[-4:]) or "알 수 없는 오류")
 
 
 # ------------------------------------------------------------------ 4. 실행
