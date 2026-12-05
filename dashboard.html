@@ -101,11 +101,18 @@
   .heat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 14px 14px; }
   .tile { border-radius: 6px; padding: 10px 6px; text-align: center; font-size: 12px; color: #fff; line-height: 1.35; }
   .tile b { display: block; font-size: 12px; }
-  .sector { margin: 0 14px 14px; }
-  .sector > h5 { margin: 0 0 6px; font-size: 12px; color: var(--mute); display: flex; justify-content: space-between; }
-  .sector .boxes { display: flex; flex-wrap: wrap; gap: 3px; }
-  .box { flex-grow: 1; min-height: 46px; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-size: 11px; padding: 4px; cursor: pointer; }
-  .box b { font-size: 12px; }
+  /* treemap (섹터 히트맵) */
+  .tm { position: relative; margin: 0 14px; background: #15171c; border-radius: 4px; overflow: hidden; }
+  .tm-g { position: absolute; box-shadow: inset 0 0 0 1px #15171c; }
+  .tm-h { position: absolute; left: 0; right: 0; top: 0; height: 17px; padding: 0 5px; font-size: 11px; font-weight: 700; color: #e9ebf0; background: #1d2027; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 17px; }
+  .tm-h span { font-weight: 600; margin-left: 6px; }
+  .tm-t { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; color: #fff; cursor: pointer; text-align: center; line-height: 1.05; box-shadow: inset 0 0 0 1px rgba(0,0,0,.55); text-shadow: 0 1px 1px rgba(0,0,0,.35); }
+  .tm-t:hover { box-shadow: inset 0 0 0 2px #f0f2f6; z-index: 2; }
+  .tm-t b { font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+  .tm-t i { font-style: normal; font-weight: 600; white-space: nowrap; opacity: .95; margin-top: 2px; }
+  .tm-legend { display: flex; align-items: center; gap: 0; margin: 10px 14px 14px; font-size: 11.5px; font-weight: 600; }
+  .tm-legend span { width: 52px; text-align: center; padding: 4px 0; color: #fff; }
+  .tm-legend em { font-style: normal; color: var(--mute); margin-left: 14px; font-weight: 400; }
 
   /* trades */
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -326,21 +333,86 @@ function renderThemeHeat() {
   $('#themeHeat').innerHTML = g.map((t) => `<div class="tile" style="background:${heatColor(t.chg, 2)}"><b>${esc(t.k)}</b>${t.chg >= 0 ? '+' : ''}${t.chg.toFixed(2)}%</div>`).join('') || '<div class="empty">데이터 없음</div>';
 }
 
-/* ---------------------------------------------------------------- 섹터 히트맵 */
-function viewHeatmap() {
-  const by = S.heatBy; const rows = stockRows().filter((r) => isNum(r.q?.chg));
-  const key = by === 'sector' ? (r) => r.secKo : (r) => r.th;
+/* ---------------------------------------------------------------- 섹터 히트맵 (트리맵) */
+// 등락률 → 색. -3% 이하 진한 빨강, 0% 회색, +3% 이상 진한 초록 (구간 사이는 보간)
+const TM_STOPS = [[-3, [246, 53, 56]], [-2, [191, 64, 69]], [-1, [139, 68, 78]], [0, [65, 69, 84]], [1, [53, 118, 78]], [2, [47, 158, 79]], [3, [48, 204, 90]]];
+function tmColor(p) {
+  if (!isNum(p)) return '#3a3d46';
+  const v = Math.max(-3, Math.min(3, Number(p)));
+  for (let i = 1; i < TM_STOPS.length; i++) {
+    const [x1, c1] = TM_STOPS[i - 1], [x2, c2] = TM_STOPS[i];
+    if (v <= x2) { const t = (v - x1) / (x2 - x1); return `rgb(${c1.map((c, k) => Math.round(c + (c2[k] - c) * t)).join(',')})`; }
+  }
+  return `rgb(${TM_STOPS[TM_STOPS.length - 1][1].join(',')})`;
+}
+// squarified treemap: 값(v)에 비례하는 넓이로, 정사각형에 가깝게 나눈다
+function squarify(items, x, y, w, h) {
+  const out = []; const total = items.reduce((a, it) => a + it.v, 0);
+  if (!total || w <= 0 || h <= 0) return out;
+  let rest = items.map((it) => ({ ...it, a: (it.v / total) * w * h }));
+  const worst = (row, side) => { const s = row.reduce((a, r) => a + r.a, 0); let mx = 0, mn = Infinity; row.forEach((r) => { mx = Math.max(mx, r.a); mn = Math.min(mn, r.a); }); return Math.max((side * side * mx) / (s * s), (s * s) / (side * side * mn)); };
+  while (rest.length) {
+    const side = Math.min(w, h); let row = [], best = Infinity;
+    while (rest.length) { const cand = row.concat(rest[0]); const r = worst(cand, side); if (row.length && r > best) break; row = cand; best = r; rest.shift(); }
+    const ra = row.reduce((a, r) => a + r.a, 0);
+    if (w >= h) { const cw = ra / h; let yy = y; row.forEach((r) => { const hh = r.a / cw; out.push({ ...r, x, y: yy, w: cw, h: hh }); yy += hh; }); x += cw; w -= cw; }
+    else { const rh = ra / w; let xx = x; row.forEach((r) => { const ww = r.a / rh; out.push({ ...r, x: xx, y, w: ww, h: rh }); xx += ww; }); y += rh; h -= rh; }
+  }
+  return out;
+}
+const px = (n) => `${Math.round(n * 10) / 10}px`;
+function tmTile(r) {
+  const pct = r.q.chg; const t = r.s;
+  // 칸 크기에 맞춰 글자 크기 결정 (큰 종목은 크게, 작은 종목은 글자 생략)
+  const pctLen = (pct >= 0 ? '+' : '') .length + pct.toFixed(2).length + 1;
+  const f = Math.max(0, Math.min(44, (r.w - 6) / (t.length * 0.74 + 0.2), (r.w - 6) / (pctLen * 0.4), (r.h - 4) / 2.25));
+  let inner = '';
+  if (f >= 8) {
+    const pf = Math.max(8, f * 0.62);
+    inner = `<b style="font-size:${px(f)}">${esc(t)}</b>` + (r.h >= f + pf + 6 && pf * pctLen * 0.6 <= r.w - 4 ? `<i style="font-size:${px(pf)}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</i>` : '');
+  } else if (r.w >= t.length * 5 + 3 && r.h >= 11) {
+    inner = `<b style="font-size:7px">${esc(t)}</b>`;
+  }
+  const tip = `${r.n} (${t})\n${r.th || ''} · ${r.secKo}\n$${fmtPrice(r.q.p).replace('$', '')}  ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%\n시가총액 ${fmtUsd(r.mc)}`;
+  return `<div class="tm-t" data-s="${esc(t)}" title="${esc(tip)}" style="left:${px(r.x)};top:${px(r.y)};width:${px(r.w)};height:${px(r.h)};background:${tmColor(pct)}">${inner}</div>`;
+}
+function drawTreemap() {
+  const box = $('#tm'); if (!box) return;
+  const by = S.heatBy; const rows = stockRows().filter((r) => isNum(r.q?.chg) && r.mc > 0);
+  const key = by === 'sector' ? (r) => r.secKo : (r) => r.th || '기타';
   const groups = {};
   rows.forEach((r) => (groups[key(r)] ||= []).push(r));
-  const order = Object.entries(groups).map(([k, list]) => ({ k, list, mc: list.reduce((a, r) => a + r.mc, 0), chg: list.reduce((a, r) => a + r.q.chg * r.mc, 0) / list.reduce((a, r) => a + r.mc, 0) })).sort((a, b) => b.mc - a.mc);
-  $('#view').innerHTML = `
-    <div class="card"><div class="card-h"><span>${by === 'sector' ? '섹터' : '테마'}별 1일 수익률 히트맵 <span class="mute" style="font-weight:400">타일 크기 = 시가총액</span></span>
-      <span><button class="chip ${by === 'sector' ? 'on' : ''}" data-by="sector">섹터</button> <button class="chip ${by === 'theme' ? 'on' : ''}" data-by="theme">테마</button></span></div>
-      ${order.map((g) => `<div class="sector"><h5><span>${esc(g.k)} · ${g.list.length}종목</span><span>${fmtPct(g.chg)}</span></h5><div class="boxes">${g.list.sort((a, b) => b.mc - a.mc).map((r) => `<div class="box" data-s="${esc(r.s)}" title="${esc(r.n)}" style="flex-basis:${Math.max(48, Math.sqrt(r.mc / 1e9) * 5.5)}px;background:${heatColor(r.q.chg, 3)}"><b>${esc(r.s)}</b>${r.q.chg >= 0 ? '+' : ''}${r.q.chg.toFixed(2)}%</div>`).join('')}</div></div>`).join('') || '<div class="empty">시세 데이터가 없습니다.</div>'}
-    </div>`;
-  document.querySelectorAll('[data-by]').forEach((b) => (b.onclick = () => { S.heatBy = b.dataset.by; viewHeatmap(); }));
-  $('#view').onclick = (e) => { const b = e.target.closest('.box'); if (b) { S.sel = b.dataset.s; location.hash = '#market'; } };
+  const list = Object.entries(groups).map(([k, items]) => {
+    const mc = items.reduce((a, r) => a + r.mc, 0);
+    return { k, items: items.sort((a, b) => b.mc - a.mc).map((r) => ({ ...r, v: r.mc })), v: mc, chg: items.reduce((a, r) => a + r.q.chg * r.mc, 0) / mc };
+  }).sort((a, b) => b.v - a.v);
+  if (!list.length) { box.style.height = 'auto'; box.innerHTML = '<div class="empty">시세 데이터가 없습니다.</div>'; return; }
+  const W = box.clientWidth;
+  const H = W < 700 ? Math.round(W * 1.5) : Math.round(Math.max(520, Math.min(window.innerHeight - 190, W * 0.6)));
+  box.style.height = `${H}px`;
+  const HEAD = 17;
+  box.innerHTML = squarify(list, 0, 0, W, H).map((g) => {
+    const showHead = g.h > HEAD + 24 && g.w > 40;
+    const top = showHead ? HEAD : 0;
+    const tiles = squarify(g.items, 0, top, g.w, g.h - top).map(tmTile).join('');
+    const head = showHead ? `<div class="tm-h" title="${esc(g.k)}">${esc(g.k)}<span style="color:${g.chg >= 0 ? 'var(--up)' : 'var(--down)'}">${g.chg >= 0 ? '+' : ''}${g.chg.toFixed(2)}%</span></div>` : '';
+    return `<div class="tm-g" style="left:${px(g.x)};top:${px(g.y)};width:${px(g.w)};height:${px(g.h)}">${head}${tiles}</div>`;
+  }).join('');
 }
+function viewHeatmap() {
+  const by = S.heatBy;
+  $('#view').innerHTML = `
+    <div class="card"><div class="card-h"><span>${by === 'sector' ? '섹터' : '테마'}별 1일 수익률 히트맵 <span class="mute" style="font-weight:400">칸 크기 = 시가총액 · 마우스를 올리면 상세 정보</span></span>
+      <span><button class="chip ${by === 'sector' ? 'on' : ''}" data-by="sector">섹터</button> <button class="chip ${by === 'theme' ? 'on' : ''}" data-by="theme">테마</button></span></div>
+      <div class="tm" id="tm"></div>
+      <div class="tm-legend">${[-3, -2, -1, 0, 1, 2, 3].map((v) => `<span style="background:${tmColor(v)}">${v > 0 ? '+' : ''}${v}%</span>`).join('')}<em>시세 기준 ${esc(kst(S.updated || ''))}</em></div>
+    </div>`;
+  drawTreemap();
+  document.querySelectorAll('[data-by]').forEach((b) => (b.onclick = () => { S.heatBy = b.dataset.by; viewHeatmap(); }));
+  $('#tm').onclick = (e) => { const b = e.target.closest('.tm-t'); if (b) { S.sel = b.dataset.s; location.hash = '#market'; } };
+}
+let tmResize;
+window.addEventListener('resize', () => { clearTimeout(tmResize); tmResize = setTimeout(() => { if ($('#tm')) drawTreemap(); }, 150); });
 
 /* ---------------------------------------------------------------- 13F 공통 */
 function f13Ready() { return S.f13 && Array.isArray(S.f13.managers) && S.f13.managers.length; }
