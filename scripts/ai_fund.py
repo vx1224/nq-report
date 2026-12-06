@@ -39,7 +39,8 @@ ROOT = Path(__file__).resolve().parent.parent
 STATE_PATH = ROOT / "ai_fund" / "state.json"
 OUTPUT_PATH = ROOT / "data" / "hedge_fund.json"
 
-DEFAULT_UNIVERSE = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "AVGO", "TSLA"]
+# 대시보드가 추적하는 종목(테마 리포트 + market_data.json stocks). 시총 상위 300개 전부는 무료 Gemini 호출 한도·실행 시간 때문에 넣지 않는다
+DEFAULT_UNIVERSE = ["NVDA", "AVGO", "AMD", "TSM", "MU", "INTC", "QCOM", "MSFT", "GOOGL", "AMZN", "META", "AAPL", "ORCL", "CRM", "PLTR", "ANT", "TSLA", "NFLX", "GEV", "VRT", "ETN", "SPCX", "BAC"]
 BENCHMARK = "QQQ"
 CAPITAL = 100_000.0
 FUND_NAME = "nq-legends"
