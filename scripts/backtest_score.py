@@ -1,0 +1,167 @@
+"""대시보드 점수(단기/중기/장기 주가 추세 점수) 백테스트.
+
+index.html 의 autoScores + calculateCompositeScore 를 그대로 옮겨,
+매주(5거래일) 종합 점수 상위 N 종목을 동일 비중으로 사서 다음 거래일 종가에 체결한다.
+비교: QQQ 보유, 같은 종목군 동일 비중(매주 리밸런싱).
+
+한계: 종목군은 '지금' 시총 상위 종목(data/universe.json)이라 생존 편향이 있다.
+그래서 QQQ보다 '같은 종목군 동일 비중'과 비교하는 것이 점수의 실력에 더 가깝다.
+
+실행: python scripts/backtest_score.py [--top 10] [--years 5]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+ROOT = Path(__file__).resolve().parent.parent
+WEIGHTS = {"short": 25, "mid": 35, "long": 40}  # index.html 기본 가중치
+COST_BPS = 5  # 편도 매매 비용, ai_fund.py 와 같다
+REBALANCE = 5
+WARMUP = 252  # 52주 고저·120일선 계산에 필요한 기간
+
+
+def rsi14(close: pd.DataFrame) -> pd.DataFrame:
+    """update_market.calc_rsi 와 같은 단순 평균 RSI."""
+    d = close.diff()
+    gain = d.clip(lower=0).rolling(14).mean()
+    loss = (-d.clip(upper=0)).rolling(14).mean()
+    out = 100 - 100 / (1 + gain / loss)
+    return out.where(loss != 0, np.where(gain > 0, 100.0, 50.0))
+
+
+def scores(p, ma20, ma60, ma120, rsi, chg, hi, lo):
+    """index.html autoScores 를 배열 연산으로 옮긴 것. 입력은 모두 같은 모양의 ndarray."""
+    c = np.clip
+    short = 62 + np.where(p >= ma20, 8, -8) + c((p / ma20 - 1) * 100, -6, 6)
+    short = short + np.select([rsi >= 75, rsi >= 65, rsi >= 45, rsi >= 32], [-6, 2, 7, -2], 3)
+    short = short + c(chg, -3, 3) * 1.2
+    mid = 62 + np.where(p >= ma60, 10, -10) + c((p / ma60 - 1) * 100, -12, 12) * 0.5
+    mid = mid + np.where(ma20 >= ma60, 6, -6)
+    long = 62 + np.where(p >= ma120, 10, -10) + np.where(ma60 >= ma120, 6, -6)
+    span = np.where(hi > lo, hi - lo, 1)
+    rng = np.where(hi > lo, c((p - lo) / span, 0, 1), 0.5)
+    long = long + (rng - 0.5) * 16
+
+    def r(x):
+        return np.round(c(x, 35, 95))
+
+    return r(short), r(mid), r(long)
+
+
+def composite(s, m, l):
+    w = WEIGHTS
+    return (s * w["short"] + m * w["mid"] + l * w["long"]) / sum(w.values())
+
+
+def self_check():
+    # data/market_data.json 의 NVDA 값: 대시보드(autoScores)가 42 / 40 / 40 을 보여줬다
+    q = dict(p=138.81, chg=-7.81, ma20=157.08, ma60=198.98, ma120=204.68, rsi=39.8, hi=239.24, lo=125.53)
+    keys = ("p", "ma20", "ma60", "ma120", "rsi", "chg", "hi", "lo")
+    got = [float(x) for x in scores(*(np.array(q[k]) for k in keys))]
+    assert got == [42, 40, 40], got
+
+
+def stats(nav: pd.Series) -> dict:
+    r = nav.pct_change().dropna()
+    yrs = len(r) / 252
+    return {
+        "총수익": f"{nav.iloc[-1] / nav.iloc[0] - 1:+.1%}",
+        "연수익(CAGR)": f"{(nav.iloc[-1] / nav.iloc[0]) ** (1 / yrs) - 1:+.1%}",
+        "변동성": f"{r.std() * np.sqrt(252):.1%}",
+        "샤프(무위험0)": f"{r.mean() / r.std() * np.sqrt(252):.2f}",
+        "최대낙폭": f"{(nav / nav.cummax() - 1).min():.1%}",
+    }
+
+
+def run_portfolio(close: pd.DataFrame, target: pd.DataFrame) -> tuple[pd.Series, float]:
+    """target 행 = 신호일의 목표 비중. 다음 거래일 종가에 체결하고, 그 사이 비중은 가격 따라 흘러간다."""
+    rets = close.pct_change().fillna(0)
+    dates = close.index
+    nav, w, turns, pending = [1.0], pd.Series(0.0, index=close.columns), [], None
+    for i in range(1, len(dates)):
+        day_ret = float((w * rets.iloc[i]).sum())
+        value = nav[-1] * (1 + day_ret)
+        if w.sum() > 0:
+            w = w * (1 + rets.iloc[i]) / (1 + day_ret)
+        if pending is not None:  # 전 거래일 신호를 오늘 종가에 체결
+            turn = float((pending - w).abs().sum())
+            value -= value * turn * COST_BPS / 1e4
+            turns.append(turn)
+            w, pending = pending, None
+        if dates[i] in target.index:
+            pending = target.loc[dates[i]].fillna(0)
+        nav.append(value)
+    return pd.Series(nav, index=dates), float(np.mean(turns[1:])) if len(turns) > 1 else 0.0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--top", type=int, default=10)
+    ap.add_argument("--years", type=int, default=5)
+    a = ap.parse_args()
+    self_check()
+
+    uni = json.loads((ROOT / "data" / "universe.json").read_text(encoding="utf-8"))
+    tickers = [s["s"].replace(".", "-") for s in uni["stocks"]]
+    raw = yf.download(tickers + ["QQQ"], period=f"{a.years + 1}y", interval="1d",
+                      auto_adjust=True, progress=False, threads=True)["Close"]
+    raw = raw.dropna(how="all")
+    qqq = raw.pop("QQQ")
+    close = raw.loc[:, raw.notna().sum() > WARMUP]
+
+    ma = {n: close.rolling(n).mean() for n in (20, 60, 120)}
+    hi, lo = close.rolling(252).max(), close.rolling(252).min()
+    s, m, l = scores(close.values, ma[20].values, ma[60].values, ma[120].values,
+                     rsi14(close).values, close.pct_change().values * 100, hi.values, lo.values)
+    comp = pd.DataFrame(composite(s, m, l), index=close.index, columns=close.columns)
+    comp = comp.where(hi.notna() & close.notna())  # 1년 이상 데이터가 있는 종목만
+
+    test = close.index[WARMUP:]
+    close, comp, qqq = close.loc[test], comp.loc[test], qqq.loc[test]
+    signal_days = close.index[::REBALANCE][:-1]
+
+    top_w, eq_w = {}, {}
+    for d in signal_days:
+        c = comp.loc[d].dropna()
+        picks = c.sort_values(ascending=False).index[: a.top]
+        top_w[d] = pd.Series(1 / len(picks), index=picks)
+        eq_w[d] = pd.Series(1 / len(c), index=c.index)
+    cols = close.columns
+    top_nav, top_turn = run_portfolio(close, pd.DataFrame(top_w).T.reindex(columns=cols))
+    eq_nav, _ = run_portfolio(close, pd.DataFrame(eq_w).T.reindex(columns=cols))
+    start = close.index[1]  # 첫 체결일
+    navs = {f"점수 상위 {a.top}": top_nav, "종목군 동일비중": eq_nav, "QQQ 보유": qqq}
+    navs = {k: v.loc[start:] / v.loc[start] for k, v in navs.items()}
+
+    print(f"기간 {start.date()} ~ {close.index[-1].date()} · 종목 {close.shape[1]}개 · 주 1회 · 비용 {COST_BPS}bp")
+    print(pd.DataFrame({k: stats(v) for k, v in navs.items()}).to_string())
+    print(f"\n점수 상위 {a.top} 평균 회전율(리밸런싱당, 매수+매도): {top_turn:.0%}")
+
+    ye = {k: v.resample("YE").last() for k, v in navs.items()}
+    yearly = pd.DataFrame({k: v.pct_change().fillna(v.iloc[0] - 1) for k, v in ye.items()})
+    yearly.index = yearly.index.year
+    print("\n연도별 수익 (첫·마지막 해는 일부 기간)\n" + yearly.map(lambda x: f"{x:+.1%}").to_string())
+
+    # 점수 5분위별 다음 1주 수익(신호 다음날 종가 체결 기준): 점수가 높을수록 수익이 높은가
+    fwd = close.shift(-1 - REBALANCE) / close.shift(-1) - 1
+    rows = []
+    for d in signal_days[:-2]:
+        c, f = comp.loc[d], fwd.loc[d]
+        ok = c.notna() & f.notna()
+        q = pd.qcut(c[ok].rank(method="first"), 5, labels=[1, 2, 3, 4, 5])
+        rows.append(f[ok].groupby(q, observed=True).mean())
+    qt = pd.DataFrame(rows)
+    print("\n점수 5분위(1=낮음, 5=높음)별 다음 1주 평균 수익")
+    print(qt.mean().map(lambda x: f"{x:+.2%}").to_string())
+    print(f"5분위가 1분위보다 나았던 주: {(qt[5] > qt[1]).mean():.0%} ({len(qt)}주)")
+
+
+if __name__ == "__main__":
+    main()
