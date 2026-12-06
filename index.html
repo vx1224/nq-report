@@ -71,8 +71,8 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: #3b82f6;
       cursor: pointer;
@@ -1170,6 +1170,13 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
       return Math.round(weighted);
     }
 
+    function weightShare(k) {
+      const total = weights.short + weights.mid + weights.long;
+      const pct = (key) => (total === 0 ? 33 : Math.round((weights[key] * 100) / total));
+      // 반올림 합이 101%가 되지 않도록 장기는 나머지로 계산
+      return k === 'long' ? 100 - pct('short') - pct('mid') : pct(k);
+    }
+
     function getJudgmentMeta(score) {
       if (score >= 85) {
         return {
@@ -1814,7 +1821,7 @@ function editStockTheme(ticker) {
             <span class="inline-block px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}">
               ${meta.label}
             </span>
-            <div class="text-lg font-semibold font-mono text-white mt-1">${compScore}<span class="text-xs text-gray-400 font-normal"> / 100</span></div>
+            <div class="text-lg font-semibold font-mono text-white mt-1"><span id="comp-score">${compScore}</span><span class="text-xs text-gray-400 font-normal"> / 100</span></div>
           </div>
         </div>
         <p class="text-[10px] text-gray-500 -mt-1">AI 판단과 점수는 개인 투자 연구용 참고 지표이며 투자권유가 아닙니다. 투자 판단의 책임은 본인에게 있습니다.</p>
@@ -1851,28 +1858,24 @@ function editStockTheme(ticker) {
           </div>
 
           <div class="grid grid-cols-3 gap-2.5 text-xs">
+            ${[
+              ['short', '단기', '1주~1개월', '수급·주가 흐름 점수입니다. 최근 거래량, 기관 매매 동향, 이동평균선·RSI 같은 기술적 추세를 봅니다.'],
+              ['mid', '중기', '3~12개월', '실적 점수입니다. 매출·이익 성장률과 실적 전망(컨센서스)의 상향·하향을 봅니다.'],
+              ['long', '장기', '1~3년 이상', '경쟁우위(해자) 점수입니다. 시장 지배력, 기술력, 사업 구조가 오래 유지될 수 있는지를 봅니다.']
+            ].map(([k, name, period, tip]) => `
             <div>
-              <div class="flex justify-between text-[11px] text-gray-300 mb-1">
-                <span>단기 수급</span>
-                <span class="font-mono text-blue-400 font-bold" id="w-short-val">${weights.short}%</span>
+              <div class="flex justify-between items-center text-[11px] text-gray-300 mb-1.5">
+                <span class="flex items-center gap-1">${name} <span class="text-gray-500">${period}</span>
+                  <span tabindex="0" aria-label="${tip}" class="relative group inline-flex items-center justify-center w-3.5 h-3.5 rounded-full border border-gray-600 text-[9px] text-gray-400 cursor-help">?
+                    <span role="tooltip" class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-52 p-2 rounded-lg bg-gray-800 border border-gray-700 text-[11px] leading-relaxed text-gray-200 hidden group-hover:block group-focus:block z-10">${tip}</span>
+                  </span>
+                </span>
+                <span class="font-mono text-blue-400 font-bold" id="w-${k}-val">${weightShare(k)}%</span>
               </div>
-              <input type="range" min="0" max="100" value="${weights.short}" oninput="updateWeight('short', this.value)" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-[11px] text-gray-300 mb-1">
-                <span>중기 실적</span>
-                <span class="font-mono text-blue-400 font-bold" id="w-mid-val">${weights.mid}%</span>
-              </div>
-              <input type="range" min="0" max="100" value="${weights.mid}" oninput="updateWeight('mid', this.value)" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-[11px] text-gray-300 mb-1">
-                <span>장기 해자</span>
-                <span class="font-mono text-blue-400 font-bold" id="w-long-val">${weights.long}%</span>
-              </div>
-              <input type="range" min="0" max="100" value="${weights.long}" oninput="updateWeight('long', this.value)" class="w-full" />
-            </div>
+              <input type="range" min="0" max="100" value="${weights[k]}" aria-label="${name} 가중치" oninput="updateWeight('${k}', this.value)" onchange="updateWeight('${k}', this.value, true)" class="w-full" />
+            </div>`).join('')}
           </div>
+          <p class="text-[10px] text-gray-500">세 값은 종합 점수에 반영되는 비율이며 합계는 100%입니다.</p>
         </div>
 
         <!-- 핵심 기술적 & 펀더멘털 지표 그리드 -->
@@ -2108,10 +2111,19 @@ function editStockTheme(ticker) {
       renderDeepDivePanel();
     }
 
-    function updateWeight(type, value) {
+    function updateWeight(type, value, done) {
       weights[type] = parseInt(value, 10);
-      renderActiveListView();
-      renderDeepDivePanel();
+      if (done) {
+        renderActiveListView();
+        renderDeepDivePanel();
+        return;
+      }
+      // 드래그 중에 패널을 다시 그리면 잡고 있던 슬라이더가 교체돼 드래그가 끊기므로 숫자만 바꾼다
+      ['short', 'mid', 'long'].forEach((k) => {
+        document.getElementById(`w-${k}-val`).textContent = `${weightShare(k)}%`;
+      });
+      const stock = stocksData.find((s) => s.ticker === selectedTicker) || stocksData[0];
+      document.getElementById('comp-score').textContent = calculateCompositeScore(stock);
     }
 
     function resetWeights() {
