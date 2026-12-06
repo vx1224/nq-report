@@ -1857,7 +1857,7 @@ function editStockTheme(ticker) {
             <button onclick="resetWeights()" class="text-[11px] text-gray-400 hover:text-white underline cursor-pointer">기본값</button>
           </div>
 
-          <div class="grid grid-cols-3 gap-2.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             ${[
               ['short', '단기', '1주~1개월', '수급·주가 흐름 점수입니다. 최근 거래량, 기관 매매 동향, 이동평균선·RSI 같은 기술적 추세를 봅니다.'],
               ['mid', '중기', '3~12개월', '실적 점수입니다. 매출·이익 성장률과 실적 전망(컨센서스)의 상향·하향을 봅니다.'],
@@ -1865,7 +1865,7 @@ function editStockTheme(ticker) {
             ].map(([k, name, period, tip]) => `
             <div>
               <div class="flex justify-between items-center text-[11px] text-gray-300 mb-1.5">
-                <span class="flex items-center gap-1">${name} <span class="text-gray-500">${period}</span>
+                <span class="flex items-center gap-1 whitespace-nowrap">${name} <span class="text-gray-500">${period}</span>
                   <span tabindex="0" aria-label="${tip}" class="relative group inline-flex items-center justify-center w-3.5 h-3.5 rounded-full border border-gray-600 text-[9px] text-gray-400 cursor-help">?
                     <span role="tooltip" class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-52 p-2 rounded-lg bg-gray-800 border border-gray-700 text-[11px] leading-relaxed text-gray-200 hidden group-hover:block group-focus:block z-10">${tip}</span>
                   </span>
