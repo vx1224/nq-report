@@ -177,8 +177,8 @@
 <div class="shell">
   <nav class="side" id="side">
     <h4>금융시장 현황</h4>
-    <a href="#macro" data-v="macro">금융시장 동향</a>
-    <a href="#market" data-v="market">종목 시세</a>
+    <a href="#macro" data-v="macro">경제지표</a>
+    <a href="#market" data-v="market">금융시장 동향</a>
     <a href="#heatmap" data-v="heatmap">섹터 히트맵</a>
     <hr />
     <h4>투자거장 분석</h4>
@@ -720,7 +720,7 @@ function viewHf() {
   $('#view').onclick = (e) => { const ck = e.target.closest('[data-hfc]'); if (ck) { setHfCheck(ck.dataset.hfc); return; } const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; } const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
 }
 
-/* ---------------------------------------------------------------- 금융시장 동향: 시장환경점수 (scripts/market_env.py) */
+/* ---------------------------------------------------------------- 경제지표: 시장환경점수 (scripts/market_env.py) */
 const meColor = (s) => (s < 40 ? 'var(--down)' : s >= 60 ? 'var(--up)' : '#6b6b75');
 const meSign = (v, d = 1) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
 const meYm = (d) => `${d.slice(2, 4)}. ${Number(d.slice(5, 7))}.`;
@@ -779,7 +779,7 @@ function meIndVal(i) {
 function viewMacro() {
   const m = S.me;
   if (!m || !m.score) {
-    $('#view').innerHTML = '<div class="card"><div class="card-h">금융시장 동향</div><div class="empty">아직 데이터가 없습니다.<br />Actions → <b>Market Environment Score</b> 워크플로가 매일 미국장 마감 후 만듭니다.</div></div>';
+    $('#view').innerHTML = '<div class="card"><div class="card-h">경제지표</div><div class="empty">아직 데이터가 없습니다.<br />Actions → <b>Market Environment Score</b> 워크플로가 매일 미국장 마감 후 만듭니다.</div></div>';
     return;
   }
   const sc = m.score, cats = m.categories, inds = m.indicators, h = m.history;
