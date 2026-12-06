@@ -122,6 +122,9 @@ def main():
     raw = raw.dropna(how="all")
     qqq = raw.pop("QQQ")
     close = raw.loc[:, raw.notna().sum() > WARMUP]
+    got = int(raw.notna().any().sum())
+    if got < 0.9 * len(tickers):  # 다운로드가 많이 실패하면 틀린 결과를 저장하지 않는다
+        raise SystemExit(f"가격을 받은 종목이 {got}/{len(tickers)}개뿐이라 중단합니다.")
 
     ma = {n: close.rolling(n).mean() for n in (20, 60, 120)}
     hi, lo = close.rolling(252).max(), close.rolling(252).min()

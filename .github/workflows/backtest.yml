@@ -1,0 +1,46 @@
+name: Score Backtest
+
+on:
+  schedule:
+    - cron: "27 23 * * 5" # 매주 금요일 미국장 마감 후 (한국 시간 토요일 오전 8시 27분)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: score-backtest
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install yfinance pandas numpy
+
+      - name: Run backtest
+        env:
+          PYTHONUTF8: "1"
+        run: python scripts/backtest_score.py
+
+      - name: Commit and push result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/backtest.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update score backtest"
+            for i in 1 2 3; do git pull --rebase origin main && git push && break || sleep 5; done
+          fi
