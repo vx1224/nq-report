@@ -192,6 +192,7 @@ def quote_from_close(close) -> dict | None:
     return {
         "p": round(price, 2),
         "chg": round((price - prev) / prev * 100, 2) if prev else 0.0,
+        "n": len(close),  # 받은 거래일 수(최대 약 1년). 신규 상장 종목은 '상장 n거래일'로 표시
         "w1": ret(5),
         "m1": ret(21),
         "m6": ret(126),

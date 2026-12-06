@@ -1161,6 +1161,7 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
     // 2. 점수 계산 및 등급 산출 유틸리티
     // ==========================================
     function calculateCompositeScore(stock) {
+      if (stock.shortScore == null || stock.midScore == null || stock.longScore == null) return null;
       const totalWeight = weights.short + weights.mid + weights.long;
       if (totalWeight === 0) return Math.round((stock.shortScore + stock.midScore + stock.longScore) / 3);
       const weighted =
@@ -1179,6 +1180,14 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
     }
 
     function getJudgmentMeta(score) {
+      if (score == null) {
+        return {
+          code: 'NO_DATA',
+          label: '데이터 부족',
+          badgeClass: 'bg-gray-500/15 text-gray-400 border-gray-500/30',
+          barColor: 'bg-gray-500'
+        };
+      }
       if (score >= 85) {
         return {
           code: 'STRONG_BUY',
@@ -1210,7 +1219,16 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
       }
     }
 
+    // 점수가 없으면(신규 상장 등 이동평균을 계산할 기간이 부족) 숫자 대신 '-' / '데이터 부족'
+    const scoreText = (v) => (v == null ? '-' : v);
+    const scorePts = (v) => (v == null ? '데이터 부족' : `${v}점`);
+    function noDataNote(stock, maDays) {
+      const d = Number(stock.days);
+      return `${d > 0 ? `상장 ${d}거래일로 ` : ''}${maDays}일 이동평균을 계산할 기간이 부족해 점수를 매기지 않았습니다.`;
+    }
+
     function getScoreTextColor(score) {
+      if (score == null) return 'text-gray-500';
       if (score >= 85) return 'text-emerald-400';
       if (score >= 76) return 'text-blue-400';
       if (score >= 68) return 'text-amber-400';
@@ -1432,20 +1450,20 @@ const preTag = stock.isPremarket ? ' (PRE)' : '';
                 </div>
               </td>
               <td class="py-3.5 px-1 text-center font-mono text-xs font-bold ${getScoreTextColor(stock.shortScore)}">
-                ${stock.shortScore}
+                ${scoreText(stock.shortScore)}
               </td>
               <td class="py-3.5 px-1 text-center font-mono text-xs font-bold ${getScoreTextColor(stock.midScore)}">
-                ${stock.midScore}
+                ${scoreText(stock.midScore)}
               </td>
               <td class="py-3.5 px-1 text-center font-mono text-xs font-bold ${getScoreTextColor(stock.longScore)}">
-                ${stock.longScore}
+                ${scoreText(stock.longScore)}
               </td>
               <td class="py-3.5 px-1.5 text-center">
                 <div class="inline-flex flex-col items-center gap-0.5">
                   <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${meta.badgeClass} whitespace-nowrap">
                     ${meta.label}
                   </span>
-                  <span class="text-[10px] font-mono text-gray-400">종합 ${compScore}점</span>
+                  <span class="text-[10px] font-mono text-gray-400">종합 ${scorePts(compScore)}</span>
                 </div>
               </td>
             </tr>
@@ -1649,12 +1667,12 @@ const preTag = stock.isPremarket ? ' (PRE)' : '';
 
                         <div class="mt-2.5 pt-2 border-t border-gray-800/80 flex items-center justify-between text-[11px]">
                           <div class="flex items-center gap-2 font-mono">
-                            <span class="text-gray-400">단 <strong class="${getScoreTextColor(stock.shortScore)}">${stock.shortScore}</strong></span>
-                            <span class="text-gray-400">중 <strong class="${getScoreTextColor(stock.midScore)}">${stock.midScore}</strong></span>
-                            <span class="text-gray-400">장 <strong class="${getScoreTextColor(stock.longScore)}">${stock.longScore}</strong></span>
+                            <span class="text-gray-400">단 <strong class="${getScoreTextColor(stock.shortScore)}">${scoreText(stock.shortScore)}</strong></span>
+                            <span class="text-gray-400">중 <strong class="${getScoreTextColor(stock.midScore)}">${scoreText(stock.midScore)}</strong></span>
+                            <span class="text-gray-400">장 <strong class="${getScoreTextColor(stock.longScore)}">${scoreText(stock.longScore)}</strong></span>
                           </div>
                           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${judge.badgeClass}">
-                            ${judge.label} (${compScore})
+                            ${judge.label} (${scoreText(compScore)})
                           </span>
                         </div>
                       </div>
@@ -1779,7 +1797,10 @@ function editStockTheme(ticker) {
 
       let rsiStatus = '중립 안정 구간';
       let rsiColor = 'text-blue-400';
-      if (stock.rsi >= 70) {
+      if (stock.rsi == null) {
+        rsiStatus = '데이터 부족';
+        rsiColor = 'text-gray-500';
+      } else if (stock.rsi >= 70) {
         rsiStatus = '단기 과매수 주의';
         rsiColor = 'text-rose-400';
       } else if (stock.rsi <= 35) {
@@ -1827,7 +1848,7 @@ function editStockTheme(ticker) {
             <span id="comp-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}">
               ${meta.label}
             </span>
-            <div class="text-lg font-semibold font-mono text-white mt-1"><span id="comp-score">${compScore}</span><span class="text-xs text-gray-400 font-normal"> / 100</span></div>
+            <div class="text-lg font-semibold font-mono text-white mt-1"><span id="comp-score">${scoreText(compScore)}</span><span class="text-xs text-gray-400 font-normal"> / 100</span></div>
           </div>
         </div>
         <p class="text-[10px] text-gray-500 -mt-1">AI 판단과 점수는 개인 투자 연구용 참고 지표이며 투자권유가 아닙니다. 투자 판단의 책임은 본인에게 있습니다.</p>
@@ -1837,17 +1858,17 @@ function editStockTheme(ticker) {
           <div class="p-2.5 rounded-xl bg-gray-900/75 border border-gray-800">
             <div class="text-[10px] text-gray-400">단기 방향성</div>
             <div class="font-bold text-amber-300 mt-0.5">${stock.shortDir || '반등 시도 (↗)'}</div>
-            <div class="font-mono text-[11px] text-gray-300 mt-0.5">${stock.shortScore}점</div>
+            <div class="font-mono text-[11px] text-gray-300 mt-0.5">${scorePts(stock.shortScore)}</div>
           </div>
           <div class="p-2.5 rounded-xl bg-gray-900/75 border border-gray-800">
             <div class="text-[10px] text-gray-400">중기 방향성</div>
             <div class="font-bold text-emerald-300 mt-0.5">${stock.midDir || '우상향 (▲)'}</div>
-            <div class="font-mono text-[11px] text-gray-300 mt-0.5">${stock.midScore}점</div>
+            <div class="font-mono text-[11px] text-gray-300 mt-0.5">${scorePts(stock.midScore)}</div>
           </div>
           <div class="p-2.5 rounded-xl bg-gray-900/75 border border-gray-800">
             <div class="text-[10px] text-gray-400">장기 방향성</div>
             <div class="font-bold text-blue-300 mt-0.5">${stock.longDir || '강한 우상향 (▲▲)'}</div>
-            <div class="font-mono text-[11px] text-gray-300 mt-0.5">${stock.longScore}점</div>
+            <div class="font-mono text-[11px] text-gray-300 mt-0.5">${scorePts(stock.longScore)}</div>
           </div>
         </div>
 
@@ -1890,7 +1911,7 @@ function editStockTheme(ticker) {
           <div class="p-3 rounded-xl bg-gray-900/70 border border-gray-800 space-y-2">
             <div class="font-semibold text-gray-300 flex items-center justify-between">
               <span>기술적 지표 (추세/RSI)</span>
-              <span class="font-mono ${rsiColor}">RSI ${stock.rsi}</span>
+              <span class="font-mono ${rsiColor}">RSI ${stock.rsi ?? '-'}</span>
             </div>
             <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
               <div class="h-full bg-gray-400 rounded-full" style="width: ${Math.min(100, Math.max(0, stock.rsi))}%"></div>
@@ -1901,15 +1922,15 @@ function editStockTheme(ticker) {
             <div class="pt-1.5 border-t border-gray-800/80 grid grid-cols-3 gap-1 text-center font-mono text-[11px]">
               <div class="p-1 rounded bg-black/30">
                 <div class="text-gray-500">20일선</div>
-                <div class="${above20 ? 'text-emerald-400' : 'text-rose-400'}">$${stock.ma20}</div>
+                <div class="${stock.ma20 == null ? 'text-gray-500' : above20 ? 'text-emerald-400' : 'text-rose-400'}">${stock.ma20 == null ? '-' : '$' + stock.ma20}</div>
               </div>
               <div class="p-1 rounded bg-black/30">
                 <div class="text-gray-500">60일선</div>
-                <div class="${above60 ? 'text-emerald-400' : 'text-rose-400'}">$${stock.ma60}</div>
+                <div class="${stock.ma60 == null ? 'text-gray-500' : above60 ? 'text-emerald-400' : 'text-rose-400'}">${stock.ma60 == null ? '-' : '$' + stock.ma60}</div>
               </div>
               <div class="p-1 rounded bg-black/30">
                 <div class="text-gray-500">120일선</div>
-                <div class="${above120 ? 'text-emerald-400' : 'text-rose-400'}">$${stock.ma120}</div>
+                <div class="${stock.ma120 == null ? 'text-gray-500' : above120 ? 'text-emerald-400' : 'text-rose-400'}">${stock.ma120 == null ? '-' : '$' + stock.ma120}</div>
               </div>
             </div>
           </div>
@@ -1938,15 +1959,15 @@ function editStockTheme(ticker) {
         <div class="space-y-2 text-xs">
           <div class="font-bold text-gray-200">기간별 AI 세부 판단 근거</div>
           <div class="p-2.5 rounded-xl bg-gray-900/60 border border-gray-800/80">
-            <span class="font-bold text-amber-400">[단기 · ${stock.shortScore}점]</span>
+            <span class="font-bold text-amber-400">[단기 · ${scorePts(stock.shortScore)}]</span>
             <span class="text-gray-300 ml-1">${stock.shortNote}</span>
           </div>
           <div class="p-2.5 rounded-xl bg-gray-900/60 border border-gray-800/80">
-            <span class="font-bold text-emerald-400">[중기 · ${stock.midScore}점]</span>
+            <span class="font-bold text-emerald-400">[중기 · ${scorePts(stock.midScore)}]</span>
             <span class="text-gray-300 ml-1">${stock.midNote}</span>
           </div>
           <div class="p-2.5 rounded-xl bg-gray-900/60 border border-gray-800/80">
-            <span class="font-bold text-blue-400">[장기 · ${stock.longScore}점]</span>
+            <span class="font-bold text-blue-400">[장기 · ${scorePts(stock.longScore)}]</span>
             <span class="text-gray-300 ml-1">${stock.longNote}</span>
           </div>
         </div>
@@ -1985,28 +2006,28 @@ function editStockTheme(ticker) {
     <div class="p-2.5 rounded-lg bg-gray-950/70 border border-gray-800/80">
       <div class="flex items-center justify-between mb-1">
         <span class="font-semibold text-amber-300">단기 (${stock.shortDir || '반등 시도'})</span>
-        <span class="font-mono text-[11px] text-gray-400">${stock.shortScore}점 · RSI ${stock.rsi ?? '-'}</span>
+        <span class="font-mono text-[11px] text-gray-400">${scorePts(stock.shortScore)} · RSI ${stock.rsi ?? '-'}</span>
       </div>
       <p class="text-gray-300 leading-relaxed">
-        현재가(${stock.price?.toFixed(2) ?? '-'})는 20일선 ${above20 ? '위' : '아래'} 구간이며, ${stock.theme} 관련 뉴스·수급 변동성과 단기 모멘텀 반응 여부를 함께 체크해야 할 구간입니다.
+        ${stock.shortScore == null ? noDataNote(stock, 20) : `현재가(${stock.price?.toFixed(2) ?? '-'})는 20일선 ${above20 ? '위' : '아래'} 구간이며, ${stock.theme} 관련 뉴스·수급 변동성과 단기 모멘텀 반응 여부를 함께 체크해야 할 구간입니다.`}
       </p>
     </div>
     <div class="p-2.5 rounded-lg bg-gray-950/70 border border-gray-800/80">
       <div class="flex items-center justify-between mb-1">
         <span class="font-semibold text-emerald-300">중기 (${stock.midDir || '우상향'})</span>
-        <span class="font-mono text-[11px] text-gray-400">${stock.midScore}점</span>
+        <span class="font-mono text-[11px] text-gray-400">${scorePts(stock.midScore)}</span>
       </div>
       <p class="text-gray-300 leading-relaxed">
-        60일선 ${above60 ? '상회 흐름' : '회복 테스트 구간'} 속에서 ${stock.sector} 업황의 분기 실적·가이던스 흐름과 마진 유지력이 중기 추세를 결정하는 핵심 포인트입니다.
+        ${stock.midScore == null ? noDataNote(stock, 60) : `60일선 ${above60 ? '상회 흐름' : '회복 테스트 구간'} 속에서 ${stock.sector} 업황의 분기 실적·가이던스 흐름과 마진 유지력이 중기 추세를 결정하는 핵심 포인트입니다.`}
       </p>
     </div>
     <div class="p-2.5 rounded-lg bg-gray-950/70 border border-gray-800/80">
       <div class="flex items-center justify-between mb-1">
         <span class="font-semibold text-blue-300">장기 (${stock.longDir || '강한 우상향'})</span>
-        <span class="font-mono text-[11px] text-gray-400">${stock.longScore}점</span>
+        <span class="font-mono text-[11px] text-gray-400">${scorePts(stock.longScore)}</span>
       </div>
       <p class="text-gray-300 leading-relaxed">
-        120일선 ${above120 ? '위 장기 추세 유지' : '장기 지지선 확인 중'}이며, ${stock.oneLiner || '핵심 경쟁력'}을 바탕으로 한 구조적 성장성과 밸류에이션 부담을 함께 봐야 합니다.
+        ${stock.longScore == null ? noDataNote(stock, 120) : `120일선 ${above120 ? '위 장기 추세 유지' : '장기 지지선 확인 중'}이며, ${stock.oneLiner || '핵심 경쟁력'}을 바탕으로 한 구조적 성장성과 밸류에이션 부담을 함께 봐야 합니다.`}
       </p>
     </div>
   </div>
@@ -2126,7 +2147,7 @@ function editStockTheme(ticker) {
       const stock = stocksData.find((s) => s.ticker === selectedTicker) || stocksData[0];
       const score = calculateCompositeScore(stock);
       const meta = getJudgmentMeta(score);
-      document.getElementById('comp-score').textContent = score;
+      document.getElementById('comp-score').textContent = scoreText(score);
       const badge = document.getElementById('comp-badge');
       badge.className = `inline-block px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}`;
       badge.textContent = meta.label;
@@ -2511,7 +2532,7 @@ function tvSymbolFor(ticker) {
   return (found && found.tv) || ticker;
 }
 
-// 이동평균·RSI·52주 위치만으로 단기/중기/장기 점수를 계산 (실적·뉴스는 반영하지 않음)
+// 이동평균·RSI·52주 위치만으로 단기/중기/장기 점수를 계산 (실적·뉴스는 반영하지 않음). 기간이 모자라면 null
 function autoScores(q) {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const pos = (v) => (v != null && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null);
@@ -2549,10 +2570,12 @@ function autoScores(q) {
     range = clamp((p - lo) / (hi - lo), 0, 1);
     long += (range - 0.5) * 16;
   }
+  const fin = (v, ok) => (ok ? Math.round(clamp(v, 35, 95)) : null);
   return {
-    short: Math.round(clamp(short, 35, 95)),
-    mid: Math.round(clamp(mid, 35, 95)),
-    long: Math.round(clamp(long, 35, 95)),
+    // 기준 이동평균(단기 20일·RSI, 중기 60일, 장기 120일)이 없으면 점수를 매기지 않는다
+    short: fin(short, ma20 && q.rsi != null),
+    mid: fin(mid, ma60),
+    long: fin(long, ma120),
     range
   };
 }
@@ -2571,8 +2594,8 @@ function buildAutoStock(m, q, theme) {
   const chg = q.chg == null ? 0 : Number(q.chg);
   const rsiLabel = rsi >= 70 ? '과매수 구간' : rsi <= 35 ? '과매도 구간' : '중립 구간';
   const side = (a, b) => (a >= b ? '위' : '아래');
-  const dirShort = (v) => (v >= 80 ? '강세 (▲)' : v >= 68 ? '반등 우위 (↗)' : v >= 56 ? '보합 (→)' : '조정 (↘)');
-  const dirLong = (v) => (v >= 80 ? '강한 우상향 (▲▲)' : v >= 68 ? '우상향 (▲)' : v >= 56 ? '횡보 (→)' : '하락 압력 (▼)');
+  const dirShort = (v) => (v == null ? '데이터 부족' : v >= 80 ? '강세 (▲)' : v >= 68 ? '반등 우위 (↗)' : v >= 56 ? '보합 (→)' : '조정 (↘)');
+  const dirLong = (v) => (v == null ? '데이터 부족' : v >= 80 ? '강한 우상향 (▲▲)' : v >= 68 ? '우상향 (▲)' : v >= 56 ? '횡보 (→)' : '하락 압력 (▼)');
   const rangeText = sc.range == null ? '52주 범위 정보 없음' : `52주 범위의 ${Math.round(sc.range * 100)}% 지점`;
 
   return {
@@ -2595,17 +2618,18 @@ function buildAutoStock(m, q, theme) {
     shortDir: dirShort(sc.short),
     midDir: dirLong(sc.mid),
     longDir: dirLong(sc.long),
-    ma20,
-    ma60,
-    ma120,
+    days: q.n,
+    ma20: q.ma20 > 0 ? ma20 : null,
+    ma60: q.ma60 > 0 ? ma60 : null,
+    ma120: q.ma120 > 0 ? ma120 : null,
     rsi,
     forwardPE: null,
     revGrowth: null,
     opMargin: null,
     oneLiner: '자동 점수 종목 · 이동평균·RSI·52주 위치만으로 계산한 기술적 판단이며 실적·뉴스 분석은 포함하지 않습니다.',
-    shortNote: `현재가는 20일선(${ma20.toFixed(2)}) ${side(p, ma20)}이고 RSI ${rsi.toFixed(1)}(${rsiLabel}), 오늘 등락 ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%입니다.`,
-    midNote: `현재가는 60일선(${ma60.toFixed(2)}) ${side(p, ma60)}이고, 20일선이 60일선 ${side(ma20, ma60)}에 있습니다.`,
-    longNote: `현재가는 120일선(${ma120.toFixed(2)}) ${side(p, ma120)}이고, ${rangeText}입니다.`,
+    shortNote: sc.short == null ? noDataNote({ days: q.n }, 20) : `현재가는 20일선(${ma20.toFixed(2)}) ${side(p, ma20)}이고 RSI ${rsi.toFixed(1)}(${rsiLabel}), 오늘 등락 ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%입니다.`,
+    midNote: sc.mid == null ? noDataNote({ days: q.n }, 60) : `현재가는 60일선(${ma60.toFixed(2)}) ${side(p, ma60)}이고, 20일선이 60일선 ${side(ma20, ma60)}에 있습니다.`,
+    longNote: sc.long == null ? noDataNote({ days: q.n }, 120) : `현재가는 120일선(${ma120.toFixed(2)}) ${side(p, ma120)}이고, ${rangeText}입니다.`,
     news: []
   };
 }
@@ -2643,6 +2667,10 @@ async function applyUniverseFromData(uni, liveMap) {
       cur.shortScore = sc.short;
       cur.midScore = sc.mid;
       cur.longScore = sc.long;
+      cur.days = q.n;
+      if (sc.short == null) { cur.shortDir = '데이터 부족'; cur.shortNote = noDataNote(cur, 20); }
+      if (sc.mid == null) { cur.midDir = '데이터 부족'; cur.midNote = noDataNote(cur, 60); }
+      if (sc.long == null) { cur.longDir = '데이터 부족'; cur.longNote = noDataNote(cur, 120); }
       changed += 1;
       return;
     }
@@ -2852,16 +2880,16 @@ const metaMap = {
           price: pickPrice(s),
           changePct: pickChange(s) ?? (s.changePct ?? 0),
           isPremarket: String(s.session || s.market_session || '').toLowerCase().includes('pre'),
-          shortScore: s.shortScore ?? autoAnalysis.shortScore,
-      midScore: s.midScore ?? autoAnalysis.midScore,
-      longScore: s.longScore ?? autoAnalysis.longScore,
-      shortDir: s.shortDir || autoAnalysis.shortDir,
-      midDir: s.midDir || autoAnalysis.midDir,
-      longDir: s.longDir || autoAnalysis.longDir,
-          ma20: typeof s.ma20 === 'number' ? s.ma20 : s.price,
-          ma60: typeof s.ma60 === 'number' ? s.ma60 : s.price,
-          ma120: typeof s.ma120 === 'number' ? s.ma120 : s.price,
-          rsi: typeof s.rsi14 === 'number' ? s.rsi14 : (s.rsi ?? 50),
+          shortScore: s.shortScore ?? (typeof s.ma20 === 'number' && typeof s.rsi14 === 'number' ? autoAnalysis.shortScore : null),
+      midScore: s.midScore ?? (typeof s.ma60 === 'number' ? autoAnalysis.midScore : null),
+      longScore: s.longScore ?? (typeof s.ma120 === 'number' ? autoAnalysis.longScore : null),
+      shortDir: s.shortDir || (typeof s.ma20 === 'number' && typeof s.rsi14 === 'number' ? autoAnalysis.shortDir : '데이터 부족'),
+      midDir: s.midDir || (typeof s.ma60 === 'number' ? autoAnalysis.midDir : '데이터 부족'),
+      longDir: s.longDir || (typeof s.ma120 === 'number' ? autoAnalysis.longDir : '데이터 부족'),
+          ma20: typeof s.ma20 === 'number' ? s.ma20 : null,
+          ma60: typeof s.ma60 === 'number' ? s.ma60 : null,
+          ma120: typeof s.ma120 === 'number' ? s.ma120 : null,
+          rsi: typeof s.rsi14 === 'number' ? s.rsi14 : (s.rsi ?? null),
           forwardPE: s.forwardPE ?? '-',
           revGrowth: s.revGrowth ?? '-',
           opMargin: s.opMargin ?? '-',
