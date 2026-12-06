@@ -177,7 +177,8 @@
 <div class="shell">
   <nav class="side" id="side">
     <h4>금융시장 현황</h4>
-    <a href="#market" data-v="market">금융시장 동향</a>
+    <a href="#macro" data-v="macro">금융시장 동향</a>
+    <a href="#market" data-v="market">종목 시세</a>
     <a href="#heatmap" data-v="heatmap">섹터 히트맵</a>
     <hr />
     <h4>투자거장 분석</h4>
@@ -255,6 +256,7 @@ async function loadMarket() {
 async function load13f() { S.f13 = await getJson('data/13f.json', true); }
 async function loadHf() { S.hf = await getJson('data/hedge_fund.json', true); S.hfChecks = await getJson('data/hf_checks.json', true); }
 async function loadBt() { S.bt = await getJson('data/backtest.json', true); }
+async function loadMacro() { S.me = await getJson('data/market_env.json', true); }
 
 /* ---------------------------------------------------------------- 차트 */
 function drawChart() {
@@ -718,6 +720,131 @@ function viewHf() {
   $('#view').onclick = (e) => { const ck = e.target.closest('[data-hfc]'); if (ck) { setHfCheck(ck.dataset.hfc); return; } const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; } const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
 }
 
+/* ---------------------------------------------------------------- 금융시장 동향: 시장환경점수 (scripts/market_env.py) */
+const meColor = (s) => (s < 40 ? 'var(--down)' : s >= 60 ? 'var(--up)' : '#6b6b75');
+const meSign = (v, d = 1) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
+const meYm = (d) => `${d.slice(2, 4)}. ${Number(d.slice(5, 7))}.`;
+const meMd = (d) => `${Number(d.slice(5, 7))}. ${Number(d.slice(8, 10))}.`;
+function meBar(score) {
+  return `<div style="position:relative;height:10px;background:var(--panel2);border-radius:3px"><div style="height:100%;width:${Math.max(0, Math.min(100, score)).toFixed(1)}%;background:${meColor(score)};border-radius:3px"></div><div style="position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed #6b6b75"></div></div>`;
+}
+function meLine({ d, series, lo, hi, refs = [], right = null, shade = null, H = 240 }) {
+  const W = 800, P = { l: 40, r: right ? 56 : 92, t: 12, b: 24 }, n = d.length;
+  const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r);
+  const y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
+  const path = (vals, yy) => vals.map((v, i) => (v == null ? '' : `${i && vals[i - 1] != null ? 'L' : 'M'}${x(i).toFixed(1)},${yy(v).toFixed(1)}`)).join('');
+  let svg = '';
+  if (shade) shade.forEach((on, i) => { if (on && i < n - 1) svg += `<rect x="${x(i)}" y="${P.t}" width="${(x(i + 1) - x(i) + 0.5).toFixed(1)}" height="${H - P.t - P.b}" fill="rgba(239,77,77,.13)" />`; });
+  refs.forEach((r) => { svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(r.v)}" y2="${y(r.v)}" stroke="#55555f" stroke-dasharray="3 3" /><text x="${P.l - 6}" y="${y(r.v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${r.v}</text>${r.label && !right ? `<text x="${W - P.r + 6}" y="${y(r.v) + 4}" fill="#9a9aa6" font-size="11">${esc(r.label)}</text>` : ''}`; });
+  if (right) {
+    const vals = right.vals.filter((v) => v != null), lmin = Math.log(Math.min(...vals)), lmax = Math.log(Math.max(...vals));
+    const yr = (v) => P.t + (1 - (Math.log(v) - lmin) / (lmax - lmin || 1)) * (H - P.t - P.b);
+    right.ticks.forEach((t) => { if (Math.log(t) >= lmin && Math.log(t) <= lmax) svg += `<text x="${W - P.r + 6}" y="${yr(t) + 4}" fill="#9a9aa6" font-size="11">${t.toLocaleString()}</text>`; });
+    svg += `<path d="${path(right.vals, yr)}" fill="none" stroke="${right.color}" stroke-width="1.6" vector-effect="non-scaling-stroke" />`;
+  }
+  series.forEach((s) => { svg += `<path d="${path(s.vals, y)}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" vector-effect="non-scaling-stroke" />`; });
+  const step = Math.max(1, Math.round(n / 6));
+  for (let i = 0; i < n; i += step) svg += `<text x="${x(i)}" y="${H - 6}" fill="#9a9aa6" font-size="11" text-anchor="middle">${meYm(d[i])}</text>`;
+  return `<div class="hf-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img">${svg}</svg></div>`;
+}
+function meSpark(l) {
+  const v = l.v, n = v.length, W = 320, H = 120, P = { l: 6, r: 8, t: 8, b: 18 };
+  let lo = Math.min(...v), hi = Math.max(...v); if (hi === lo) { hi += 1; lo -= 1; }
+  const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r), y = (u) => P.t + (1 - (u - lo) / (hi - lo)) * (H - P.t - P.b);
+  const p = v.map((u, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(u).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:120px;display:block">
+    ${lo < 0 && hi > 0 ? `<line x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}" stroke="#55555f" stroke-dasharray="3 3" />` : ''}
+    <path d="${p}" fill="none" stroke="var(--accent)" stroke-width="1.6" vector-effect="non-scaling-stroke" /><circle cx="${x(n - 1)}" cy="${y(v[n - 1])}" r="3" fill="var(--accent)" />
+    <text x="${P.l}" y="${H - 4}" fill="#9a9aa6" font-size="11">${meYm(l.d[0])}</text><text x="${W - P.r}" y="${H - 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${meYm(l.d[n - 1])}</text></svg>`;
+}
+function meLiqVal(l, v) {
+  if (v == null) return '-';
+  if (l.unit === '%') return v.toFixed(2) + '%';
+  if (l.unit === 'bp') return v.toFixed(1) + 'bp';
+  if (l.unit === '조 달러') return v.toFixed(2) + '조 달러';
+  return (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1)) + '억 달러';
+}
+function meMacroVal(m, v) {
+  if (m.kind === 'rate') return v.toFixed(2) + '%';
+  if (m.kind === 'spread') return Math.round(v * 100) + 'bp';
+  if (m.kind === 'pp') return v.toFixed(2) + '%p';
+  if (m.kind === 'usd') return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '달러';
+  return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function meIndVal(i) {
+  const signed = ['rate_dir', 'y10_3m', 'unemp_rise', 'claims', 'spx_200', 'spx_dd', 'cfnai', 'nfci'].includes(i.key);
+  const v = i.value, dp = Math.abs(v) >= 10 ? 1 : 2;
+  return (signed ? meSign(v, dp) : v.toFixed(dp)) + i.unit;
+}
+function viewMacro() {
+  const m = S.me;
+  if (!m || !m.score) {
+    $('#view').innerHTML = '<div class="card"><div class="card-h">금융시장 동향</div><div class="empty">아직 데이터가 없습니다.<br />Actions → <b>Market Environment Score</b> 워크플로가 매일 미국장 마감 후 만듭니다.</div></div>';
+    return;
+  }
+  const sc = m.score, cats = m.categories, inds = m.indicators, h = m.history;
+  const top = [...cats].sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib))[0];
+  const lowC = [...cats].sort((a, b) => a.score - b.score)[0], highC = [...cats].sort((a, b) => b.score - a.score)[0];
+  const cmax = Math.max(0.5, ...cats.map((c) => Math.abs(c.contrib)));
+  const badge = (txt, s) => `<span class="pill" style="background:${s < 40 ? 'rgba(239,77,77,.18)' : s >= 60 ? 'rgba(47,191,113,.18)' : 'var(--panel2)'};color:${s < 40 ? '#ff9b9b' : s >= 60 ? '#7fe0a8' : 'var(--text)'};font-weight:600">${esc(txt)}</span>`;
+  const dirCol = sc.d4w <= -2 ? -1 : sc.d4w >= 2 ? 1 : 0;
+  const down5 = inds.filter((i) => i.d4w <= -5).length, up5 = inds.filter((i) => i.d4w >= 5).length;
+
+  const level = `<div class="card"><div class="card-h"><span class="mute" style="font-weight:400">지금 수준</span></div><div style="padding:0 14px 14px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font-size:34px;font-weight:700">${sc.now.toFixed(1)}</span><span class="mute">점</span>${badge(sc.label, sc.now)}</div>
+      <div style="position:relative;margin:14px 0 4px;height:8px;display:flex;border-radius:4px;overflow:hidden"><i style="flex:40;background:rgba(239,77,77,.45)"></i><i style="flex:20;background:#3a3a42"></i><i style="flex:40;background:rgba(47,191,113,.45)"></i></div>
+      <div style="position:relative;height:0"><span style="position:absolute;left:calc(${sc.now}% - 7px);top:-15px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #121214"></span></div>
+      <div class="mute" style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px"><span>0 불안정</span><span style="margin-left:28%">40 보통 60</span><span>안정 100</span></div>
+      <div style="margin-top:10px;font-size:12.5px;line-height:1.7">1995년 이후 지금보다 점수가 낮았던 주 ${sc.pct_below_since_1995}%<br />주가·변동성 부문을 뺀 점수 ${sc.ex_equity.toFixed(1)}점(${esc(sc.ex_label)})</div></div></div>`;
+  const dir = `<div class="card"><div class="card-h"><span class="mute" style="font-weight:400">방향 · 최근 4주</span></div><div style="padding:0 14px 14px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font-size:26px;font-weight:700">${esc(sc.direction)}</span>${badge(`4주 전보다 ${meSign(sc.d4w)}점`, dirCol < 0 ? 0 : dirCol > 0 ? 100 : 50)}</div>
+      <div style="margin-top:12px">${cats.map((c) => { const w = (Math.abs(c.contrib) / cmax) * 50; return `<div style="display:grid;grid-template-columns:110px 52px 1fr;align-items:center;gap:8px;font-size:12px;margin:5px 0"><span>${esc(c.name)}</span><b style="text-align:right">${meSign(c.contrib)}</b>
+        <div style="position:relative;height:12px"><div style="position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid #55555f"></div><div style="position:absolute;top:0;height:100%;${c.contrib < 0 ? `right:50%` : `left:50%`};width:${w.toFixed(1)}%;background:${c.contrib < 0 ? 'var(--down)' : 'var(--up)'};border-radius:2px"></div></div></div>`; }).join('')}</div>
+      <div class="mute" style="font-size:11.5px;margin-top:6px">다섯 막대를 더하면 4주 변화</div></div></div>`;
+
+  const catCard = `<div class="card" style="margin-top:14px"><div class="card-h"><span>부문 점수: ${esc(lowC.name)} ${Math.round(lowC.score)}점 가장 낮고 ${esc(highC.name)} ${Math.round(highC.score)}점 가장 높음</span><span class="mute" style="font-weight:400;font-size:11.5px">0~100점, 50 = 1990년 이후 평소 · 괄호는 4주 변화</span></div>
+    <div style="padding:4px 14px 14px">${cats.map((c) => `<div style="display:grid;grid-template-columns:110px 1fr 90px;align-items:center;gap:10px;margin:9px 0;font-size:12.5px"><span>${esc(c.name)}</span>${meBar(c.score)}<span><b>${Math.round(c.score)}</b> <span class="mute">(${meSign(c.d4w, 0)})</span></span></div>`).join('')}</div></div>`;
+
+  const indCard = `<div class="card" style="margin-top:14px"><div class="card-h"><span>지표 ${inds.length}개 가운데 4주 새 5점 넘게 내린 것 ${down5}개, 오른 것 ${up5}개</span><span class="mute" style="font-weight:400;font-size:11.5px">지표 점수 · 오른쪽 위는 지금 값, 괄호는 4주 변화 · 이름에 마우스를 올리면 설명</span></div>
+    <div style="padding:0 14px 10px">${cats.map((c) => `<div style="font-weight:700;font-size:12.5px;margin:12px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)">${esc(c.name)}</div>
+      ${inds.filter((i) => i.cat === c.key).map((i) => `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span title="${esc(i.desc)}" style="cursor:help">${esc(i.name)}</span><span class="mute">${meIndVal(i)}</span></div>
+        <div style="display:grid;grid-template-columns:1fr 70px;align-items:center;gap:10px">${meBar(i.score)}<span style="font-size:12px"><b>${Math.round(i.score)}</b> <span class="mute">(${meSign(i.d4w, 0)})</span></span></div></div>`).join('')}`).join('')}</div></div>`;
+
+  const y1 = Math.max(0, h.d.length - 53);
+  const sl = (a) => a.slice(y1);
+  const all1 = [...sl(h.total), ...sl(h.ex)];
+  const lo1 = Math.min(35, Math.floor(Math.min(...all1) / 5) * 5), hi1 = Math.max(65, Math.ceil(Math.max(...all1) / 5) * 5);
+  const legend = (items) => `<div class="hf-legend">${items.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('')}</div>`;
+  const chart1 = `<div class="card" style="margin-top:14px"><div class="card-h"><span>시장환경점수 ${sc.now.toFixed(1)}점(${esc(sc.label)}), 4주 새 ${Math.abs(sc.d4w).toFixed(1)}점 ${sc.d4w < 0 ? '내림' : '오름'}</span><span class="mute" style="font-weight:400;font-size:11.5px">최근 1년 · 주간</span></div>
+    ${legend([['#4f8cff', `시장환경점수 ${sc.now.toFixed(1)}`], ['#ff8a4c', `주가를 뺀 점수 ${sc.ex_equity.toFixed(1)}`]])}
+    ${meLine({ d: sl(h.d), series: [{ vals: sl(h.ex), color: '#ff8a4c', w: 1.6 }, { vals: sl(h.total), color: '#4f8cff', w: 2.2 }], lo: lo1, hi: hi1, refs: [{ v: 60, label: '60 이상 안정' }, { v: 50, label: '50 평소' }, { v: 40, label: '40 미만 불안정' }] })}</div>`;
+
+  const all5 = [...h.total, ...h.ex], lo5 = Math.floor(Math.min(...all5) / 10) * 10, hi5 = Math.ceil(Math.max(...all5) / 10) * 10;
+  const lastSpx = [...h.spx].reverse().find((v) => v != null);
+  const chart5 = `<div class="card" style="margin-top:14px"><div class="card-h"><span>최근 5년 시장환경점수와 S&amp;P 500: 점수 최저 ${sc.min5y.v}점(${meYm(sc.min5y.d)}), 최고 ${sc.max5y.v}점(${meYm(sc.max5y.d)})</span><span class="mute" style="font-weight:400;font-size:11.5px">왼쪽 축 점수 · 오른쪽 축 S&amp;P 500(로그) · 주마다 한 점</span></div>
+    ${legend([['#4f8cff', `시장환경점수 ${sc.now.toFixed(1)}`], ['#ff8a4c', `주가를 뺀 점수 ${sc.ex_equity.toFixed(1)}`], ['#2fbf71', `S&P 500 ${lastSpx ? Math.round(lastSpx).toLocaleString() : '-'}(오른쪽 축)`], ['rgba(239,77,77,.35)', '점수 40 미만(불안정)인 때']])}
+    ${meLine({ d: h.d, series: [{ vals: h.ex, color: '#ff8a4c', w: 1.4 }, { vals: h.total, color: '#4f8cff', w: 1.8 }], lo: lo5, hi: hi5, refs: [{ v: 60 }, { v: 40 }], right: { vals: h.spx, color: '#2fbf71', ticks: [3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000] }, shade: h.total.map((v) => v < 40), H: 280 })}</div>`;
+
+  const sumRows = [['시장환경점수', `${sc.now.toFixed(1)}(${esc(sc.label)})`, sc.d1w, `${meSign(sc.d4w)}(${esc(sc.direction)})`, '—'],
+    ...cats.map((c) => [c.name, Math.round(c.score), c.d1w, meSign(c.d4w, 0), meSign(c.contrib)]),
+    ['주가를 뺀 점수(주가·변동성 부문을 뺀 네 부문)', `${sc.ex_equity.toFixed(1)}(${esc(sc.ex_label)})`, sc.ex_d1w, meSign(sc.ex_d4w), '—']];
+  const sumCard = `<div class="card" style="margin-top:14px"><div class="card-h">점수 요약</div><div class="tbl-wrap"><table><thead><tr><th>구분</th><th class="num">점수</th><th class="num">한 주 전 대비</th><th class="num">4주 변화</th><th class="num">4주 변화 가운데 몫</th></tr></thead><tbody>
+    ${sumRows.map((r) => `<tr><td>${esc(r[0])}</td><td class="num">${r[1]}</td><td class="num">${meSign(r[2], 1)}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td></tr>`).join('')}</tbody></table></div></div>`;
+
+  const macroCard = `<div class="card" style="margin-top:14px"><div class="card-h">주요 금리·자산 주간 변화 <span class="mute" style="font-weight:400;font-size:11.5px">1년 중 위치 = 최근 1년 값 가운데 지금보다 낮았던 비율</span></div><div class="tbl-wrap"><table><thead><tr><th>지표</th><th class="num">지난주</th><th class="num">이번 주</th><th class="num">주간 변화</th><th class="num">1년 중 위치</th><th class="num">기준일</th></tr></thead><tbody>
+    ${m.macro.map((x) => `<tr><td>${esc(x.name)}</td><td class="num">${meMacroVal(x, x.prev)}</td><td class="num">${meMacroVal(x, x.cur)}</td><td class="num">${esc(x.chg)}</td><td class="num">${x.pos_1y}%</td><td class="num mute">${meMd(x.prev_d)} → ${meMd(x.cur_d)}</td></tr>`).join('')}</tbody></table></div></div>`;
+
+  const liq = m.liquidity, f0 = liq[0], r0 = liq.find((l) => l.name === '지급준비금');
+  const liqCard = `<div class="card" style="margin-top:14px"><div class="card-h"><span>연준·유동성: ${esc(f0.name)} ${meLiqVal(f0, f0.cur)}는 1년 중 위치 ${f0.pos_1y}%${r0 ? `, ${esc(r0.name)} ${meLiqVal(r0, r0.cur)}는 ${r0.pos_1y}%` : ''}</span><span class="mute" style="font-weight:400;font-size:11.5px">최근 1년 · 칸마다 세로 눈금이 다름 · 끝점이 기준일 값</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding:4px 14px 14px">${liq.map((l) => `<div><div style="display:flex;justify-content:space-between;font-size:12.5px"><b>${esc(l.name)}</b><b>${meLiqVal(l, l.cur)}</b></div>
+      <div class="mute" style="display:flex;justify-content:space-between;font-size:11px;margin:2px 0 4px"><span>1년 전 ${meLiqVal(l, l.year_ago)}</span><span>${esc(l.cur_d)} 기준</span></div>${meSpark(l)}</div>`).join('')}</div></div>`;
+
+  $('#view').innerHTML = `<div class="note" style="padding-top:0">시장환경점수는 금리·물가·성장·신용·주가 5개 부문 13개 지표를 1990년 이후 분포와 비교해 0~100점으로 요약한 참고 지표입니다(50 = 평소). FRED·Yahoo 공개 데이터로 매일 미국장 마감 후 갱신됩니다(기준 ${esc(m.as_of)} 주, 계산 ${esc(m.updated_at_utc)}). 월간 지표는 발표 시차가 있습니다. 투자 권유가 아닙니다.</div>
+    <div class="card ai-card"><div class="card-h"><span>4주 변화 ${meSign(sc.d4w)}점 가운데 ${esc(top.name)} 몫 ${meSign(top.contrib)}점</span><span class="mute" style="font-weight:400;font-size:11.5px">왼쪽은 지금 수준(0~100점, 50 = 1990년 이후 평소), 오른쪽은 4주 변화를 만든 부문별 몫(점)</span></div>
+      <div class="two" style="padding:0 14px 14px">${level}${dir}</div></div>
+    ${catCard}${indCard}${chart1}${chart5}${sumCard}${macroCard}${liqCard}`;
+}
+
 /* ---------------------------------------------------------------- 점수 백테스트 (scripts/backtest_score.py) */
 const BT_COLORS = ['#4f8cff', '#f5b32f', '#9a9aa6'];
 function btChart(curve, names) {
@@ -791,14 +918,14 @@ function route() {
   $('#side').classList.remove('open');
   $('#view').onclick = null;
   window.scrollTo(0, 0);
-  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, aihf: viewHf, backtest: viewBacktest }[v] || viewMarket)();
+  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, aihf: viewHf, backtest: viewBacktest, macro: viewMacro }[v] || viewMarket)();
 }
 window.addEventListener('hashchange', route);
 $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
 
 (async function init() {
   setupSearch();
-  await Promise.all([loadMarket(), load13f(), loadHf(), loadBt()]);
+  await Promise.all([loadMarket(), load13f(), loadHf(), loadBt(), loadMacro()]);
   route();
   setInterval(async () => { await loadMarket(); if ((location.hash || '#market').startsWith('#market') && !document.activeElement?.closest?.('.search')) { renderTable(); renderTop(); renderThemeHeat(); } }, 5 * 60 * 1000);
 })();

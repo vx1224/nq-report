@@ -1,0 +1,251 @@
+"""시장환경점수: 금리·물가·성장·신용·주가 5개 부문 13개 지표로 미국 시장 환경을 0~100점으로 요약한다.
+
+지표 점수 = 1990년 이후 주간 값 가운데 지금보다 '나빴던' 비율(0~100, 50 = 1990년 이후 평소).
+부문 점수 = 부문 안 지표 점수의 평균, 시장환경점수 = 5개 부문 평균, 주가를 뺀 점수 = 주가·변동성 빼고 4개 부문 평균.
+과거 점수도 같은 전체 분포로 매기므로 '그때 알 수 있던 점수'와는 조금 다르다(설명용 지표, 매매 신호 아님).
+
+데이터: FRED 공개 CSV(키 불필요) + yfinance(S&P 500·VIX·MOVE·원자재). 결과는 data/market_env.json.
+실행: python scripts/market_env.py  (GitHub Actions 가 매일 미국장 마감 후 실행)
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "market_env.json"
+START = "1990-01-01"
+
+FRED_IDS = ["DFF", "DGS2", "DGS6MO", "DGS10", "DGS30", "CPILFESL", "PCEPILFE", "UNRATE", "ICSA", "CFNAI",
+            "BAA10Y", "NFCI", "VIXCLS", "T10Y2Y", "DFII10", "T10YIE", "BAMLH0A0HYM2", "SOFR", "IORB",
+            "RRPONTSYD", "WRESBAL", "WTREGEN"]
+YF_IDS = {"^GSPC": "spx", "^VIX": "vix", "^MOVE": "move", "BZ=F": "brent", "CL=F": "wti", "GC=F": "gold", "HG=F": "copper"}
+
+CATS = [("policy", "통화정책·금리"), ("inflation", "물가"), ("growth", "성장·고용"), ("credit", "신용·금융여건"), ("equity", "주가·변동성")]
+
+
+# ---------------------------------------------------------------- 데이터
+def fred(series_id: str) -> pd.Series:
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+    for attempt in range(3):
+        try:
+            text = urllib.request.urlopen(url, timeout=60).read().decode("utf-8")
+            rows = [r for r in csv.reader(io.StringIO(text))][1:]
+            s = pd.Series({pd.Timestamp(d): float(v) for d, v in rows if v not in ("", ".")}, name=series_id)
+            if s.empty:
+                raise ValueError("빈 시리즈")
+            return s.sort_index()
+        except Exception as exc:
+            print(f"[market_env] FRED {series_id} 실패({attempt + 1}/3): {exc}")
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f"FRED {series_id} 를 받지 못했습니다.")
+
+
+def load_all() -> dict[str, pd.Series]:
+    with ThreadPoolExecutor(6) as ex:
+        data = dict(zip(FRED_IDS, ex.map(fred, FRED_IDS)))
+    raw = yf.download(list(YF_IDS), start=START, interval="1d", auto_adjust=False, progress=False, threads=True)["Close"]
+    for sym, key in YF_IDS.items():
+        s = raw[sym].dropna() if sym in raw.columns else pd.Series(dtype=float)
+        s.index = pd.DatetimeIndex(s.index).tz_localize(None)
+        data[key] = s
+    if data["spx"].empty:
+        raise RuntimeError("S&P 500 주가를 받지 못했습니다.")
+    return data
+
+
+def weekly(s: pd.Series) -> pd.Series:
+    """금요일 기준 주간 값. 월간·주간 지표는 다음 발표까지 앞 값을 이어 쓴다."""
+    return s.resample("W-FRI").last().ffill()
+
+
+# ---------------------------------------------------------------- 지표
+def indicators(d: dict[str, pd.Series]) -> list[dict]:
+    """13개 지표. good: 값이 클수록 좋은지(True) 나쁜지(False)."""
+    core_pce_yoy = (d["PCEPILFE"] / d["PCEPILFE"].shift(12) - 1) * 100
+    cpi_3m = ((d["CPILFESL"] / d["CPILFESL"].shift(3)) ** 4 - 1) * 100
+    u3 = d["UNRATE"].rolling(3).mean()
+    sahm = u3 - u3.shift(1).rolling(12).min()  # 3개월 평균 실업률이 지난 1년 최저보다 얼마나 올랐나
+    claims = d["ICSA"].rolling(4).mean()
+    spx = d["spx"]
+    dff_w, pce_w = weekly(d["DFF"]), weekly(core_pce_yoy)
+    return [
+        dict(cat="policy", key="rate_dir", name="시장이 반영한 금리 방향", desc="2년 국채금리 − 기준금리. 클수록 시장이 금리 인상(긴축)을 반영",
+             s=weekly(d["DGS2"]) - dff_w, unit="%p", good=False),
+        dict(cat="policy", key="y10_3m", name="10년 금리의 석 달 변화", desc="10년 국채금리의 13주 변화",
+             s=weekly(d["DGS10"]).diff(13), unit="%p", good=False),
+        dict(cat="policy", key="real_policy", name="물가를 뺀 정책금리", desc="기준금리 − 근원 PCE 물가 1년 상승률",
+             s=dff_w - pce_w, unit="%p", good=False),
+        dict(cat="inflation", key="core_cpi_3m", name="근원 소비자물가의 최근 석 달 속도", desc="근원 CPI 3개월 변화의 연율",
+             s=weekly(cpi_3m), unit="%", good=False),
+        dict(cat="inflation", key="core_pce_yoy", name="근원 PCE 물가 1년 상승률", desc="연준이 보는 근원 PCE 물가의 전년 대비",
+             s=pce_w, unit="%", good=False),
+        dict(cat="growth", key="unemp_rise", name="실업률 상승 폭", desc="3개월 평균 실업률 − 지난 1년 최저(삼의 법칙 방식)",
+             s=weekly(sahm), unit="%p", good=False),
+        dict(cat="growth", key="claims", name="신규 실업수당 청구의 추세", desc="4주 평균 신규 청구 건수의 전년 대비",
+             s=weekly(claims).pct_change(52) * 100, unit="%", good=False),
+        dict(cat="growth", key="cfnai", name="경제활동 종합지수", desc="시카고 연은 경제활동지수(CFNAI) 3개월 평균. 0 = 평균 성장",
+             s=weekly(d["CFNAI"].rolling(3).mean()), unit="", good=True),
+        dict(cat="credit", key="baa", name="회사채 가산금리", desc="BAA 회사채 금리 − 10년 국채금리",
+             s=weekly(d["BAA10Y"]), unit="%p", good=False),
+        dict(cat="credit", key="nfci", name="금융여건지수", desc="시카고 연은 NFCI. 0보다 작으면 평소보다 느슨",
+             s=weekly(d["NFCI"]), unit="", good=False),
+        dict(cat="equity", key="spx_200", name="S&P 500의 200일 평균 대비", desc="S&P 500 ÷ 200일 이동평균 − 1",
+             s=weekly(spx / spx.rolling(200).mean() - 1) * 100, unit="%", good=True),
+        dict(cat="equity", key="spx_dd", name="S&P 500의 1년 고점 대비", desc="S&P 500 ÷ 지난 1년 최고가 − 1",
+             s=weekly(spx / spx.rolling(252, min_periods=200).max() - 1) * 100, unit="%", good=True),
+        dict(cat="equity", key="vix", name="변동성 지수(VIX)", desc="S&P 500 옵션으로 본 30일 기대 변동성",
+             s=weekly(d["vix"] if len(d["vix"]) > 5000 else d["VIXCLS"]), unit="", good=False),  # 야후가 FRED보다 하루 빠르다
+    ]
+
+
+def score_series(s: pd.Series, good: bool) -> pd.Series:
+    """매주 값이 1990년 이후 분포에서 몇 % 지점인지(좋은 방향 기준). 50 = 평소."""
+    s = s.loc[START:].dropna()
+    hist = np.sort(s.values)
+    below = np.searchsorted(hist, s.values, side="left")
+    above = len(hist) - np.searchsorted(hist, s.values, side="right")
+    worse = below if good else above
+    return pd.Series(worse / len(hist) * 100, index=s.index)
+
+
+def label_of(v: float) -> str:
+    return "불안정" if v < 40 else "안정" if v >= 60 else "보통"
+
+
+# ---------------------------------------------------------------- 표·유동성
+def macro_rows(d: dict[str, pd.Series]) -> list[dict]:
+    items = [("6개월 국채금리", "DGS6MO", "rate"), ("국채 2년", "DGS2", "rate"), ("국채 10년", "DGS10", "rate"),
+             ("국채 30년", "DGS30", "rate"), ("10년−2년 금리차", "T10Y2Y", "spread"), ("10년 실질금리", "DFII10", "rate"),
+             ("10년 손익분기 인플레이션", "T10YIE", "rate"), ("하이일드 스프레드", "BAMLH0A0HYM2", "pp"),
+             ("S&P 500", "spx", "index"), ("VIX", "vix", "level"), ("MOVE(국채 변동성)", "move", "level"),
+             ("브렌트유", "brent", "usd"), ("WTI", "wti", "usd"), ("금", "gold", "usd"), ("구리", "copper", "usd")]
+    out = []
+    for name, key, kind in items:
+        s = d.get(key, pd.Series(dtype=float)).dropna()
+        if len(s) < 10:
+            continue
+        cur_d = s.index[-1]
+        prev = s.loc[: cur_d - pd.Timedelta(days=7)]
+        if prev.empty:
+            continue
+        cur, prv = float(s.iloc[-1]), float(prev.iloc[-1])
+        year = s.loc[cur_d - pd.Timedelta(days=365):]
+        pos = float((year < cur).mean() * 100)
+        if kind in ("rate", "spread", "pp"):
+            chg = (cur - prv) * 100
+            chg_txt = f"{chg:+.0f}bp"
+        elif kind == "level":
+            chg_txt = f"{cur - prv:+.2f}"
+        else:
+            chg_txt = f"{(cur / prv - 1) * 100:+.1f}%"
+        out.append({"name": name, "kind": kind, "prev": round(prv, 4), "cur": round(cur, 4), "chg": chg_txt,
+                    "pos_1y": round(pos), "prev_d": str(prev.index[-1].date()), "cur_d": str(cur_d.date())})
+    return out
+
+
+def liquidity(d: dict[str, pd.Series]) -> list[dict]:
+    sofr_iorb = ((d["SOFR"] - d["IORB"].reindex(d["SOFR"].index).ffill()) * 100).dropna()
+    specs = [("실효 연방기금금리", d["DFF"], "%", 1), ("6개월 국채금리", d["DGS6MO"], "%", 1),
+             ("SOFR − IORB", sofr_iorb, "bp", 1), ("익일물 역레포 잔액", d["RRPONTSYD"], "억 달러", 10),  # 십억 → 억 달러
+             ("지급준비금", d["WRESBAL"], "조 달러", 1e-6), ("재무부 일반계정(TGA)", d["WTREGEN"], "억 달러", 1e-2)]  # 백만 달러 기준
+    out = []
+    for name, s, unit, mul in specs:
+        s = (s.dropna() * mul)
+        last = s.index[-1]
+        y = s.loc[last - pd.Timedelta(days=365):]
+        ago = s.loc[: last - pd.Timedelta(days=365)]
+        out.append({"name": name, "unit": unit, "cur": round(float(s.iloc[-1]), 4), "cur_d": str(last.date()),
+                    "year_ago": round(float(ago.iloc[-1]), 4) if len(ago) else None,
+                    "pos_1y": round(float((y < s.iloc[-1]).mean() * 100)),
+                    "d": [str(x.date()) for x in y.index], "v": [round(float(x), 4) for x in y.values]})
+    return out
+
+
+# ---------------------------------------------------------------- 조립
+def build() -> dict:
+    d = load_all()
+    inds = indicators(d)
+    for i in inds:
+        i["score_s"] = score_series(i["s"], i["good"])
+    # 주가 기준 주간 달력에 맞춘다. 월간 지표(물가·실업률 등)는 발표 지연이 있어 최대 13주까지 직전 값을 쓴다
+    cal = weekly(d["spx"]).loc[START:].index
+    for i in inds:
+        i["score_s"] = i["score_s"].reindex(i["score_s"].index.union(cal)).ffill(limit=13).reindex(cal)
+        i["s"] = i["s"].reindex(i["s"].index.union(cal)).ffill(limit=13)
+    idx = pd.concat([i["score_s"] for i in inds], axis=1).dropna().index  # 13개가 다 있는 주만
+    last = idx[-1]
+    cat_s = {}
+    for key, _ in CATS:
+        cat_s[key] = pd.concat([i["score_s"].reindex(idx) for i in inds if i["cat"] == key], axis=1).mean(axis=1)
+    total = pd.concat(cat_s.values(), axis=1).mean(axis=1)
+    ex = pd.concat([cat_s[k] for k, _ in CATS if k != "equity"], axis=1).mean(axis=1)
+
+    def at(s, n):  # n주 전 값
+        return float(s.iloc[-1 - n])
+
+    now, d1, d4 = at(total, 0), at(total, 0) - at(total, 1), at(total, 0) - at(total, 4)
+    categories = [{"key": k, "name": n, "score": round(at(cat_s[k], 0), 1), "d1w": round(at(cat_s[k], 0) - at(cat_s[k], 1), 1),
+                   "d4w": round(at(cat_s[k], 0) - at(cat_s[k], 4), 1), "contrib": round((at(cat_s[k], 0) - at(cat_s[k], 4)) / len(CATS), 2)}
+                  for k, n in CATS]
+    indicators_out = []
+    for i in inds:
+        raw = i["s"].dropna()
+        sc = i["score_s"].reindex(idx)
+        indicators_out.append({"cat": i["cat"], "key": i["key"], "name": i["name"], "desc": i["desc"], "unit": i["unit"],
+                               "value": round(float(raw.loc[:last].iloc[-1]), 3), "score": round(float(sc.iloc[-1]), 1),
+                               "d4w": round(float(sc.iloc[-1] - sc.iloc[-5]), 1)})
+    since = total.loc["1995-01-01":]
+    five = idx[idx >= last - pd.Timedelta(days=5 * 365 + 7)]
+    spx_w = weekly(d["spx"]).reindex(five)
+    t5 = total.reindex(five)
+    out = {
+        "updated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "as_of": str(last.date()),
+        "score": {"now": round(now, 1), "label": label_of(now), "d1w": round(d1, 1), "d4w": round(d4, 1),
+                  "direction": "악화 중" if d4 <= -2 else "개선 중" if d4 >= 2 else "횡보",
+                  "pct_below_since_1995": round(float((since < now).mean() * 100)),
+                  "ex_equity": round(at(ex, 0), 1), "ex_label": label_of(at(ex, 0)),
+                  "ex_d1w": round(at(ex, 0) - at(ex, 1), 1), "ex_d4w": round(at(ex, 0) - at(ex, 4), 1),
+                  "min5y": {"v": round(float(t5.min()), 1), "d": str(t5.idxmin().date())},
+                  "max5y": {"v": round(float(t5.max()), 1), "d": str(t5.idxmax().date())}},
+        "categories": categories,
+        "indicators": indicators_out,
+        "history": {"d": [str(x.date()) for x in five], "total": [round(float(x), 1) for x in t5],
+                    "ex": [round(float(x), 1) for x in ex.reindex(five)],
+                    "spx": [round(float(x), 2) if pd.notna(x) else None for x in spx_w]},
+        "macro": macro_rows(d),
+        "liquidity": liquidity(d),
+    }
+    return out
+
+
+def self_check():
+    s = pd.Series([1.0, 2, 3, 4], index=pd.date_range("2000-01-07", periods=4, freq="W-FRI"))
+    assert list(score_series(s, True)) == [0, 25, 50, 75]
+    assert list(score_series(s, False)) == [75, 50, 25, 0]
+
+
+def main():
+    self_check()
+    out = build()
+    OUT.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    sc = out["score"]
+    print(f"[market_env] {out['as_of']} 시장환경점수 {sc['now']}({sc['label']}) 4주 {sc['d4w']:+} · 주가 뺀 {sc['ex_equity']}")
+    for c in out["categories"]:
+        print(f"  {c['name']}: {c['score']} (4주 {c['d4w']:+})")
+
+
+if __name__ == "__main__":
+    main()
