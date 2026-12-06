@@ -187,6 +187,7 @@
     <hr />
     <h4>AI 헤지펀드</h4>
     <a href="#aihf" data-v="aihf">AI 펀드 스코어</a>
+    <a href="#backtest" data-v="backtest">점수 백테스트</a>
     <hr />
     <h4>기타</h4>
     <a href="index.html">기존 테마 리포트 ↗</a>
@@ -253,6 +254,7 @@ async function loadMarket() {
 }
 async function load13f() { S.f13 = await getJson('data/13f.json', true); }
 async function loadHf() { S.hf = await getJson('data/hedge_fund.json', true); }
+async function loadBt() { S.bt = await getJson('data/backtest.json', true); }
 
 /* ---------------------------------------------------------------- 차트 */
 function drawChart() {
@@ -679,6 +681,58 @@ function viewHf() {
   $('#view').onclick = (e) => { const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; } const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
 }
 
+/* ---------------------------------------------------------------- 점수 백테스트 (scripts/backtest_score.py) */
+const BT_COLORS = ['#4f8cff', '#f5b32f', '#9a9aa6'];
+function btChart(curve, names) {
+  const d = curve.d, n = d.length;
+  if (n < 2) return '<div class="note">곡선 데이터가 없습니다.</div>';
+  const ser = names.map((k) => curve[k].map((v) => (v - 1) * 100));
+  const all = ser.flat(); const lo = Math.min(0, ...all), hi = Math.max(0, ...all);
+  const W = 800, H = 240, P = { l: 48, r: 10, t: 10, b: 22 };
+  const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo || 1)) * (H - P.t - P.b);
+  const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${P.l - 6}" y="${y(v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${v.toFixed(0)}%</text><line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2d2d34" />`).join('');
+  return `<div class="hf-legend">${names.map((k, i) => `<span><i style="background:${BT_COLORS[i]}"></i>${esc(k)}</span>`).join('')}</div>
+    <div class="hf-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="누적 수익률 비교">${ticks}
+    <line x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}" stroke="#55555f" stroke-dasharray="3 3" />
+    ${ser.map((a, i) => `<path d="${path(a)}" fill="none" stroke="${BT_COLORS[i]}" stroke-width="${i ? 1.5 : 2.2}" vector-effect="non-scaling-stroke" />`).reverse().join('')}
+    <text x="${P.l}" y="${H - 5}" fill="#9a9aa6" font-size="11">${esc(d[0])}</text><text x="${W - P.r}" y="${H - 5}" fill="#9a9aa6" font-size="11" text-anchor="end">${esc(d[n - 1])}</text>
+  </svg></div>`;
+}
+function viewBacktest() {
+  const b = S.bt;
+  if (!b || !b.stats) {
+    $('#view').innerHTML = '<div class="card"><div class="card-h">점수 백테스트</div><div class="empty">아직 결과가 없습니다.<br /><b>python scripts/backtest_score.py</b> 를 실행하면 data/backtest.json 이 만들어집니다.</div></div>';
+    return;
+  }
+  const pr = b.params, names = b.names, [mine, eq, qqq] = names;
+  const pc = (v) => fmtPct(v * 100);
+  const rows = [['총수익', 'total', pc], ['연평균 수익(CAGR)', 'cagr', pc], ['변동성(연)', 'vol', (v) => (v * 100).toFixed(1) + '%'], ['샤프 비율(무위험 0)', 'sharpe', (v) => v.toFixed(2)], ['최대 낙폭', 'mdd', (v) => `<span class="down">${(v * 100).toFixed(1)}%</span>`]];
+  const st = b.stats, beat = st[mine].cagr > st[eq].cagr;
+  const q = b.quintiles, qMax = Math.max(...q.map(Math.abs)) || 1;
+  $('#view').innerHTML = `<div class="note" style="padding-top:0">대시보드의 단기·중기·장기 점수(이동평균선·RSI·52주 위치, 기본 가중치 ${pr.weights.short}/${pr.weights.mid}/${pr.weights.long})로 매주 종합 점수 상위 ${pr.top}종목을 동일 비중으로 샀다고 가정한 모의 결과입니다. 과거 결과는 미래 수익을 보장하지 않으며 투자 권유가 아닙니다.</div>
+    <div class="card ai-card"><div class="card-h"><span>결론</span><span class="mute" style="font-weight:400;font-size:11.5px">계산 ${esc(b.generated_at_utc)}</span></div>
+      <div class="note" style="padding-top:0">${beat ? `점수 상위 ${pr.top}종목이 같은 종목군 동일비중보다 연 ${((st[mine].cagr - st[eq].cagr) * 100).toFixed(1)}%p 앞섰습니다.` : `점수 상위 ${pr.top}종목은 같은 종목군을 똑같이 나눠 산 것보다 연 ${((st[eq].cagr - st[mine].cagr) * 100).toFixed(1)}%p 뒤졌습니다. 이 점수로 종목을 고르는 것은 효과가 없었습니다.`}
+      점수 상위 20% 종목이 하위 20%보다 다음 1주 수익이 높았던 주는 ${Math.round(b.quintile_win_rate * 100)}%(${b.weeks}주 중)입니다.</div></div>
+    <div class="card" style="margin-bottom:14px"><div class="card-h">누적 수익률 <span class="mute" style="font-weight:400">${esc(pr.start)} ~ ${esc(pr.end)} · 주 1회 리밸런싱 · 비용 편도 ${pr.cost_bps}bp</span></div>${btChart(b.curve, names)}</div>
+    <div class="two">
+      <div class="card"><div class="card-h">성과 요약</div><div class="tbl-wrap"><table><thead><tr><th></th>${names.map((k) => `<th class="num">${esc(k)}</th>`).join('')}</tr></thead><tbody>
+        ${rows.map(([l, k, f]) => `<tr><td>${l}</td>${names.map((n) => `<td class="num">${f(st[n][k])}</td>`).join('')}</tr>`).join('')}
+        <tr><td>평균 회전율(리밸런싱당)</td><td class="num">${(b.turnover * 100).toFixed(0)}%</td><td class="num mute">-</td><td class="num mute">-</td></tr>
+      </tbody></table></div></div>
+      <div class="card"><div class="card-h">연도별 수익 <span class="mute" style="font-weight:400">첫·마지막 해는 일부 기간</span></div><div class="tbl-wrap"><table><thead><tr><th>연도</th>${names.map((k) => `<th class="num">${esc(k)}</th>`).join('')}</tr></thead><tbody>
+        ${b.yearly.map((r) => `<tr><td>${r.year}</td>${names.map((k) => `<td class="num">${pc(r[k])}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="card-h">점수 구간별 다음 1주 평균 수익 <span class="mute" style="font-weight:400">매주 종목을 점수 순으로 5등분 · 점수가 맞다면 오른쪽으로 갈수록 높아야 합니다</span></div>
+      <div class="tbl-wrap"><table><tbody>${q.map((v, i) => `<tr><td style="width:140px">${['하위 20%', '20~40%', '40~60%', '60~80%', '상위 20%'][i]}</td><td><div style="height:10px;border-radius:3px;width:${(Math.abs(v) / qMax * 100).toFixed(0)}%;background:${v >= 0 ? 'var(--up)' : 'var(--down)'}"></div></td><td class="num" style="width:90px">${fmtPct(v * 100)}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card" style="margin-top:14px"><div class="card-h">읽을 때 주의할 점</div><div class="note" style="padding-top:0">
+      · 종목군(${pr.stocks}개)은 <b>지금</b> 시총 상위 종목이라, 과거에 망하거나 밀려난 종목이 빠져 있습니다(생존 편향). 그래서 '${esc(eq)}' 수익은 실제보다 부풀려져 있고, 점수의 실력은 QQQ보다 '${esc(eq)}'과 비교하는 것이 맞습니다.<br />
+      · 점수 계산 다음 거래일 종가에 체결해 미래 정보를 쓰지 않았습니다. 세금·호가 차이는 반영하지 않았습니다.<br />
+      · AI 펀드(Gemini 에이전트)는 AI 모델이 과거 결과를 이미 알고 있어 과거 백테스트가 의미 없으므로 여기 포함하지 않았습니다. AI 펀드는 실제로 쌓이는 기록으로 평가합니다.<br />
+      · 계산 코드: scripts/backtest_score.py</div></div>`;
+}
+
 /* ---------------------------------------------------------------- 검색 */
 function setupSearch() {
   const input = $('#q'), box = $('#sugg');
@@ -700,14 +754,14 @@ function route() {
   $('#side').classList.remove('open');
   $('#view').onclick = null;
   window.scrollTo(0, 0);
-  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, aihf: viewHf }[v] || viewMarket)();
+  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, aihf: viewHf, backtest: viewBacktest }[v] || viewMarket)();
 }
 window.addEventListener('hashchange', route);
 $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
 
 (async function init() {
   setupSearch();
-  await Promise.all([loadMarket(), load13f(), loadHf()]);
+  await Promise.all([loadMarket(), load13f(), loadHf(), loadBt()]);
   route();
   setInterval(async () => { await loadMarket(); if ((location.hash || '#market').startsWith('#market') && !document.activeElement?.closest?.('.search')) { renderTable(); renderTop(); renderThemeHeat(); } }, 5 * 60 * 1000);
 })();

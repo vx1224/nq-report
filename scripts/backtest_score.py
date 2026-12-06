@@ -2,7 +2,7 @@
 
 index.html 의 autoScores + calculateCompositeScore 를 그대로 옮겨,
 매주(5거래일) 종합 점수 상위 N 종목을 동일 비중으로 사서 다음 거래일 종가에 체결한다.
-비교: QQQ 보유, 같은 종목군 동일 비중(매주 리밸런싱).
+비교: QQQ 보유, 같은 종목군 동일 비중(매주 리밸런싱). 결과는 data/backtest.json 에 쓴다.
 
 한계: 종목군은 '지금' 시총 상위 종목(data/universe.json)이라 생존 편향이 있다.
 그래서 QQQ보다 '같은 종목군 동일 비중'과 비교하는 것이 점수의 실력에 더 가깝다.
@@ -72,12 +72,19 @@ def stats(nav: pd.Series) -> dict:
     r = nav.pct_change().dropna()
     yrs = len(r) / 252
     return {
-        "총수익": f"{nav.iloc[-1] / nav.iloc[0] - 1:+.1%}",
-        "연수익(CAGR)": f"{(nav.iloc[-1] / nav.iloc[0]) ** (1 / yrs) - 1:+.1%}",
-        "변동성": f"{r.std() * np.sqrt(252):.1%}",
-        "샤프(무위험0)": f"{r.mean() / r.std() * np.sqrt(252):.2f}",
-        "최대낙폭": f"{(nav / nav.cummax() - 1).min():.1%}",
+        "total": nav.iloc[-1] / nav.iloc[0] - 1,
+        "cagr": (nav.iloc[-1] / nav.iloc[0]) ** (1 / yrs) - 1,
+        "vol": r.std() * np.sqrt(252),
+        "sharpe": r.mean() / r.std() * np.sqrt(252),
+        "mdd": (nav / nav.cummax() - 1).min(),
     }
+
+
+STAT_LABEL = {"total": "총수익", "cagr": "연수익(CAGR)", "vol": "변동성", "sharpe": "샤프(무위험0)", "mdd": "최대낙폭"}
+
+
+def fmt_stat(k, v):
+    return f"{v:.2f}" if k == "sharpe" else f"{v:+.1%}" if k in ("total", "cagr") else f"{v:.1%}"
 
 
 def run_portfolio(close: pd.DataFrame, target: pd.DataFrame) -> tuple[pd.Series, float]:
@@ -141,7 +148,8 @@ def main():
     navs = {k: v.loc[start:] / v.loc[start] for k, v in navs.items()}
 
     print(f"기간 {start.date()} ~ {close.index[-1].date()} · 종목 {close.shape[1]}개 · 주 1회 · 비용 {COST_BPS}bp")
-    print(pd.DataFrame({k: stats(v) for k, v in navs.items()}).to_string())
+    st = {k: stats(v) for k, v in navs.items()}
+    print(pd.DataFrame({k: {STAT_LABEL[x]: fmt_stat(x, y) for x, y in v.items()} for k, v in st.items()}).to_string())
     print(f"\n점수 상위 {a.top} 평균 회전율(리밸런싱당, 매수+매도): {top_turn:.0%}")
 
     ye = {k: v.resample("YE").last() for k, v in navs.items()}
@@ -160,7 +168,27 @@ def main():
     qt = pd.DataFrame(rows)
     print("\n점수 5분위(1=낮음, 5=높음)별 다음 1주 평균 수익")
     print(qt.mean().map(lambda x: f"{x:+.2%}").to_string())
-    print(f"5분위가 1분위보다 나았던 주: {(qt[5] > qt[1]).mean():.0%} ({len(qt)}주)")
+    win = float((qt[5] > qt[1]).mean())
+    print(f"5분위가 1분위보다 나았던 주: {win:.0%} ({len(qt)}주)")
+
+    # 대시보드(dashboard.html #backtest)용 결과. 곡선은 주 단위로 줄여 파일을 작게 둔다.
+    weekly = pd.DataFrame(navs).iloc[::REBALANCE]
+    r4 = lambda x: round(float(x), 4)
+    out = {
+        "generated_at_utc": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M UTC"),
+        "params": {"start": str(start.date()), "end": str(close.index[-1].date()), "stocks": int(close.shape[1]),
+                   "top": a.top, "cost_bps": COST_BPS, "rebalance_sessions": REBALANCE, "weights": WEIGHTS},
+        "names": list(navs),
+        "stats": {k: {x: r4(y) for x, y in v.items()} for k, v in st.items()},
+        "turnover": r4(top_turn),
+        "yearly": [{"year": int(y), **{k: r4(yearly.loc[y, k]) for k in navs}} for y in yearly.index],
+        "quintiles": [r4(x) for x in qt.mean()],
+        "quintile_win_rate": r4(win),
+        "weeks": len(qt),
+        "curve": {"d": [str(d.date()) for d in weekly.index], **{k: [r4(x) for x in weekly[k]] for k in navs}},
+    }
+    (ROOT / "data" / "backtest.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    print("\n저장: data/backtest.json")
 
 
 if __name__ == "__main__":
