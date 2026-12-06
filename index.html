@@ -153,7 +153,7 @@
             <svg id="reanalyze-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span id="reanalyze-text">AI 재분석</span>
+            <span id="reanalyze-text">데이터 새로고침</span>
           </button>
         </div>
       </div>
@@ -1691,7 +1691,8 @@ function saveCustomStocks() {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
         stocksData.length = 0;
-        parsed.forEach((item) => stocksData.push(item));
+        // 예전 '추가' 기능이 난수로 만든 종목은 버린다
+        parsed.filter((item) => item && item.hotTag !== '사용자 추가 관심주').forEach((item) => stocksData.push(item));
       }
     }
   } catch (e) {
@@ -1864,9 +1865,9 @@ function editStockTheme(ticker) {
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             ${[
-              ['short', '단기', '1주~1개월', '수급·주가 흐름 점수입니다. 최근 거래량, 기관 매매 동향, 이동평균선·RSI 같은 기술적 추세를 봅니다.'],
-              ['mid', '중기', '3~12개월', '실적 점수입니다. 매출·이익 성장률과 실적 전망(컨센서스)의 상향·하향을 봅니다.'],
-              ['long', '장기', '1~3년 이상', '경쟁우위(해자) 점수입니다. 시장 지배력, 기술력, 사업 구조가 오래 유지될 수 있는지를 봅니다.']
+              ['short', '단기', '약 1개월', '단기 추세 점수입니다. 20일 이동평균선 대비 위치, RSI, 최근 등락률로 계산합니다.'],
+              ['mid', '중기', '약 3개월', '중기 추세 점수입니다. 60일 이동평균선 대비 위치와 20일선·60일선 배열(정배열 여부)로 계산합니다.'],
+              ['long', '장기', '6개월~1년', '장기 추세 점수입니다. 120일 이동평균선 대비 위치와 52주 가격 범위 안의 위치로 계산합니다.']
             ].map(([k, name, period, tip]) => `
             <div>
               <div class="flex justify-between items-center text-[11px] text-gray-300 mb-1.5">
@@ -1880,7 +1881,7 @@ function editStockTheme(ticker) {
               <input id="w-${k}" type="range" min="0" max="100" value="${weights[k]}" aria-label="${name} 가중치" oninput="updateWeight('${k}', this.value)" onchange="updateWeight('${k}', this.value, true)" class="w-full" />
             </div>`).join('')}
           </div>
-          <p class="text-[10px] text-gray-500">세 값은 종합 점수에 반영되는 비율이며 합계는 100%입니다.</p>
+          <p class="text-[10px] text-gray-500">세 값은 종합 점수에 반영되는 비율이며 합계는 100%입니다. 점수는 주가 추세만 본 참고치로, 실적·재무 데이터는 쓰지 않습니다.</p>
         </div>
 
         <!-- 핵심 기술적 & 펀더멘털 지표 그리드 -->
@@ -2180,62 +2181,24 @@ function editStockTheme(ticker) {
 
       if (!rawTicker) return;
 
-      if (stocksData.some((s) => s.ticker === rawTicker)) {
-        selectTicker(rawTicker);
-        input.value = '';
-        showToast(`${rawTicker} 종목은 이미 분석 리스트에 포함되어 있어 상세 패널로 이동했습니다.`);
+      const found = stocksData.find((s) => s.ticker === rawTicker);
+      input.value = '';
+      if (!found) {
+        showToast(`${rawTicker}는 수집 대상(시총 상위 종목)에 없어 시세·점수를 알 수 없습니다. 추가하지 않았습니다.`);
         return;
       }
-
-      const basePrice = Number((90 + Math.random() * 260).toFixed(2));
-      const changePct = Number(((Math.random() - 0.35) * 4.5).toFixed(2));
-      const shortScore = Math.floor(68 + Math.random() * 22);
-      const midScore = Math.floor(74 + Math.random() * 20);
-      const longScore = Math.floor(76 + Math.random() * 19);
-      const rsi = Number((46 + Math.random() * 22).toFixed(1));
-
-      const newStock = {
-        ticker: rawTicker,
-        name: `${rawTicker} Corp.`,
-        theme: chosenTheme,
-        sector: `${chosenTheme} · US Equity`,
-        isHot: true,
-        hotTag: '사용자 추가 관심주',
-        hotRank: 0,
-        price: basePrice,
-        changePct: changePct,
-        shortScore,
-        midScore,
-        longScore,
-        shortDir: '반등 시도 (↗)',
-        midDir: '우상향 (▲)',
-        longDir: '강한 우상향 (▲▲)',
-        ma20: Number((basePrice * 0.97).toFixed(2)),
-        ma60: Number((basePrice * 0.93).toFixed(2)),
-        ma120: Number((basePrice * 0.89).toFixed(2)),
-        rsi,
-        forwardPE: Number((22 + Math.random() * 20).toFixed(1)),
-        revGrowth: Number((11 + Math.random() * 20).toFixed(1)),
-        opMargin: Number((16 + Math.random() * 26).toFixed(1)),
-        oneLiner: `[${chosenTheme}] 테마로 편입된 ${rawTicker}의 최신 수급과 실적 컨센서스 기반 AI 분석 결과입니다.`,
-        shortNote: `현재 RSI ${rsi} 수준으로 단기 이동평균선 지지 여부를 확인하며 분할 대응 유효.`,
-        midNote: `향후 분기 영업이익 추정치 및 [${chosenTheme}] 섹터 모멘텀 양호한 흐름 유지.`,
-        longNote: `핵심 사업 영역 내 경쟁 우위와 잉여현금흐름 개선 추세를 장기 모니터링 권장.`,
-        news: [
-          { title: `${rawTicker}, [${chosenTheme}] 핵심 프로젝트 수주 및 차세대 제품 로드맵 발표`, sentiment: '긍정' },
-          { title: `월가 주요 애널리스트, ${rawTicker} 중장기 실적 전망치 유지`, sentiment: '중립' }
-        ]
-      };
-
-      stocksData.unshift(newStock);
-      selectedTicker = rawTicker;
-      input.value = '';
+      if (chosenTheme && found.theme !== chosenTheme) {
+        found.theme = chosenTheme;
+        persistStockTheme(found);
+        showToast(`${rawTicker}를 '${chosenTheme}' 테마로 옮겼습니다.`);
+      } else {
+        showToast(`${rawTicker} 종목으로 이동했습니다.`);
+      }
+      selectTicker(rawTicker);
       renderActiveListView();
-      renderDeepDivePanel();
-      showToast(`신규 종목 [${rawTicker}]가 '${chosenTheme}' 테마에 추가되었습니다.`);
     });
 
-    // 실시간 AI 재분석 시뮬레이션
+    // 수집 데이터 다시 불러오기
     function runReanalysis() {
       const btn = document.getElementById('reanalyze-btn');
       const icon = document.getElementById('reanalyze-icon');
@@ -2244,43 +2207,15 @@ function editStockTheme(ticker) {
       btn.disabled = true;
       btn.classList.add('opacity-80');
       icon.classList.add('animate-spin');
-      text.textContent = '선물·시세 AI 분석중...';
+      text.textContent = '불러오는 중...';
 
-      setTimeout(() => {
-        stocksData = stocksData.map((s) => {
-          if (s.auto) return s; // 자동 점수 종목은 실데이터만 사용
-          const deltaPct = Number(((Math.random() - 0.45) * 0.7).toFixed(2));
-          const updatedPrice = Number((s.price * (1 + deltaPct / 100)).toFixed(2));
-          const updatedChange = Number((s.changePct + deltaPct).toFixed(2));
-          const clampedShort = Math.min(98, Math.max(48, s.shortScore + (Math.random() > 0.45 ? 1 : -1)));
-          return {
-            ...s,
-            price: updatedPrice,
-            changePct: updatedChange,
-            shortScore: clampedShort
-          };
-        });
-
-        // 지수·매크로는 market_data.json 실데이터를 사용 (아래에서 다시 동기화)
-
-        const now = new Date();
-const isoUtc = now.toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
-const dualTimeStr = typeof formatMarketUpdatedTime === 'function'
-  ? formatMarketUpdatedTime(isoUtc)
-  : now.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' KST';
-document.getElementById('last-updated-time').textContent = `최근 업데이트: ${dualTimeStr}`;
-        renderIndexFuturesAndMacro();
-        renderActiveListView();
-        renderDeepDivePanel();
-        if (typeof syncMarketData === 'function') syncMarketData();
-
+      Promise.resolve(typeof syncMarketData === 'function' ? syncMarketData() : null).finally(() => {
         btn.disabled = false;
         btn.classList.remove('opacity-80');
         icon.classList.remove('animate-spin');
-        text.textContent = '실시간 AI 재분석 실행';
-
-        showToast('S&P 500·나스닥 선물 호가 및 테마별 AI 스코어가 갱신되었습니다.');
-      }, 700);
+        text.textContent = '데이터 새로고침';
+        showToast('최신 수집 데이터(market_data.json)를 다시 불러왔습니다.');
+      });
     }
 
     // 개발자 가이드 토글 및 복사
@@ -2692,7 +2627,7 @@ async function applyUniverseFromData(uni, liveMap) {
     const cur = index.get(m.s);
 
     if (cur && !cur.auto) {
-      // 직접 분석한 종목: 점수·코멘트는 그대로 두고, 테마 목록에 없는 테마만 바로잡고 시세를 보충
+      // 직접 분석한 종목: 코멘트는 그대로 두고 점수는 자동 종목과 같은 식으로 다시 계산, 테마 목록에 없는 테마만 바로잡고 시세를 보충
       if (!themeCatalog[cur.theme]) cur.theme = theme;
       if (!cur.sector) cur.sector = sectorLabel(m);
       cur.marketCap = m.mc;
@@ -2704,6 +2639,10 @@ async function applyUniverseFromData(uni, liveMap) {
         if (q.ma120 > 0) cur.ma120 = q.ma120;
         if (q.rsi != null) cur.rsi = q.rsi;
       }
+      const sc = autoScores(q);
+      cur.shortScore = sc.short;
+      cur.midScore = sc.mid;
+      cur.longScore = sc.long;
       changed += 1;
       return;
     }
