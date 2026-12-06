@@ -1155,6 +1155,7 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
     let currentFilter = 'ALL'; // 'ALL' | 'STRONG_BUY' | 'ACCUMULATE' | 'HOLD_CAUTION'
     let currentThemeFilter = 'ALL';
     let weights = { short: 25, mid: 35, long: 40 };
+    let chartInterval = 'D'; // 차트 봉 주기: 종목을 바꿔도 유지
 
     // ==========================================
     // 2. 점수 계산 및 등급 산출 유틸리티
@@ -1789,7 +1790,11 @@ function editStockTheme(ticker) {
       <div class="mt-4 rounded-xl border border-gray-800 bg-[#141415] p-3">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-semibold text-cyan-300">TradingView 실시간 차트 · ${stock.ticker}</span>
-          <span class="text-[11px] text-gray-400">일봉(D) · KST</span>
+          <span class="flex items-center gap-1 text-[11px]">
+            ${[['60', '1시간'], ['240', '4시간'], ['D', '일봉'], ['W', '주봉']].map(([iv, name]) => `
+            <button type="button" data-interval="${iv}" onclick="setChartInterval('${iv}')" class="tv-interval-btn px-2 py-0.5 rounded-md ${iv === chartInterval ? 'bg-cyan-500/20 text-cyan-300' : 'text-gray-400'} hover:text-white">${name}</button>`).join('')}
+            <span class="text-gray-500 ml-1">KST</span>
+          </span>
         </div>
         <div id="tvChartContainer" class="w-full h-[360px] rounded-lg overflow-hidden"></div>
       </div>
@@ -1818,7 +1823,7 @@ function editStockTheme(ticker) {
             <div class="text-xs text-gray-200 mt-1 leading-relaxed">${stock.oneLiner}</div>
           </div>
           <div class="text-right shrink-0">
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}">
+            <span id="comp-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}">
               ${meta.label}
             </span>
             <div class="text-lg font-semibold font-mono text-white mt-1"><span id="comp-score">${compScore}</span><span class="text-xs text-gray-400 font-normal"> / 100</span></div>
@@ -1872,7 +1877,7 @@ function editStockTheme(ticker) {
                 </span>
                 <span class="font-mono text-blue-400 font-bold" id="w-${k}-val">${weightShare(k)}%</span>
               </div>
-              <input type="range" min="0" max="100" value="${weights[k]}" aria-label="${name} 가중치" oninput="updateWeight('${k}', this.value)" onchange="updateWeight('${k}', this.value, true)" class="w-full" />
+              <input id="w-${k}" type="range" min="0" max="100" value="${weights[k]}" aria-label="${name} 가중치" oninput="updateWeight('${k}', this.value)" onchange="updateWeight('${k}', this.value, true)" class="w-full" />
             </div>`).join('')}
           </div>
           <p class="text-[10px] text-gray-500">세 값은 종합 점수에 반영되는 비율이며 합계는 100%입니다.</p>
@@ -2111,26 +2116,43 @@ function editStockTheme(ticker) {
       renderDeepDivePanel();
     }
 
-    function updateWeight(type, value, done) {
-      weights[type] = parseInt(value, 10);
-      if (done) {
-        renderActiveListView();
-        renderDeepDivePanel();
-        return;
-      }
-      // 드래그 중에 패널을 다시 그리면 잡고 있던 슬라이더가 교체돼 드래그가 끊기므로 숫자만 바꾼다
+    // 패널을 다시 그리면 슬라이더가 교체돼 드래그가 끊기고 TradingView 차트도 새로 로드되므로, 가중치에 따라 바뀌는 부분만 갱신한다
+    function refreshWeightedScore() {
       ['short', 'mid', 'long'].forEach((k) => {
+        document.getElementById(`w-${k}`).value = weights[k];
         document.getElementById(`w-${k}-val`).textContent = `${weightShare(k)}%`;
       });
       const stock = stocksData.find((s) => s.ticker === selectedTicker) || stocksData[0];
-      document.getElementById('comp-score').textContent = calculateCompositeScore(stock);
+      const score = calculateCompositeScore(stock);
+      const meta = getJudgmentMeta(score);
+      document.getElementById('comp-score').textContent = score;
+      const badge = document.getElementById('comp-badge');
+      badge.className = `inline-block px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}`;
+      badge.textContent = meta.label;
+    }
+
+    function updateWeight(type, value, done) {
+      weights[type] = parseInt(value, 10);
+      refreshWeightedScore();
+      if (done) renderActiveListView();
     }
 
     function resetWeights() {
       weights = { short: 25, mid: 35, long: 40 };
+      refreshWeightedScore();
       renderActiveListView();
-      renderDeepDivePanel();
       showToast('가중치가 기본값(단기 25% / 중기 35% / 장기 40%)으로 초기화되었습니다.');
+    }
+
+    function setChartInterval(interval) {
+      chartInterval = interval;
+      document.querySelectorAll('.tv-interval-btn').forEach((b) => {
+        const on = b.dataset.interval === interval;
+        b.classList.toggle('bg-cyan-500/20', on);
+        b.classList.toggle('text-cyan-300', on);
+        b.classList.toggle('text-gray-400', !on);
+      });
+      renderTradingViewChart(selectedTicker || stocksData[0].ticker);
     }
 
     // 필터 탭 이벤트 바인딩
@@ -2957,7 +2979,7 @@ setInterval(syncMarketData, 5 * 60 * 1000);
       new TradingView.widget({
         autosize: true,
         symbol: tvSymbolFor(cleanTicker),
-        interval: 'D',
+        interval: chartInterval,
         timezone: 'Asia/Seoul',
         theme: 'dark',
         style: '1',
