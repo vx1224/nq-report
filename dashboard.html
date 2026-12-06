@@ -253,7 +253,7 @@ async function loadMarket() {
   if (!S.sel && S.uni.length) S.sel = [...S.uni].sort((a, b) => b.mc - a.mc)[0].s;
 }
 async function load13f() { S.f13 = await getJson('data/13f.json', true); }
-async function loadHf() { S.hf = await getJson('data/hedge_fund.json', true); }
+async function loadHf() { S.hf = await getJson('data/hedge_fund.json', true); S.hfChecks = await getJson('data/hf_checks.json', true); }
 async function loadBt() { S.bt = await getJson('data/backtest.json', true); }
 
 /* ---------------------------------------------------------------- 차트 */
@@ -593,8 +593,9 @@ function guessMetrics(text) {
   while ((m = re.exec(text || '')) && out.length < 3) { const k = m[1].replace(/ 비율$/, '').replace(/간$/, ''); if (seen.has(k)) continue; seen.add(k); out.push(`${k} ${m[2].replace(/배$/, '')}`); }
   return out;
 }
-function hfWhy(sel, items, weight) {
-  if (!items.length) return `<div class="card" style="margin-top:14px" id="hfWhy"><div class="card-h">${esc(sel)} 판단 근거</div><div class="note">이 종목에 대한 신호가 없습니다.</div></div>`;
+function hfWhy(sel, items, weight, sub) {
+  const id = sub ? 'hfCheckWhy' : 'hfWhy';
+  if (!items.length) return `<div class="card" style="margin-top:14px" id="${id}"><div class="card-h">${esc(sel)} 판단 근거</div><div class="note">이 종목에 대한 신호가 없습니다.</div></div>`;
   const ai = items.filter((s) => s.strategy !== 'earnings-drift'), quant = items.filter((s) => s.strategy === 'earnings-drift');
   const live = ai.filter((s) => !s.abstained);
   const cnt = { bullish: 0, neutral: 0, bearish: 0 }; live.forEach((s) => { cnt[s.signal] = (cnt[s.signal] || 0) + 1; });
@@ -615,7 +616,7 @@ function hfWhy(sel, items, weight) {
       <div>${metrics.map((k) => `<span class="kc">${esc(k)}</span>`).join('')}<div class="one">${esc(one)}${hasMore ? '<button class="mr" data-more="1">더보기</button>' : ''}</div>${hasMore ? `<div class="full">${esc(rest)}</div>` : ''}</div></div>`;
   };
   const pct = (k) => (live.length ? (cnt[k] / live.length) * 100 : 0);
-  return `<div class="card" style="margin-top:14px" id="hfWhy"><div class="card-h"><span>${esc(sel)} 판단 근거</span><span class="mute" style="font-weight:400;font-size:11.5px">최종 비중 ${isNum(weight) ? (weight * 100).toFixed(1) + '%' : '0%'} · 표에서 종목을 누르면 바뀝니다</span></div>
+  return `<div class="card" style="margin-top:14px" id="${id}"><div class="card-h"><span>${esc(sel)} 판단 근거</span><span class="mute" style="font-weight:400;font-size:11.5px">${sub ? esc(sub) : `최종 비중 ${isNum(weight) ? (weight * 100).toFixed(1) + '%' : '0%'} · 표에서 종목을 누르면 바뀝니다`}</span></div>
     <div class="cons"><div class="seg"><span style="width:${pct('bullish')}%;background:var(--up)"></span><span style="width:${pct('neutral')}%;background:#55555f"></span><span style="width:${pct('bearish')}%;background:var(--down)"></span></div>
     <div class="meta">거장 ${ai.length}명 중 매수 ${cnt.bullish} · 중립 ${cnt.neutral} · 매도 ${cnt.bearish}${ai.length - live.length ? ` · 보류 ${ai.length - live.length}` : ''} · 평균 확신도 ${avg >= 0 ? '+' : ''}${avg.toFixed(2)}</div></div>
     <div class="why">${ai.map((s) => row(s, false)).join('')}${quant.map((s) => row(s, true)).join('')}</div></div>`;
@@ -623,6 +624,40 @@ function hfWhy(sel, items, weight) {
 function guruCount(t) {
   if (!f13Ready()) return null;
   return S.f13.managers.filter((mg) => mg.top.some((h) => h.t === t)).length;
+}
+const HF_CHECK_URL = 'https://github.com/vx1224/nq-report/actions/workflows/ai-fund-check.yml';
+function hfCheckResult(t) {
+  if (!t) return '<div class="note">티커를 넣으면 거장 에이전트 5명과 실적 모멘텀(PEAD)의 판단을 보여 줍니다.</div>';
+  const dec = S.hf && S.hf.decision;
+  if (dec && dec.signals.some((s) => s.t === t)) {
+    return `<div class="note">${esc(t)}는 펀드 운용 종목이라 ${esc(dec.as_of)} 판단을 그대로 보여 줍니다.</div>` + hfWhy(t, dec.signals.filter((s) => s.t === t), (dec.final_weights || {})[t], `${dec.as_of} 장 마감 기준 · 펀드 운용 종목`);
+  }
+  const c = S.hfChecks && S.hfChecks.checks && S.hfChecks.checks[t];
+  if (!c) {
+    return `<div class="note">${esc(t)}는 아직 점검하지 않은 종목입니다. 점검은 AI 호출이 필요해 GitHub Actions에서 실행합니다.<br />
+      <a href="${HF_CHECK_URL}" target="_blank" rel="noopener">Actions → AI Fund Check</a> 에서 <b>Run workflow</b>를 누르고 tickers 에 <b>${esc(t)}</b>를 넣으세요(최대 5개). 2~3분 뒤 이 페이지를 새로고침하면 결과가 보입니다.</div>`;
+  }
+  if (!c.signals || !c.signals.length) return `<div class="note"><span class="down">${esc(t)} 점검 실패: ${esc(c.error || '알 수 없는 오류')}</span></div>`;
+  const sub = `${c.as_of} 장 마감 기준 · 모델 ${c.model || '-'} · 점검 ${kst(c.checked_at_utc)}`;
+  return (c.error ? `<div class="note"><span class="down">일부 실패: ${esc(c.error)}</span></div>` : '') + hfWhy(t, c.signals, null, sub);
+}
+function hfCheckCard() {
+  const checks = (S.hfChecks && S.hfChecks.checks) || {};
+  const done = Object.entries(checks).sort((a, b) => String(b[1].checked_at_utc).localeCompare(String(a[1].checked_at_utc))).map(([t]) => t);
+  return `<div class="card" style="margin-top:14px" id="hfCheck"><div class="card-h">종목 개별 점검 <span class="mute" style="font-weight:400;font-size:11.5px">펀드 매매와 별개 · 같은 거장 에이전트가 판단</span></div>
+    <form id="hfCheckForm" class="search" style="display:flex;gap:8px;padding:0 14px 10px;max-width:420px"><input id="hfCheckInput" placeholder="티커 (예: ORCL)" maxlength="12" autocomplete="off" aria-label="점검할 티커" value="${esc(S.hfCheckSel || '')}" /><button class="btn" type="submit">확인</button></form>
+    ${done.length ? `<div class="chips">${done.map((t) => `<button type="button" class="chip${t === S.hfCheckSel ? ' on' : ''}" data-hfc="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+    <div style="padding:0 0 4px">${hfCheckResult(S.hfCheckSel)}</div></div>`;
+}
+function setHfCheck(t) {
+  S.hfCheckSel = String(t || '').trim().toUpperCase().replace(/\./g, '-');
+  $('#hfCheck').outerHTML = hfCheckCard();
+  bindHfCheck();
+  $('#hfCheck')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function bindHfCheck() {
+  const f = $('#hfCheckForm');
+  if (f) f.onsubmit = (e) => { e.preventDefault(); setHfCheck($('#hfCheckInput').value); };
 }
 function viewHf() {
   const h = S.hf;
@@ -674,11 +709,13 @@ function viewHf() {
       <div class="hf-legend"><span><i style="background:#4f8cff"></i>AI 펀드</span><span><i style="background:#9a9aa6"></i>${esc(bench)}</span></div>${hfChart(h.nav_history)}</div>
     <div class="card"><div class="card-h">에이전트 판단 <span class="mute" style="font-weight:400">${dec ? esc(dec.as_of) + ' 장 마감 기준 · 숫자는 확신도(0~100)' : ''}</span></div>${decHtml}</div>
     ${whyHtml}
+    ${hfCheckCard()}
     <div class="two" style="margin-top:14px">
       <div class="card"><div class="card-h">현재 보유</div><div class="tbl-wrap">${posHtml}</div></div>
       <div class="card"><div class="card-h">최근 체결</div><div class="tbl-wrap">${trHtml}</div></div>
     </div>`;
-  $('#view').onclick = (e) => { const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; } const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  bindHfCheck();
+  $('#view').onclick = (e) => { const ck = e.target.closest('[data-hfc]'); if (ck) { setHfCheck(ck.dataset.hfc); return; } const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; } const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
 }
 
 /* ---------------------------------------------------------------- 점수 백테스트 (scripts/backtest_score.py) */

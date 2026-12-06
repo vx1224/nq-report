@@ -288,25 +288,34 @@ def agent_views(snap: dict, token: str | None, models: list[str]):
 
 
 # ---------------------------------------------------------------- 포트폴리오
+def ticker_signals(t: str, closes: pd.DataFrame, as_of: date, token: str | None, models: list[str]):
+    """한 종목에 대한 거장 5명 + PEAD 신호. (신호 목록, 쓴 모델, 오류, 스냅숏)"""
+    snap = snapshot(t, closes)
+    views, model, err = agent_views(snap, token, models)
+    signals = []
+    for a in AGENTS:
+        v = (views or {}).get(a)
+        if v:
+            signals.append({"strategy": "legends", "agent": a, "t": t, "value": round(SIGN[v["signal"]] * v["confidence"] / 100, 3),
+                            "signal": v["signal"], "confidence": v["confidence"], "abstained": False, "reasoning": v["reasoning"],
+                            "summary": v["summary"], "metrics": v["metrics"]})
+        else:
+            signals.append({"strategy": "legends", "agent": a, "t": t, "value": 0.0, "signal": "neutral",
+                            "confidence": None, "abstained": True, "reasoning": "AI 호출 실패로 판단을 보류했습니다."})
+    signals.append(pead_signal(t, closes, as_of))
+    return signals, model, err, snap
+
+
 def decide(universe: list[str], closes: pd.DataFrame, as_of: date):
     token = os.environ.get(KEY_ENV, "").strip() or None
     models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
     signals, used, errors = [], None, []
     for i, t in enumerate(universe):
-        views, model, err = agent_views(snapshot(t, closes), token, models)
+        sigs, model, err, _ = ticker_signals(t, closes, as_of, token, models)
+        signals += sigs
         used = used or model
         if err:
             errors.append(f"{t}: {err}")
-        for a in AGENTS:
-            v = (views or {}).get(a)
-            if v:
-                signals.append({"strategy": "legends", "agent": a, "t": t, "value": round(SIGN[v["signal"]] * v["confidence"] / 100, 3),
-                                "signal": v["signal"], "confidence": v["confidence"], "abstained": False, "reasoning": v["reasoning"],
-                                "summary": v["summary"], "metrics": v["metrics"]})
-            else:
-                signals.append({"strategy": "legends", "agent": a, "t": t, "value": 0.0, "signal": "neutral",
-                                "confidence": None, "abstained": True, "reasoning": "AI 호출 실패로 판단을 보류했습니다."})
-        signals.append(pead_signal(t, closes, as_of))
         print(f"[ai_fund] decided {t} ({i + 1}/{len(universe)}){' - ' + err[:80] if err else ''}")
         if token and i < len(universe) - 1:
             time.sleep(CALL_GAP_SEC)
@@ -455,7 +464,53 @@ def export(state: dict, error: str | None, previous: dict | None) -> dict:
     return out
 
 
+CHECK_PATH = ROOT / "data" / "hf_checks.json"
+MAX_CHECK, KEEP_CHECKS = 5, 60  # 한 번에 점검할 종목 수(무료 등급 호출 제한), 보관할 점검 결과 수
+
+
+def parse_check_tickers(raw: str) -> list[str]:
+    """'aapl, brk.b nvda' -> ['AAPL', 'BRK-B', 'NVDA']. 이상한 글자는 버린다(워크플로 입력은 신뢰하지 않는다)."""
+    out = []
+    for t in re.split(r"[\s,]+", raw.upper()):
+        t = t.replace(".", "-")
+        if re.fullmatch(r"[A-Z][A-Z0-9\-]{0,9}", t) and t not in out:
+            out.append(t)
+    return out[:MAX_CHECK]
+
+
+def run_check(raw: str) -> int:
+    """펀드와 별개로 종목을 하나씩 점검해 data/hf_checks.json 에 쌓는다. 매매·순자산에는 영향이 없다."""
+    tickers = parse_check_tickers(raw)
+    if not tickers:
+        print("[ai_fund] HF_CHECK 에 올바른 티커가 없습니다.")
+        return 1
+    token = os.environ.get(KEY_ENV, "").strip() or None
+    models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
+    closes = download_closes(tickers)
+    data = load_json(CHECK_PATH) or {"checks": {}}
+    done = 0
+    for i, t in enumerate(tickers):
+        if t not in closes.columns or closes[t].dropna().empty:
+            data["checks"][t] = {"as_of": None, "checked_at_utc": now_utc(), "error": "가격 데이터를 찾지 못했습니다 (티커 확인).", "signals": []}
+            print(f"[ai_fund] check {t}: no price data")
+            continue
+        as_of = closes[t].dropna().index[-1]
+        sigs, model, err, snap = ticker_signals(t, closes, as_of, token, models)
+        data["checks"][t] = {"as_of": as_of.isoformat(), "checked_at_utc": now_utc(), "model": model,
+                             "name": snap.get("name"), "price": snap.get("price"), "error": err, "signals": sigs}
+        done += 0 if err else 1
+        print(f"[ai_fund] checked {t}{' - ' + err[:80] if err else ''}")
+        if token and i < len(tickers) - 1:
+            time.sleep(CALL_GAP_SEC)
+    recent = sorted(data["checks"].items(), key=lambda kv: kv[1].get("checked_at_utc") or "", reverse=True)[:KEEP_CHECKS]
+    write_json(CHECK_PATH, {"updated_at_utc": now_utc(), "checks": dict(recent)})
+    print(f"[ai_fund] wrote {CHECK_PATH.relative_to(ROOT)} ({done}/{len(tickers)} ok)")
+    return 0 if done else 1
+
+
 def main() -> int:
+    if os.environ.get("HF_CHECK", "").strip():
+        return run_check(os.environ["HF_CHECK"])
     previous = load_json(OUTPUT_PATH)
     state = load_json(STATE_PATH)
     if not state:

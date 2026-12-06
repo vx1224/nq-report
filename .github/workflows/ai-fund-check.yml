@@ -1,0 +1,54 @@
+name: AI Fund Check
+
+# 대시보드 AI 펀드 스코어 → '종목 개별 점검'에서 쓰는 수동 실행 워크플로.
+# 펀드 매매·순자산과는 별개이며, 결과는 data/hf_checks.json 에 쌓인다.
+on:
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: "점검할 티커 (쉼표나 공백으로 구분, 최대 5개. 예: ORCL, PLTR)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ai-fund-check
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install yfinance pandas
+
+      - name: Check tickers (yfinance + Gemini, free)
+        env:
+          PYTHONUTF8: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HF_CHECK: ${{ inputs.tickers }} # 셸에 직접 넣지 않고 환경변수로 넘긴다
+        run: python scripts/ai_fund.py
+
+      - name: Commit and push result
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f data/hf_checks.json ] || exit 0
+          git add data/hf_checks.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update ai fund ticker checks"
+            for i in 1 2 3; do git pull --rebase origin main && git push && break || sleep 5; done
+          fi
