@@ -576,17 +576,35 @@ function hfChart(hist) {
   const f0 = hist[0].nav, b0 = hist[0].bench;
   const fund = hist.map((h) => (h.nav / f0 - 1) * 100), bench = hist.map((h) => (b0 ? (h.bench / b0 - 1) * 100 : 0));
   const all = fund.concat(bench); let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
-  const W = 800, H = 220, P = { l: 44, r: 10, t: 10, b: 22 };
-  const x = (i) => P.l + (i / (hist.length - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
-  const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
-  const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${P.l - 6}" y="${y(v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${v.toFixed(1)}%</text><line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2d2d34" />`).join('');
-  return `<div class="hf-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${ticks}
+  const H = 220, P = { l: 44, r: 10, t: 10, b: 22 };
+  return `<div class="hf-chart">${fitSvg(H, (W) => {
+    const x = (i) => P.l + (i / (hist.length - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
+    const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+    const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${P.l - 6}" y="${y(v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${v.toFixed(1)}%</text><line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2d2d34" />`).join('');
+    return `${ticks}
     <line x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}" stroke="#55555f" stroke-dasharray="3 3" />
-    <path d="${path(bench)}" fill="none" stroke="#9a9aa6" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-    <path d="${path(fund)}" fill="none" stroke="#4f8cff" stroke-width="2.2" vector-effect="non-scaling-stroke" />
-    <text x="${P.l}" y="${H - 5}" fill="#9a9aa6" font-size="11">${esc(hist[0].d)}</text><text x="${W - P.r}" y="${H - 5}" fill="#9a9aa6" font-size="11" text-anchor="end">${esc(hist[hist.length - 1].d)}</text>
-  </svg></div>`;
+    <path d="${path(bench)}" fill="none" stroke="#9a9aa6" stroke-width="1.5" />
+    <path d="${path(fund)}" fill="none" stroke="#4f8cff" stroke-width="2.2" />
+    <text x="${P.l}" y="${H - 5}" fill="#9a9aa6" font-size="11">${esc(hist[0].d)}</text><text x="${W - P.r}" y="${H - 5}" fill="#9a9aa6" font-size="11" text-anchor="end">${esc(hist[hist.length - 1].d)}</text>`;
+  })}</div>`;
 }
+
+/* 차트는 실제 화면 폭(px)으로 그린다. viewBox 를 늘려 맞추면 글자가 옆으로 늘어나 깨진다. */
+const FIT = [];
+function fitSvg(H, draw) {
+  FIT.push({ H, draw });
+  return `<div class="fitc" data-fi="${FIT.length - 1}" style="height:${H}px;width:100%;min-width:0;overflow:hidden"></div>`;
+}
+function drawFits() {
+  const els = [...document.querySelectorAll('.fitc')];
+  els.forEach((el) => { el.innerHTML = ''; });  // 예전 차트가 폭을 붙잡지 않게 비운 뒤 잰다
+  els.forEach((el) => {
+    const f = FIT[Number(el.dataset.fi)], W = Math.max(240, Math.floor(el.clientWidth));
+    if (f) el.innerHTML = `<svg width="${W}" height="${f.H}" viewBox="0 0 ${W} ${f.H}" style="display:block;width:${W}px;height:${f.H}px" role="img">${f.draw(W)}</svg>`;
+  });
+}
+let fitTimer;
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(drawFits, 150); });
 const SIG_RANK = { bullish: 0, neutral: 1, bearish: 2 };
 const firstSentence = (t) => { const s = String(t || ''); return (s.match(/^[\s\S]*?[.!?](?=\s|$)/) || [s])[0]; };
 function guessMetrics(text) {
@@ -717,7 +735,7 @@ function viewHf() {
       <div class="card"><div class="card-h">최근 체결</div><div class="tbl-wrap">${trHtml}</div></div>
     </div>`;
   bindHfCheck();
-  $('#view').onclick = (e) => { const ck = e.target.closest('[data-hfc]'); if (ck) { setHfCheck(ck.dataset.hfc); return; } const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; } const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  $('#view').onclick = (e) => { const ck = e.target.closest('[data-hfc]'); if (ck) { setHfCheck(ck.dataset.hfc); return; } const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; } const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); drawFits(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
 }
 
 /* ---------------------------------------------------------------- 경제지표: 시장환경점수 (scripts/market_env.py) */
@@ -728,34 +746,47 @@ const meMd = (d) => `${Number(d.slice(5, 7))}. ${Number(d.slice(8, 10))}.`;
 function meBar(score) {
   return `<div style="position:relative;height:10px;background:var(--panel2);border-radius:3px"><div style="height:100%;width:${Math.max(0, Math.min(100, score)).toFixed(1)}%;background:${meColor(score)};border-radius:3px"></div><div style="position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed #6b6b75"></div></div>`;
 }
-function meLine({ d, series, lo, hi, refs = [], right = null, shade = null, H = 240 }) {
-  const W = 800, P = { l: 40, r: right ? 56 : 92, t: 12, b: 24 }, n = d.length;
+function meLine(opts) {
+  return `<div class="hf-chart">${fitSvg(opts.H || 240, (W) => meLineSvg(opts, W))}</div>`;
+}
+function meLineSvg({ d, series, lo, hi, refs = [], right = null, shade = null, H = 240 }, W) {
+  const P = { l: 40, r: right ? 56 : 104, t: 12, b: 24 }, n = d.length;
   const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r);
   const y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
   const path = (vals, yy) => vals.map((v, i) => (v == null ? '' : `${i && vals[i - 1] != null ? 'L' : 'M'}${x(i).toFixed(1)},${yy(v).toFixed(1)}`)).join('');
   let svg = '';
-  if (shade) shade.forEach((on, i) => { if (on && i < n - 1) svg += `<rect x="${x(i)}" y="${P.t}" width="${(x(i + 1) - x(i) + 0.5).toFixed(1)}" height="${H - P.t - P.b}" fill="rgba(239,77,77,.13)" />`; });
+  if (shade) {
+    // 이어진 주를 한 덩어리로 칠한다(주마다 사각형을 그리면 사이에 줄무늬가 생김)
+    for (let i = 0; i < n; i++) {
+      if (!shade[i]) continue;
+      let j = i; while (j + 1 < n && shade[j + 1]) j++;
+      const x0 = x(Math.max(0, i - 0.5)), x1 = x(Math.min(n - 1, j + 0.5));
+      svg += `<rect x="${x0.toFixed(1)}" y="${P.t}" width="${Math.max(1, x1 - x0).toFixed(1)}" height="${H - P.t - P.b}" fill="rgba(239,77,77,.16)" />`;
+      i = j;
+    }
+  }
   refs.forEach((r) => { svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(r.v)}" y2="${y(r.v)}" stroke="#55555f" stroke-dasharray="3 3" /><text x="${P.l - 6}" y="${y(r.v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${r.v}</text>${r.label && !right ? `<text x="${W - P.r + 6}" y="${y(r.v) + 4}" fill="#9a9aa6" font-size="11">${esc(r.label)}</text>` : ''}`; });
   if (right) {
     const vals = right.vals.filter((v) => v != null), lmin = Math.log(Math.min(...vals)), lmax = Math.log(Math.max(...vals));
     const yr = (v) => P.t + (1 - (Math.log(v) - lmin) / (lmax - lmin || 1)) * (H - P.t - P.b);
     right.ticks.forEach((t) => { if (Math.log(t) >= lmin && Math.log(t) <= lmax) svg += `<text x="${W - P.r + 6}" y="${yr(t) + 4}" fill="#9a9aa6" font-size="11">${t.toLocaleString()}</text>`; });
-    svg += `<path d="${path(right.vals, yr)}" fill="none" stroke="${right.color}" stroke-width="1.6" vector-effect="non-scaling-stroke" />`;
+    svg += `<path d="${path(right.vals, yr)}" fill="none" stroke="${right.color}" stroke-width="1.6" />`;
   }
-  series.forEach((s) => { svg += `<path d="${path(s.vals, y)}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" vector-effect="non-scaling-stroke" />`; });
-  const step = Math.max(1, Math.round(n / 6));
+  series.forEach((s) => { svg += `<path d="${path(s.vals, y)}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" />`; });
+  const step = Math.max(1, Math.round(n / Math.max(3, Math.floor((W - P.l - P.r) / 110))));  // 날짜 글자가 겹치지 않을 만큼
   for (let i = 0; i < n; i += step) svg += `<text x="${x(i)}" y="${H - 6}" fill="#9a9aa6" font-size="11" text-anchor="middle">${meYm(d[i])}</text>`;
-  return `<div class="hf-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img">${svg}</svg></div>`;
+  return svg;
 }
 function meSpark(l) {
-  const v = l.v, n = v.length, W = 320, H = 120, P = { l: 6, r: 8, t: 8, b: 18 };
+  const v = l.v, n = v.length, H = 120, P = { l: 6, r: 8, t: 8, b: 18 };
   let lo = Math.min(...v), hi = Math.max(...v); if (hi === lo) { hi += 1; lo -= 1; }
-  const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r), y = (u) => P.t + (1 - (u - lo) / (hi - lo)) * (H - P.t - P.b);
-  const p = v.map((u, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(u).toFixed(1)}`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:120px;display:block">
-    ${lo < 0 && hi > 0 ? `<line x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}" stroke="#55555f" stroke-dasharray="3 3" />` : ''}
-    <path d="${p}" fill="none" stroke="var(--accent)" stroke-width="1.6" vector-effect="non-scaling-stroke" /><circle cx="${x(n - 1)}" cy="${y(v[n - 1])}" r="3" fill="var(--accent)" />
-    <text x="${P.l}" y="${H - 4}" fill="#9a9aa6" font-size="11">${meYm(l.d[0])}</text><text x="${W - P.r}" y="${H - 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${meYm(l.d[n - 1])}</text></svg>`;
+  return fitSvg(H, (W) => {
+    const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r), y = (u) => P.t + (1 - (u - lo) / (hi - lo)) * (H - P.t - P.b);
+    const p = v.map((u, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(u).toFixed(1)}`).join('');
+    return `${lo < 0 && hi > 0 ? `<line x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}" stroke="#55555f" stroke-dasharray="3 3" />` : ''}
+    <path d="${p}" fill="none" stroke="var(--accent)" stroke-width="1.6" /><circle cx="${x(n - 1)}" cy="${y(v[n - 1])}" r="3" fill="var(--accent)" />
+    <text x="${P.l}" y="${H - 4}" fill="#9a9aa6" font-size="11">${meYm(l.d[0])}</text><text x="${W - P.r}" y="${H - 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${meYm(l.d[n - 1])}</text>`;
+  });
 }
 function meLiqVal(l, v) {
   if (v == null) return '-';
@@ -852,16 +883,17 @@ function btChart(curve, names) {
   if (n < 2) return '<div class="note">곡선 데이터가 없습니다.</div>';
   const ser = names.map((k) => curve[k].map((v) => (v - 1) * 100));
   const all = ser.flat(); const lo = Math.min(0, ...all), hi = Math.max(0, ...all);
-  const W = 800, H = 240, P = { l: 48, r: 10, t: 10, b: 22 };
-  const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo || 1)) * (H - P.t - P.b);
-  const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
-  const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${P.l - 6}" y="${y(v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${v.toFixed(0)}%</text><line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2d2d34" />`).join('');
+  const H = 240, P = { l: 48, r: 10, t: 10, b: 22 };
   return `<div class="hf-legend">${names.map((k, i) => `<span><i style="background:${BT_COLORS[i]}"></i>${esc(k)}</span>`).join('')}</div>
-    <div class="hf-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="누적 수익률 비교">${ticks}
+    <div class="hf-chart">${fitSvg(H, (W) => {
+    const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo || 1)) * (H - P.t - P.b);
+    const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+    const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${P.l - 6}" y="${y(v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${v.toFixed(0)}%</text><line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2d2d34" />`).join('');
+    return `${ticks}
     <line x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}" stroke="#55555f" stroke-dasharray="3 3" />
-    ${ser.map((a, i) => `<path d="${path(a)}" fill="none" stroke="${BT_COLORS[i]}" stroke-width="${i ? 1.5 : 2.2}" vector-effect="non-scaling-stroke" />`).reverse().join('')}
-    <text x="${P.l}" y="${H - 5}" fill="#9a9aa6" font-size="11">${esc(d[0])}</text><text x="${W - P.r}" y="${H - 5}" fill="#9a9aa6" font-size="11" text-anchor="end">${esc(d[n - 1])}</text>
-  </svg></div>`;
+    ${ser.map((a, i) => `<path d="${path(a)}" fill="none" stroke="${BT_COLORS[i]}" stroke-width="${i ? 1.5 : 2.2}" />`).reverse().join('')}
+    <text x="${P.l}" y="${H - 5}" fill="#9a9aa6" font-size="11">${esc(d[0])}</text><text x="${W - P.r}" y="${H - 5}" fill="#9a9aa6" font-size="11" text-anchor="end">${esc(d[n - 1])}</text>`;
+  })}</div>`;
 }
 function viewBacktest() {
   const b = S.bt;
@@ -918,7 +950,9 @@ function route() {
   $('#side').classList.remove('open');
   $('#view').onclick = null;
   window.scrollTo(0, 0);
+  FIT.length = 0;
   ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, aihf: viewHf, backtest: viewBacktest, macro: viewMacro }[v] || viewMarket)();
+  drawFits();
 }
 window.addEventListener('hashchange', route);
 $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
