@@ -121,7 +121,7 @@ def main():
 
     picked, dropped = {}, []
     for row in sorted(rows, key=market_cap, reverse=True):
-        raw = row["symbol"]
+        raw = (row["symbol"] or "").strip()
         if market_cap(row) < MIN_MARKET_CAP:
             break
         yf_symbol = None
