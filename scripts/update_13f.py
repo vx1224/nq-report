@@ -193,7 +193,7 @@ def load_sector_map() -> dict:
         if not path.exists():
             continue
         for row in json.loads(path.read_text(encoding="utf-8")):
-            out[row["symbol"]] = SECTOR_KO.get(row.get("sector") or "", "기타")
+            out[(row["symbol"] or "").strip()] = SECTOR_KO.get(row.get("sector") or "", "기타")
     return out
 
 
