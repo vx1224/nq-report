@@ -2,7 +2,8 @@
 
 미국 주식(나스닥 중심) 시장 데이터, 기관 13F 보유종목, AI 시장 요약, AI 모의투자 펀드를 GitHub Actions로 매일 자동 수집해 대시보드로 보여주는 프로젝트입니다.
 
-- 대시보드: https://vx1224.github.io/nq-report/
+- 대시보드: https://vx1224.github.io/nq-report/dashboard.html
+- 테마 리포트: https://vx1224.github.io/nq-report/
 - 수집 스크립트: `scripts/` (GitHub Actions `.github/workflows/`가 정해진 시간에 실행)
 - 데이터: `data/*.json`
 - AI 모의투자: `scripts/ai_fund.py`, 상태 `ai_fund/state.json` ([virattt/ai-hedge-fund](https://github.com/virattt/ai-hedge-fund) 구조 참고, 실제 주문 없음)
