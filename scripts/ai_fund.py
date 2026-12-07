@@ -466,7 +466,22 @@ def export(state: dict, error: str | None, previous: dict | None) -> dict:
 
 
 CHECK_PATH = ROOT / "data" / "hf_checks.json"
-MAX_CHECK, KEEP_CHECKS = 5, 60  # 한 번에 점검할 종목 수(무료 등급 호출 제한), 보관할 점검 결과 수
+MAX_CHECK, KEEP_CHECKS = 5, 500  # 수동 점검 한 번에 넣을 종목 수, 보관할 점검 결과 수(universe.json 전체 + 수동 점검)
+UNIVERSE_PATH = ROOT / "data" / "universe.json"
+
+
+def pick_batch(universe: list[str], checks: dict, skip: set, n: int) -> list[str]:
+    """자동 점검 순서: 한 번도 점검 안 한 종목(시총 순) → 가장 오래전에 점검한 종목. 펀드가 이미 판단한 종목은 뺀다."""
+    cands = [t for t in universe if t not in skip]
+    return sorted(cands, key=lambda t: (t in checks, (checks.get(t) or {}).get("checked_at_utc") or ""))[:n]
+
+
+def batch_tickers(n: int) -> list[str]:
+    uni = [s["s"].upper().replace(".", "-") for s in (load_json(UNIVERSE_PATH) or {}).get("stocks", [])]
+    state = load_json(STATE_PATH) or {}
+    uni += [t for t in state.get("universe", DEFAULT_UNIVERSE) if t not in uni]
+    skip = {s["t"] for s in (((load_json(OUTPUT_PATH) or {}).get("decision") or {}).get("signals") or [])}
+    return pick_batch(uni, (load_json(CHECK_PATH) or {}).get("checks", {}), skip, n)
 
 
 def parse_check_tickers(raw: str) -> list[str]:
@@ -479,11 +494,10 @@ def parse_check_tickers(raw: str) -> list[str]:
     return out[:MAX_CHECK]
 
 
-def run_check(raw: str) -> int:
+def run_check(tickers: list[str]) -> int:
     """펀드와 별개로 종목을 하나씩 점검해 data/hf_checks.json 에 쌓는다. 매매·순자산에는 영향이 없다."""
-    tickers = parse_check_tickers(raw)
     if not tickers:
-        print("[ai_fund] HF_CHECK 에 올바른 티커가 없습니다.")
+        print("[ai_fund] 점검할 티커가 없습니다.")
         return 1
     token = os.environ.get(KEY_ENV, "").strip() or None
     models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
@@ -510,8 +524,10 @@ def run_check(raw: str) -> int:
 
 
 def main() -> int:
+    if os.environ.get("HF_CHECK_BATCH", "").strip():  # 평일 자동 점검: universe.json 종목을 N개씩 돌아가며
+        return run_check(batch_tickers(int(os.environ["HF_CHECK_BATCH"])))
     if os.environ.get("HF_CHECK", "").strip():
-        return run_check(os.environ["HF_CHECK"])
+        return run_check(parse_check_tickers(os.environ["HF_CHECK"]))
     previous = load_json(OUTPUT_PATH)
     state = load_json(STATE_PATH)
     if not state:

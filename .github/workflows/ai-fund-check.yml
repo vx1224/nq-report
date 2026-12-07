@@ -1,13 +1,20 @@
 name: AI Fund Check
 
-# 대시보드 AI 펀드 스코어 → '종목 개별 점검'에서 쓰는 수동 실행 워크플로.
-# 펀드 매매·순자산과는 별개이며, 결과는 data/hf_checks.json 에 쌓인다.
+# 대시보드 AI 펀드 스코어 → '종목 개별 점검' 결과를 만든다. 펀드 매매·순자산과는 별개이며, 결과는 data/hf_checks.json 에 쌓인다.
+# 평일 자동 실행: data/universe.json(시총 500억 달러 이상 미국 종목)을 안 본 종목 → 오래된 종목 순으로 40개씩 점검.
+# 무료 Gemini 하루 호출 한도 때문에 한 번에 전부 하지 않는다(약 300종목 → 8거래일에 한 바퀴).
 on:
+  schedule:
+    - cron: "7 1 * * 2-6" # 한국 시간 화~토 오전 10시 7분 (펀드·요약 실행과 겹치지 않게)
   workflow_dispatch:
     inputs:
       tickers:
-        description: "점검할 티커 (쉼표나 공백으로 구분, 최대 5개. 예: ORCL, PLTR)"
-        required: true
+        description: "점검할 티커 (쉼표나 공백으로 구분, 최대 5개. 예: ORCL, PLTR). 비우면 batch 만큼 자동 선택"
+        required: false
+      batch:
+        description: "tickers 를 비웠을 때 자동으로 점검할 종목 수"
+        required: false
+        default: "40"
 
 permissions:
   contents: write
@@ -19,7 +26,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,6 +44,7 @@ jobs:
           PYTHONUTF8: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HF_CHECK: ${{ inputs.tickers }} # 셸에 직접 넣지 않고 환경변수로 넘긴다
+          HF_CHECK_BATCH: ${{ github.event_name == 'schedule' && '40' || (inputs.tickers == '' && inputs.batch || '') }}
         run: python scripts/ai_fund.py
 
       - name: Commit and push result
