@@ -13,6 +13,7 @@ AI 회사를 바꾸려면 API_URL, 키 이름, DEFAULT_MODELS 만 바꾸면 된�
 외부 패키지 없이 표준 라이브러리와 curl 만 쓴다.
 """
 
+import time
 import json
 import os
 import re
@@ -31,7 +32,8 @@ OUTPUT_PATH = Path("data/ai_summary.json")
 API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 KEY_ENV = "GEMINI_API_KEY"
 # 앞의 모델이 안 되면 다음 모델로 넘어간다 (모두 무료 등급 대상). MODELS 환경변수로 바꿀 수 있다.
-DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-3.6-flash", "gemini-2.5-flash-lite"]
+# gemini-2.5-flash / 2.5-flash-lite 는 새 사용자에게 404(사용 중단). 3.6-flash 는 자주 503(과부하) → 기다렸다 재시도
+DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite"]
 MAX_ATTEMPTS = 3  # 검증 실패 시 다시 요청하는 횟수
 
 INDEX_LABEL = {
@@ -240,6 +242,9 @@ def summarize(facts: dict, token: str, models: list[str]) -> tuple[dict, str, in
                 detail = str(e.msg)[:300]
                 errors.append(f"{model} HTTP {e.code}: {detail}")
                 print("  ", errors[-1])
+                if e.code in (429, 503) and attempt < MAX_ATTEMPTS:  # 과부하: 잠시 기다렸다 같은 모델로 다시
+                    time.sleep(30 * attempt)
+                    continue
                 break  # 이 모델은 포기하고 다음 모델로
             except Exception as e:  # 네트워크 오류, 이상한 응답 등
                 errors.append(f"{model} 호출 실패: {e}")
