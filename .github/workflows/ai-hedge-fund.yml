@@ -15,7 +15,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,6 +33,7 @@ jobs:
           PYTHONUTF8: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # ai-summary 와 같은 무료 키
           HF_UNIVERSE: ${{ vars.HF_UNIVERSE }}
+          HF_TIME_BUDGET_MIN: "45" # timeout-minutes(60)보다 작게: 넘기면 남은 종목은 보류하고 결과를 저장
         run: python scripts/ai_fund.py
 
       - name: Commit and push state + JSON

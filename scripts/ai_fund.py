@@ -56,6 +56,14 @@ API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completi
 KEY_ENV = "GEMINI_API_KEY"
 DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-3.6-flash", "gemini-2.5-flash-lite"]
 CALL_GAP_SEC = 5                # 무료 등급 분당 호출 제한 여유
+# 실행 시간 예산(분). 넘기면 남은 종목은 AI 호출 없이 보류하고 그때까지의 결과를 저장한다.
+# 워크플로 timeout-minutes 보다 작게 둬야 강제 종료로 결과를 통째로 잃지 않는다.
+TIME_BUDGET_SEC = float(os.environ.get("HF_TIME_BUDGET_MIN") or 40) * 60
+_START = time.monotonic()
+
+
+def out_of_time() -> bool:
+    return time.monotonic() - _START > TIME_BUDGET_SEC
 
 AGENTS = {
     "buffett": "Warren Buffett: durable competitive moat, consistent high ROE, low debt, strong free cash flow, "
@@ -310,8 +318,15 @@ def ticker_signals(t: str, closes: pd.DataFrame, as_of: date, token: str | None,
 def decide(universe: list[str], closes: pd.DataFrame, as_of: date):
     token = os.environ.get(KEY_ENV, "").strip() or None
     models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
-    signals, used, errors = [], None, []
+    signals, used, errors, skipped = [], None, [], []
     for i, t in enumerate(universe):
+        if out_of_time():  # 남은 종목은 보류하고 다음 실행에서 다시 판단한다
+            skipped.append(t)
+            signals += [{"strategy": "legends", "agent": a, "t": t, "value": 0.0, "signal": "neutral", "confidence": None,
+                         "abstained": True, "reasoning": "실행 시간 초과로 판단을 보류했습니다."} for a in AGENTS]
+            signals.append({"strategy": "earnings-drift", "agent": "pead", "t": t, "value": 0.0, "signal": "neutral",
+                            "confidence": None, "abstained": True, "reasoning": "실행 시간 초과로 판단을 보류했습니다."})
+            continue
         sigs, model, err, _ = ticker_signals(t, closes, as_of, token, models)
         signals += sigs
         used = used or model
@@ -328,6 +343,9 @@ def decide(universe: list[str], closes: pd.DataFrame, as_of: date):
             out[t] = sum(vals) / len(vals) if vals else 0.0
         return out
 
+    if skipped:
+        errors.append(f"시간 초과로 {len(skipped)}종목 보류: {', '.join(skipped)}")
+        print(f"[ai_fund] out of time, skipped {', '.join(skipped)}")
     legends, pead = conviction("legends"), conviction("earnings-drift")
     long_only = {t: max(c, 0.0) for t, c in legends.items()}
     tot = sum(long_only.values())
@@ -354,7 +372,7 @@ def decide(universe: list[str], closes: pd.DataFrame, as_of: date):
         "target_weights": {t: round(w, 4) for t, w in target.items()},
         "convictions": {"legends": {t: round(c, 3) for t, c in legends.items()},
                         "earnings-drift": {t: round(c, 3) for t, c in pead.items()}},
-        "skipped": [], "clamps": clamps, "stopped_out": False, "signals": signals,
+        "skipped": [{"t": t, "reason": "시간 초과로 보류"} for t in skipped], "clamps": clamps, "stopped_out": False, "signals": signals,
     }
     return decision, used, errors
 
@@ -424,7 +442,8 @@ def run(state: dict) -> list[str]:
         return errors
     since = sum(1 for h in state["nav_history"] if h["d"] > (state["last_decision_session"] or ""))
     all_failed = bool(state["decision"]) and all(s["abstained"] for s in state["decision"]["signals"] if s["strategy"] == "legends")
-    if state["last_decision_session"] is None or since >= REBALANCE_SESSIONS or all_failed:
+    incomplete = bool((state["decision"] or {}).get("skipped"))  # 지난번에 시간 초과로 못 본 종목이 있으면 다시 판단
+    if state["last_decision_session"] is None or since >= REBALANCE_SESSIONS or all_failed or incomplete:
         decision, model, errs = decide(universe, closes.loc[: date.fromisoformat(latest)], date.fromisoformat(latest))
         state["decision"], state["pending"] = decision, {"as_of": latest, "final_weights": decision["final_weights"]}
         state["last_decision_session"] = latest
@@ -504,7 +523,15 @@ def run_check(tickers: list[str]) -> int:
     closes = download_closes(tickers)
     data = load_json(CHECK_PATH) or {"checks": {}}
     done = 0
+
+    def save():
+        recent = sorted(data["checks"].items(), key=lambda kv: kv[1].get("checked_at_utc") or "", reverse=True)[:KEEP_CHECKS]
+        write_json(CHECK_PATH, {"updated_at_utc": now_utc(), "checks": dict(recent)})
+
     for i, t in enumerate(tickers):
+        if out_of_time():  # 못 본 종목은 다음 자동 점검에서 먼저 고른다
+            print(f"[ai_fund] out of time, {len(tickers) - i} tickers left for next run")
+            break
         if t not in closes.columns or closes[t].dropna().empty:
             data["checks"][t] = {"as_of": None, "checked_at_utc": now_utc(), "error": "가격 데이터를 찾지 못했습니다 (티커 확인).", "signals": []}
             print(f"[ai_fund] check {t}: no price data")
@@ -515,15 +542,16 @@ def run_check(tickers: list[str]) -> int:
                              "name": snap.get("name"), "price": snap.get("price"), "error": err, "signals": sigs}
         done += 0 if err else 1
         print(f"[ai_fund] checked {t}{' - ' + err[:80] if err else ''}")
+        save()  # 종목마다 저장: 중간에 강제 종료돼도 앞의 결과는 남는다
         if token and i < len(tickers) - 1:
             time.sleep(CALL_GAP_SEC)
-    recent = sorted(data["checks"].items(), key=lambda kv: kv[1].get("checked_at_utc") or "", reverse=True)[:KEEP_CHECKS]
-    write_json(CHECK_PATH, {"updated_at_utc": now_utc(), "checks": dict(recent)})
+    save()
     print(f"[ai_fund] wrote {CHECK_PATH.relative_to(ROOT)} ({done}/{len(tickers)} ok)")
     return 0 if done else 1
 
 
 def main() -> int:
+    sys.stdout.reconfigure(line_buffering=True)  # Actions 로그에 진행 상황이 바로 보이게
     if os.environ.get("HF_CHECK_BATCH", "").strip():  # 평일 자동 점검: universe.json 종목을 N개씩 돌아가며
         return run_check(batch_tickers(int(os.environ["HF_CHECK_BATCH"])))
     if os.environ.get("HF_CHECK", "").strip():

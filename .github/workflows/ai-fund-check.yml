@@ -45,6 +45,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HF_CHECK: ${{ inputs.tickers }} # 셸에 직접 넣지 않고 환경변수로 넘긴다
           HF_CHECK_BATCH: ${{ github.event_name == 'schedule' && '40' || (inputs.tickers == '' && inputs.batch || '') }}
+          HF_TIME_BUDGET_MIN: "30" # timeout-minutes(45)보다 작게: 넘기면 멈추고 그때까지 결과를 저장
         run: python scripts/ai_fund.py
 
       - name: Commit and push result
