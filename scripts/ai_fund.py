@@ -197,6 +197,9 @@ def snapshot(t: str, closes: pd.DataFrame) -> dict:
         "fcf_yield_pct": num(fcf / mc * 100, 2) if fcf and mc else None,
         "dividend_yield_pct": num(info.get("dividendYield"), 2), "beta": num(info.get("beta"), 2),
         "return_1m_pct": ret(s, 21), "return_3m_pct": ret(s, 63), "return_6m_pct": ret(s, 126), "return_12m_pct": ret(s, 252),
+        # 상장한 지 얼마 안 된 종목(ANT, SPCX 등)은 1·3·6·12개월 수익률이 없으니 상장 후 흐름을 대신 준다
+        "trading_days_of_history": len(s) if len(s) < 252 else None,
+        "return_since_first_close_pct": num((px / float(s.iloc[0]) - 1) * 100, 2) if px and 1 < len(s) < 252 else None,
         "below_52w_high_pct": num((px / s.iloc[-252:].max() - 1) * 100, 1) if px else None,
         "analyst_target_upside_pct": num((target / px - 1) * 100, 1) if target and px else None,
     }
