@@ -46,72 +46,74 @@
  "pending": {
   "as_of": "2026-12-07",
   "final_weights": {
-   "TSM": 0.0916,
-   "NVDA": 0.0864,
-   "MU": 0.0813,
-   "GEV": 0.0738,
-   "META": 0.0609,
-   "AVGO": 0.0586,
-   "CRM": 0.058,
-   "NFLX": 0.0578,
-   "GOOGL": -0.0536,
-   "VRT": 0.0437,
-   "QCOM": 0.0258,
-   "AAPL": 0.0194,
-   "PLTR": 0.0167,
-   "TSLA": 0.0156,
-   "MSFT": 0.0154,
-   "INTC": 0.014,
-   "AMD": 0.0071,
-   "AMZN": -0.0066
+   "TSM": 0.0879,
+   "NVDA": 0.0799,
+   "MU": 0.0752,
+   "GEV": 0.0659,
+   "META": 0.0646,
+   "NFLX": 0.0543,
+   "AVGO": 0.0541,
+   "CRM": 0.0495,
+   "GOOGL": -0.0405,
+   "VRT": 0.0377,
+   "QCOM": 0.0249,
+   "SPCX": 0.0195,
+   "MSFT": 0.0157,
+   "AAPL": 0.015,
+   "PLTR": 0.0129,
+   "TSLA": 0.012,
+   "INTC": 0.0108,
+   "BAC": 0.0081,
+   "AMD": 0.0055
   }
  },
  "decision": {
   "as_of": "2026-12-07",
   "final_weights": {
-   "TSM": 0.0916,
-   "NVDA": 0.0864,
-   "MU": 0.0813,
-   "GEV": 0.0738,
-   "META": 0.0609,
-   "AVGO": 0.0586,
-   "CRM": 0.058,
-   "NFLX": 0.0578,
-   "GOOGL": -0.0536,
-   "VRT": 0.0437,
-   "QCOM": 0.0258,
-   "AAPL": 0.0194,
-   "PLTR": 0.0167,
-   "TSLA": 0.0156,
-   "MSFT": 0.0154,
-   "INTC": 0.014,
-   "AMD": 0.0071,
-   "AMZN": -0.0066
+   "TSM": 0.0879,
+   "NVDA": 0.0799,
+   "MU": 0.0752,
+   "GEV": 0.0659,
+   "META": 0.0646,
+   "NFLX": 0.0543,
+   "AVGO": 0.0541,
+   "CRM": 0.0495,
+   "GOOGL": -0.0405,
+   "VRT": 0.0377,
+   "QCOM": 0.0249,
+   "SPCX": 0.0195,
+   "MSFT": 0.0157,
+   "AAPL": 0.015,
+   "PLTR": 0.0129,
+   "TSLA": 0.012,
+   "INTC": 0.0108,
+   "BAC": 0.0081,
+   "AMD": 0.0055
   },
   "target_weights": {
-   "NVDA": 0.0864,
-   "AVGO": 0.0586,
-   "AMD": 0.0071,
-   "TSM": 0.0916,
-   "MU": 0.0813,
-   "INTC": 0.014,
-   "QCOM": 0.0258,
-   "MSFT": 0.0154,
-   "GOOGL": -0.0536,
-   "AMZN": -0.0066,
-   "META": 0.0609,
-   "AAPL": 0.0194,
+   "NVDA": 0.0799,
+   "AVGO": 0.0541,
+   "AMD": 0.0055,
+   "TSM": 0.0879,
+   "MU": 0.0752,
+   "INTC": 0.0108,
+   "QCOM": 0.0249,
+   "MSFT": 0.0157,
+   "GOOGL": -0.0405,
+   "AMZN": -0.0046,
+   "META": 0.0646,
+   "AAPL": 0.015,
    "ORCL": 0.0,
-   "CRM": 0.058,
-   "PLTR": 0.0167,
+   "CRM": 0.0495,
+   "PLTR": 0.0129,
    "ANT": 0.0,
-   "TSLA": 0.0156,
-   "NFLX": 0.0578,
-   "GEV": 0.0738,
-   "VRT": 0.0437,
-   "ETN": 0.0,
-   "SPCX": 0.0,
-   "BAC": 0.0
+   "TSLA": 0.012,
+   "NFLX": 0.0543,
+   "GEV": 0.0659,
+   "VRT": 0.0377,
+   "ETN": -0.0042,
+   "SPCX": 0.0195,
+   "BAC": 0.0081
   },
   "convictions": {
    "legends": {
@@ -135,9 +137,9 @@
     "NFLX": 0.39,
     "GEV": 0.36,
     "VRT": 0.16,
-    "ETN": 0.0,
-    "SPCX": 0.0,
-    "BAC": 0.0
+    "ETN": -0.28,
+    "SPCX": -0.708,
+    "BAC": 0.35
    },
    "earnings-drift": {
     "NVDA": 0.003,
@@ -160,25 +162,12 @@
     "NFLX": -0.074,
     "GEV": 0.201,
     "VRT": 0.233,
-    "ETN": 0.0,
-    "SPCX": 0.0,
-    "BAC": 0.0
+    "ETN": -0.071,
+    "SPCX": 0.334,
+    "BAC": -0.761
    }
   },
-  "skipped": [
-   {
-    "t": "ETN",
-    "reason": "시간 초과로 보류"
-   },
-   {
-    "t": "SPCX",
-    "reason": "시간 초과로 보류"
-   },
-   {
-    "t": "BAC",
-    "reason": "시간 초과로 보류"
-   }
-  ],
+  "skipped": [],
   "clamps": [],
   "stopped_out": false,
   "signals": [
@@ -2053,9 +2042,15 @@
     "t": "ETN",
     "value": 0.0,
     "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "confidence": 60,
+    "abstained": false,
+    "reasoning": "이튼은 훌륭한 해자오 이익률을 가진 우수한 기업이지만, 현재 PER 32.7배는 안전마진이 부족합니다. 자본수익률은 좋으나 가격이 너무 비싸게 거래되고 있어 인내심을 갖고 지켜봐야 합니다.",
+    "summary": "훌륭한 기업이나 가격이 비쌈",
+    "metrics": [
+     "ROE 19.5%",
+     "PER 32.7",
+     "부채비율 99.5%"
+    ]
    },
    {
     "strategy": "legends",
@@ -2063,19 +2058,31 @@
     "t": "ETN",
     "value": 0.0,
     "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "confidence": 55,
+    "abstained": false,
+    "reasoning": "정말 훌륭한 비즈니스 모델과 자본수익률을 가졌지만, EV/EBITDA 20.9배와 PER 32.7배라는 밸류에이션은 멍거의 기준에서 너무 비쌉니다. 합리적인 가격이 될 때까지 어리석게 뛰어들지 않겠습니다.",
+    "summary": "좋은 사업이나 가격이 과함",
+    "metrics": [
+     "ROE 19.5%",
+     "영업이익률 17.7%",
+     "EV/EBITDA 20.9"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "graham",
     "t": "ETN",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": -0.75,
+    "signal": "bearish",
+    "confidence": 75,
+    "abstained": false,
+    "reasoning": "청산가치 대비 PBR 6.06배와 PER 32.7배는 가치투자자의 원칙에 정면으로 위배됩니다. 유동비율도 1.23으로 보수적인 기준에 미치지 못하므로 안전마진이 전혀 없습니다.",
+    "summary": "안전마진이 없는 고PER 주식",
+    "metrics": [
+     "PER 32.7",
+     "PBR 6.06",
+     "유동비율 1.23"
+    ]
    },
    {
     "strategy": "legends",
@@ -2083,59 +2090,94 @@
     "t": "ETN",
     "value": 0.0,
     "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "confidence": 50,
+    "abstained": false,
+    "reasoning": "매출 성장세는 훌륭하지만 이익 성장이 7%에 그치는데 PEG가 2.5에 달해 가격이 너무 비쌉니다. 이해하기 쉬운 산업이지만 주가가 과대평가 구간에 있어 매력도가 떨어집니다.",
+    "summary": "성장성에 비해 PEG가 높음",
+    "metrics": [
+     "PEG 2.5",
+     "매출성장률 28.0%",
+     "이익성장률 7.0%"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "druckenmiller",
     "t": "ETN",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": -0.65,
+    "signal": "bearish",
+    "confidence": 65,
+    "abstained": false,
+    "reasoning": "3개월 수익률이 마이너스 22%로 가격 모멘텀이 완전히 꺾였으며 추세가 하락세입니다. 매크로 관점에서 지금은 손실을 빠르게 끊고 강한 상승 모멘텀을 가진 종목에 집중해야 할 때입니다.",
+    "summary": "추세 이탈 및 모멘텀 약화",
+    "metrics": [
+     "3개월수익률 -22.0%",
+     "52주최고가대비 -28.4%",
+     "PEG 2.5"
+    ]
    },
    {
     "strategy": "earnings-drift",
     "agent": "pead",
     "t": "ETN",
-    "value": 0.0,
-    "signal": "neutral",
     "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": -0.071,
+    "signal": "neutral",
+    "abstained": false,
+    "summary": "11/3 실적 발표, 34일 경과",
+    "metrics": [
+     "EPS 서프 +3.7%",
+     "발표 후 -10.1%"
+    ],
+    "reasoning": "2026-11-03 실적 발표: EPS 서프라이즈 +3.7%, 발표 후 주가 -10.1% (34일 경과)."
    },
    {
     "strategy": "legends",
     "agent": "buffett",
     "t": "SPCX",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": -0.9,
+    "signal": "bearish",
+    "confidence": 90,
+    "abstained": false,
+    "reasoning": "순이익률이 마이너스이고 PER이 582배가 넘는 기업은 위대한 기업의 범주에 들 수 없습니다. 가격이 너무 비싸고 예측 가능성이 낮아 진정한 안전마진을 찾을 수 없습니다.",
+    "summary": "안전마진이 없고 이익이 안 납니다",
+    "metrics": [
+     "순이익률 -8.6%",
+     "PER 582.4",
+     "영업이익률 1.8%"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "munger",
     "t": "SPCX",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": -0.95,
+    "signal": "bearish",
+    "confidence": 95,
+    "abstained": false,
+    "reasoning": "합리적인 가격에 위대한 기업을 사는 것이 원칙인데, 582배의 PER과 1.8%의 영업이익률은 멍청한 투자입니다. 무엇이 잘못될 수 있을지 역으로 생각해보면 지금은 너무 위험합니다.",
+    "summary": "가격이 비싸고 확실성이 낮습니다",
+    "metrics": [
+     "PER 582.4",
+     "EV/EBITDA 144.0",
+     "영업이익률 1.8%"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "graham",
     "t": "SPCX",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": -0.99,
+    "signal": "bearish",
+    "confidence": 99,
+    "abstained": false,
+    "reasoning": "자산가치 대비 PBR이 10배를 넘고, 수익성이 없는 상태에서 582배의 PER을 지불하는 것은 투기가 확실합니다. 내재가치와 안전마진의 원칙을 완전히 위배합니다.",
+    "summary": "가치와 안전마진이 전혀 없습니다",
+    "metrics": [
+     "PER 582.4",
+     "PBR 10.29",
+     "순이익률 -8.6%"
+    ]
    },
    {
     "strategy": "legends",
@@ -2143,59 +2185,92 @@
     "t": "SPCX",
     "value": 0.0,
     "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "confidence": 60,
+    "abstained": false,
+    "reasoning": "161%가 넘는 엄청난 매출 성장세는 매력적이지만, PER이 너무 높고 역사적 데이터가 123일에 불과해 충분히 이해하기 어렵습니다. 성장 모멘텀은 좋으나 가격이 너무 비쌉니다.",
+    "summary": "매출 성장은 좋으나 너무 비쌉니다",
+    "metrics": [
+     "매출성장률 161.4%",
+     "포워드PER 48.8",
+     "상장일수 123일"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "druckenmiller",
     "t": "SPCX",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": -0.7,
+    "signal": "bearish",
+    "confidence": 70,
+    "abstained": false,
+    "reasoning": "최근 3개월간 16% 이상 하락하고 고점 대비 39%나 조정을 받고 있어 가격 추세가 좋지 않습니다. 비대칭적 위험 대비 보상이 확실해질 때까지는 떨어지는 칼날을 잡지 않습니다.",
+    "summary": "가격 추세가 약하고 하락세입니다",
+    "metrics": [
+     "3개월수익률 -16.47%",
+     "고점대비 -39.4%",
+     "상장일수 123일"
+    ]
    },
    {
     "strategy": "earnings-drift",
     "agent": "pead",
     "t": "SPCX",
-    "value": 0.0,
-    "signal": "neutral",
     "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": 0.334,
+    "signal": "bullish",
+    "abstained": false,
+    "summary": "10/20 실적 발표, 48일 경과",
+    "metrics": [
+     "EPS 서프 +112.5%",
+     "발표 후 -13.4%"
+    ],
+    "reasoning": "2026-10-20 실적 발표: EPS 서프라이즈 +112.5%, 발표 후 주가 -13.4% (48일 경과)."
    },
    {
     "strategy": "legends",
     "agent": "buffett",
     "t": "BAC",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": 0.85,
+    "signal": "bullish",
+    "confidence": 85,
+    "abstained": false,
+    "reasoning": "은행업의 강력한 경제적 해자를 갖춘 훌륭한 기업을 적정 가격에 매수할 수 있는 기회입니다. 11.1배의 PER과 1.18배의 PBR은 안전마진을 제공합니다.",
+    "summary": "우수한 해자와 매력적인 가격",
+    "metrics": [
+     "PER 11.1배",
+     "PBR 1.18배",
+     "ROE 10.7%"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "munger",
     "t": "BAC",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": 0.8,
+    "signal": "bullish",
+    "confidence": 80,
+    "abstained": false,
+    "reasoning": "복잡하지 않은 금융 비즈니스 모델 속에서 35.3%의 높은 영업이익률을 내고 있습니다. 역발상으로 접근할 때 PBR 1.18배는 충분히 합리적입니다.",
+    "summary": "합리적인 가격의 우량 은행",
+    "metrics": [
+     "PBR 1.18",
+     "영업이익률 35.3%"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "graham",
     "t": "BAC",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": 0.75,
+    "signal": "bullish",
+    "confidence": 75,
+    "abstained": false,
+    "reasoning": "자산가치 대비 PBR 1.18배와 PER 11.1배는 보수적인 가치투자 관점에서 충분한 안전마진을 제공합니다. 다만 이익 성장세 둔화는 주의 깊게 봐야 합니다.",
+    "summary": "안전마진이 확보된 가치주",
+    "metrics": [
+     "PER 11.1",
+     "PBR 1.18"
+    ]
    },
    {
     "strategy": "legends",
@@ -2203,29 +2278,44 @@
     "t": "BAC",
     "value": 0.0,
     "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "confidence": 50,
+    "abstained": false,
+    "reasoning": "이익이 역성장하는 국면에서 PEG가 2.44로 높게 형성되어 있어 매력적인 성장주로 보기는 어렵습니다. 이해하기 쉬운 기업이지만 지금은 때가 아닙니다.",
+    "summary": "성장성 대비 PEG 부담",
+    "metrics": [
+     "PEG 2.44",
+     "이익성장률 -12.5%"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "druckenmiller",
     "t": "BAC",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": -0.65,
+    "signal": "bearish",
+    "confidence": 65,
+    "abstained": false,
+    "reasoning": "최근 3개월간 24.9% 하락하며 모멘텀이 완전히 꺾였고 이익도 마이너스 성장 중입니다. 추세가 하방인 상황에서 자금을 집중할 이유가 없습니다.",
+    "summary": "모멘텀 악화와 실적 부진",
+    "metrics": [
+     "3개월수익률 -24.9%",
+     "이익성장률 -12.5%"
+    ]
    },
    {
     "strategy": "earnings-drift",
     "agent": "pead",
     "t": "BAC",
-    "value": 0.0,
-    "signal": "neutral",
     "confidence": null,
-    "abstained": true,
-    "reasoning": "실행 시간 초과로 판단을 보류했습니다."
+    "value": -0.761,
+    "signal": "bearish",
+    "abstained": false,
+    "summary": "10/14 실적 발표, 54일 경과",
+    "metrics": [
+     "EPS 서프 -17.8%",
+     "발표 후 -13.2%"
+    ],
+    "reasoning": "2026-10-14 실적 발표: EPS 서프라이즈 -17.8%, 발표 후 주가 -13.2% (54일 경과)."
    }
   ]
  },
