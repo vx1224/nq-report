@@ -54,7 +54,8 @@ PEAD_WINDOW_DAYS = 60           # 실적 발표 후 이 기간 안에서만 PEAD
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 KEY_ENV = "GEMINI_API_KEY"
-DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-3.6-flash", "gemini-2.5-flash-lite"]
+# gemini-2.5-flash / 2.5-flash-lite 는 새 사용자에게 404(사용 중단). 3.6-flash 는 자주 503(과부하) → 기다렸다 재시도
+DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite"]
 CALL_GAP_SEC = 5                # 무료 등급 분당 호출 제한 여유
 # 실행 시간 예산(분). 넘기면 남은 종목은 AI 호출 없이 보류하고 그때까지의 결과를 저장한다.
 # 워크플로 timeout-minutes 보다 작게 둬야 강제 종료로 결과를 통째로 잃지 않는다.
@@ -290,12 +291,18 @@ def agent_views(snap: dict, token: str | None, models: list[str]):
                 {"role": "user", "content": "Data as of the latest close:\n" + json.dumps(snap, ensure_ascii=False, indent=1)}]
     errors = []
     for model in models:
-        for attempt in range(2):
+        for attempt in range(3):
             try:
                 return parse_views(call_model(model, messages, token)), model, None
             except Exception as exc:
-                errors.append(f"{model}: {exc}")
-                time.sleep(CALL_GAP_SEC * (attempt + 2))
+                msg = str(exc)
+                errors.append(f"{model}: {msg[:120]}")
+                if "HTTP 404" in msg or "HTTP 400" in msg or "HTTP 401" in msg or "HTTP 403" in msg:
+                    break  # 없는 모델·키 문제: 재시도해도 소용없으니 다음 모델로
+                if attempt == 2:
+                    break
+                busy = "HTTP 503" in msg or "HTTP 429" in msg
+                time.sleep((20 if busy else CALL_GAP_SEC) * (attempt + 1))  # 과부하면 20·40초 기다린다
     return None, None, " / ".join(errors)[-300:]
 
 
@@ -444,7 +451,9 @@ def run(state: dict) -> list[str]:
     if not latest or latest == state["last_decision_session"]:
         return errors
     since = sum(1 for h in state["nav_history"] if h["d"] > (state["last_decision_session"] or ""))
-    all_failed = bool(state["decision"]) and all(s["abstained"] for s in state["decision"]["signals"] if s["strategy"] == "legends")
+    # 지난 판단에서 AI 의견을 하나도 못 받은 종목이 있으면(모델 오류·과부하) 주기를 기다리지 않고 다시 판단한다
+    leg = [x for x in (state["decision"] or {}).get("signals", []) if x["strategy"] == "legends"]
+    all_failed = any(all(x["abstained"] for x in leg if x["t"] == t) for t in {x["t"] for x in leg})
     incomplete = bool((state["decision"] or {}).get("skipped"))  # 지난번에 시간 초과로 못 본 종목이 있으면 다시 판단
     if state["last_decision_session"] is None or since >= REBALANCE_SESSIONS or all_failed or incomplete:
         decision, model, errs = decide(universe, closes.loc[: date.fromisoformat(latest)], date.fromisoformat(latest))
