@@ -15,7 +15,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60 # 23종목 × Gemini 호출. 스크립트는 40분에서 AI를 끊고 저장한다
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

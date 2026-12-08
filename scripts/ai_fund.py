@@ -56,6 +56,7 @@ API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completi
 KEY_ENV = "GEMINI_API_KEY"
 DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-3.6-flash", "gemini-2.5-flash-lite"]
 CALL_GAP_SEC = 5                # 무료 등급 분당 호출 제한 여유
+AI_BUDGET_SEC = 40 * 60         # AI 판단에 쓸 최대 시간. 넘으면 남은 종목은 보류 → 워크플로 시간 제한 전에 반드시 저장
 
 AGENTS = {
     "buffett": "Warren Buffett: durable competitive moat, consistent high ROE, low debt, strong free cash flow, "
@@ -311,14 +312,17 @@ def decide(universe: list[str], closes: pd.DataFrame, as_of: date):
     token = os.environ.get(KEY_ENV, "").strip() or None
     models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
     signals, used, errors = [], None, []
+    start = time.monotonic()
     for i, t in enumerate(universe):
-        sigs, model, err, _ = ticker_signals(t, closes, as_of, token, models)
+        late = token and time.monotonic() - start > AI_BUDGET_SEC
+        sigs, model, err, _ = ticker_signals(t, closes, as_of, None if late else token, models)
+        err = "시간 예산 초과로 AI 판단 생략" if late else err
         signals += sigs
         used = used or model
         if err:
             errors.append(f"{t}: {err}")
         print(f"[ai_fund] decided {t} ({i + 1}/{len(universe)}){' - ' + err[:80] if err else ''}")
-        if token and i < len(universe) - 1:
+        if token and not late and i < len(universe) - 1:
             time.sleep(CALL_GAP_SEC)
 
     def conviction(strategy):
