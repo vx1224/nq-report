@@ -325,11 +325,16 @@ def ticker_signals(t: str, closes: pd.DataFrame, as_of: date, token: str | None,
     return signals, model, err, snap
 
 
-def decide(universe: list[str], closes: pd.DataFrame, as_of: date):
+def decide(universe: list[str], closes: pd.DataFrame, as_of: date, reuse: dict | None = None):
+    """reuse: {티커: 신호 목록} - 같은 장 마감일 판단을 이어서 할 때 이미 의견을 받은 종목은 다시 묻지 않는다."""
     token = os.environ.get(KEY_ENV, "").strip() or None
     models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
     signals, used, errors, skipped = [], None, [], []
+    reuse = reuse or {}
     for i, t in enumerate(universe):
+        if t in reuse:
+            signals += reuse[t]
+            continue
         if out_of_time():  # 남은 종목은 보류하고 다음 실행에서 다시 판단한다
             skipped.append(t)
             signals += [{"strategy": "legends", "agent": a, "t": t, "value": 0.0, "signal": "neutral", "confidence": None,
@@ -456,7 +461,14 @@ def run(state: dict) -> list[str]:
     all_failed = any(all(x["abstained"] for x in leg if x["t"] == t) for t in {x["t"] for x in leg})
     incomplete = bool((state["decision"] or {}).get("skipped"))  # 지난번에 시간 초과로 못 본 종목이 있으면 다시 판단
     if state["last_decision_session"] is None or since >= REBALANCE_SESSIONS or all_failed or incomplete:
-        decision, model, errs = decide(universe, closes.loc[: date.fromisoformat(latest)], date.fromisoformat(latest))
+        reuse = {}
+        if (all_failed or incomplete) and since < REBALANCE_SESSIONS:  # 정기 판단이 아닌 재시도: 못 받은 종목만 다시
+            bad = {t for t in {x["t"] for x in leg} if all(x["abstained"] for x in leg if x["t"] == t)}
+            for x in state["decision"]["signals"]:
+                if x["t"] not in bad:
+                    reuse.setdefault(x["t"], []).append(x)
+            print(f"[ai_fund] retrying {', '.join(sorted(bad))} (keeping {len(reuse)} tickers)")
+        decision, model, errs = decide(universe, closes.loc[: date.fromisoformat(latest)], date.fromisoformat(latest), reuse)
         state["decision"], state["pending"] = decision, {"as_of": latest, "final_weights": decision["final_weights"]}
         state["last_decision_session"] = latest
         state["llm_model"] = model or state.get("llm_model")
