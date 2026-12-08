@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-08 09:41:41 UTC",
+  "updated_at_utc": "2026-12-08 10:49:46 UTC",
   "session": "premarket",
   "indices": {
     "sp500_spot": {
@@ -15,12 +15,12 @@
     "sp500_futures": {
       "symbol": "ES=F",
       "session": "premarket",
-      "price": 7267.0,
-      "change_pct": 0.49,
-      "ma20": 7351.48,
-      "ma60": 7598.57,
-      "ma120": 7604.86,
-      "rsi14": 46.3
+      "price": 7250.0,
+      "change_pct": 0.26,
+      "ma20": 7350.62,
+      "ma60": 7598.29,
+      "ma120": 7604.72,
+      "rsi14": 45.55
     },
     "nasdaq_spot": {
       "symbol": "^IXIC",
@@ -35,12 +35,12 @@
     "nasdaq_futures": {
       "symbol": "NQ=F",
       "session": "premarket",
-      "price": 26706.25,
-      "change_pct": 0.81,
-      "ma20": 27091.0,
-      "ma60": 28937.73,
-      "ma120": 29177.02,
-      "rsi14": 47.63
+      "price": 26615.75,
+      "change_pct": 0.47,
+      "ma20": 27086.47,
+      "ma60": 28936.22,
+      "ma120": 29176.27,
+      "rsi14": 47.02
     },
     "qqq": {
       "symbol": "QQQ",
@@ -65,12 +65,12 @@
     "vix": {
       "symbol": "^VIX",
       "session": "premarket",
-      "price": 21.95,
-      "change_pct": -5.63,
-      "ma20": 23.48,
-      "ma60": 19.4,
+      "price": 22.4,
+      "change_pct": -3.7,
+      "ma20": 23.5,
+      "ma60": 19.41,
       "ma120": 17.89,
-      "rsi14": 46.64
+      "rsi14": 47.19
     },
     "us10y": {
       "symbol": "^TNX",
@@ -85,230 +85,230 @@
     "usdkrw": {
       "symbol": "KRW=X",
       "session": "premarket",
-      "price": 1320.88,
-      "change_pct": 0.38,
-      "ma20": 1332.76,
-      "ma60": 1341.77,
+      "price": 1320.56,
+      "change_pct": 0.35,
+      "ma20": 1332.75,
+      "ma60": 1341.76,
       "ma120": 1390.79,
-      "rsi14": 40.2
+      "rsi14": 39.89
     }
   },
   "stocks": [
     {
       "symbol": "NVDA",
       "session": "premarket",
-      "price": 133.97,
-      "change_pct": 2.37,
+      "price": 132.44,
+      "change_pct": 1.2,
       "ma20": 154.09,
       "ma60": 197.22,
       "ma120": 203.61,
       "rsi14": 39.46,
-      "premarket_price": 133.97,
-      "premarket_change_pct": 2.37
+      "premarket_price": 132.44,
+      "premarket_change_pct": 1.2
     },
     {
       "symbol": "MSFT",
       "session": "premarket",
-      "price": 462.2,
-      "change_pct": 0.79,
+      "price": 460.4,
+      "change_pct": 0.4,
       "ma20": 497.0,
       "ma60": 512.17,
       "ma120": 475.37,
       "rsi14": 23.65,
-      "premarket_price": 462.2,
-      "premarket_change_pct": 0.79
+      "premarket_price": 460.4,
+      "premarket_change_pct": 0.4
     },
     {
       "symbol": "AAPL",
       "session": "premarket",
-      "price": 348.53,
-      "change_pct": -0.27,
+      "price": 348.1,
+      "change_pct": -0.39,
       "ma20": 351.48,
       "ma60": 343.25,
       "ma120": 328.1,
       "rsi14": 46.19,
-      "premarket_price": 348.53,
-      "premarket_change_pct": -0.27
+      "premarket_price": 348.1,
+      "premarket_change_pct": -0.39
     },
     {
       "symbol": "AMZN",
       "session": "premarket",
-      "price": 256.5,
-      "change_pct": 0.49,
+      "price": 255.99,
+      "change_pct": 0.29,
       "ma20": 259.21,
       "ma60": 255.17,
       "ma120": 253.63,
       "rsi14": 48.39,
-      "premarket_price": 256.5,
-      "premarket_change_pct": 0.49
+      "premarket_price": 255.99,
+      "premarket_change_pct": 0.29
     },
     {
       "symbol": "META",
       "session": "premarket",
-      "price": 657.3,
-      "change_pct": 1.03,
+      "price": 657.73,
+      "change_pct": 1.1,
       "ma20": 622.67,
       "ma60": 668.13,
       "ma120": 631.38,
       "rsi14": 55.61,
-      "premarket_price": 657.3,
-      "premarket_change_pct": 1.03
+      "premarket_price": 657.73,
+      "premarket_change_pct": 1.1
     },
     {
       "symbol": "SPCX",
       "session": "premarket",
-      "price": 131.13,
-      "change_pct": 2.29,
+      "price": 130.33,
+      "change_pct": 1.66,
       "ma20": 136.36,
       "ma60": 145.33,
       "ma120": 142.62,
       "rsi14": 42.56,
-      "premarket_price": 131.13,
-      "premarket_change_pct": 2.29
+      "premarket_price": 130.33,
+      "premarket_change_pct": 1.66
     },
     {
       "symbol": "INTC",
       "session": "premarket",
-      "price": 57.19,
-      "change_pct": 2.79,
+      "price": 56.61,
+      "change_pct": 1.74,
       "ma20": 57.95,
       "ma60": 84.95,
       "ma120": 94.45,
       "rsi14": 50.21,
-      "premarket_price": 57.19,
-      "premarket_change_pct": 2.79
+      "premarket_price": 56.61,
+      "premarket_change_pct": 1.74
     },
     {
       "symbol": "ANT",
       "session": "premarket",
-      "price": 116.87,
-      "change_pct": 1.03,
+      "price": 115.68,
+      "change_pct": 0.0,
       "ma20": null,
       "ma60": null,
       "ma120": null,
       "rsi14": null,
-      "premarket_price": 116.87,
-      "premarket_change_pct": 1.03
+      "premarket_price": 115.68,
+      "premarket_change_pct": 0.0
     },
     {
       "symbol": "ORCL",
       "session": "premarket",
-      "price": 96.6,
-      "change_pct": 1.9,
+      "price": 95.89,
+      "change_pct": 1.15,
       "ma20": 111.97,
       "ma60": 127.63,
       "ma120": 135.46,
       "rsi14": 30.84,
-      "premarket_price": 96.6,
-      "premarket_change_pct": 1.9
+      "premarket_price": 95.89,
+      "premarket_change_pct": 1.15
     },
     {
       "symbol": "GOOGL",
       "session": "premarket",
-      "price": 289.42,
-      "change_pct": 0.58,
+      "price": 288.75,
+      "change_pct": 0.35,
       "ma20": 285.22,
       "ma60": 316.02,
       "ma120": 331.82,
       "rsi14": 52.29,
-      "premarket_price": 289.42,
-      "premarket_change_pct": 0.58
+      "premarket_price": 288.75,
+      "premarket_change_pct": 0.35
     },
     {
       "symbol": "TSLA",
       "session": "premarket",
-      "price": 363.2,
-      "change_pct": -1.34,
+      "price": 360.98,
+      "change_pct": -1.94,
       "ma20": 390.84,
       "ma60": 379.97,
       "ma120": 370.79,
       "rsi14": 46.91,
-      "premarket_price": 363.2,
-      "premarket_change_pct": -1.34
+      "premarket_price": 360.98,
+      "premarket_change_pct": -1.94
     },
     {
       "symbol": "AVGO",
       "session": "premarket",
-      "price": 315.03,
-      "change_pct": 1.55,
+      "price": 312.78,
+      "change_pct": 0.83,
       "ma20": 329.7,
       "ma60": 338.97,
       "ma120": 360.6,
       "rsi14": 43.27,
-      "premarket_price": 315.03,
-      "premarket_change_pct": 1.55
+      "premarket_price": 312.78,
+      "premarket_change_pct": 0.83
     },
     {
       "symbol": "PLTR",
       "session": "premarket",
-      "price": 179.57,
-      "change_pct": 1.13,
+      "price": 178.81,
+      "change_pct": 0.7,
       "ma20": 167.36,
       "ma60": 181.49,
       "ma120": 164.77,
       "rsi14": 62.04,
-      "premarket_price": 179.57,
-      "premarket_change_pct": 1.13
+      "premarket_price": 178.81,
+      "premarket_change_pct": 0.7
     },
     {
       "symbol": "TSM",
       "session": "premarket",
-      "price": 346.15,
-      "change_pct": 1.57,
+      "price": 344.7,
+      "change_pct": 1.14,
       "ma20": 368.36,
       "ma60": 411.72,
       "ma120": 417.21,
       "rsi14": 42.27,
-      "premarket_price": 346.15,
-      "premarket_change_pct": 1.57
+      "premarket_price": 344.7,
+      "premarket_change_pct": 1.14
     },
     {
       "symbol": "GEV",
       "session": "premarket",
-      "price": 745.0,
-      "change_pct": 1.86,
+      "price": 740.99,
+      "change_pct": 1.31,
       "ma20": 775.57,
       "ma60": 872.53,
       "ma120": 944.61,
       "rsi14": 46.28,
-      "premarket_price": 745.0,
-      "premarket_change_pct": 1.86
+      "premarket_price": 740.99,
+      "premarket_change_pct": 1.31
     },
     {
       "symbol": "NFLX",
       "session": "premarket",
-      "price": 59.14,
-      "change_pct": 0.27,
+      "price": 59.07,
+      "change_pct": 0.15,
       "ma20": 60.44,
       "ma60": 66.12,
       "ma120": 70.73,
       "rsi14": 43.56,
-      "premarket_price": 59.14,
-      "premarket_change_pct": 0.27
+      "premarket_price": 59.07,
+      "premarket_change_pct": 0.15
     },
     {
       "symbol": "MU",
       "session": "premarket",
-      "price": 694.31,
-      "change_pct": 2.39,
+      "price": 689.69,
+      "change_pct": 1.71,
       "ma20": 708.08,
       "ma60": 875.05,
       "ma120": 917.41,
       "rsi14": 46.65,
-      "premarket_price": 694.31,
-      "premarket_change_pct": 2.39
+      "premarket_price": 689.69,
+      "premarket_change_pct": 1.71
     },
     {
       "symbol": "BAC",
       "session": "premarket",
-      "price": 46.81,
-      "change_pct": 0.58,
+      "price": 46.7,
+      "change_pct": 0.34,
       "ma20": 48.62,
       "ma60": 51.59,
       "ma120": 56.07,
       "rsi14": 28.34,
-      "premarket_price": 46.81,
-      "premarket_change_pct": 0.58
+      "premarket_price": 46.7,
+      "premarket_change_pct": 0.34
     }
   ],
   "universe": {
