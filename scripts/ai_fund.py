@@ -446,9 +446,9 @@ def run(state: dict) -> list[str]:
         print(f"[ai_fund] {ds} NAV ${nav:,.2f}")
 
     # 판단: 최신 장 마감일에만. 첫 실행, 마지막 판단 후 REBALANCE_SESSIONS 거래일 경과,
-    # 또는 지난번 AI 호출이 전부 실패했을 때.
+    # 또는 지난번에 AI 의견을 못 받은 종목이 있을 때(같은 장 마감일이라도 다시 판단).
     latest = state["nav_history"][-1]["d"] if state["nav_history"] else None
-    if not latest or latest == state["last_decision_session"]:
+    if not latest:
         return errors
     since = sum(1 for h in state["nav_history"] if h["d"] > (state["last_decision_session"] or ""))
     # 지난 판단에서 AI 의견을 하나도 못 받은 종목이 있으면(모델 오류·과부하) 주기를 기다리지 않고 다시 판단한다
