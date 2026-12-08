@@ -36,21 +36,1675 @@
    "d": "2026-12-04",
    "nav": 100000.0,
    "bench": 654.41
+  },
+  {
+   "d": "2026-12-07",
+   "nav": 100000.0,
+   "bench": 644.16
   }
  ],
- "pending": null,
- "decision": null,
- "last_decision_session": null,
+ "pending": {
+  "as_of": "2026-12-07",
+  "final_weights": {
+   "QCOM": 0.25,
+   "GOOGL": -0.0465,
+   "BAC": -0.0445,
+   "META": -0.0422,
+   "CRM": 0.0209,
+   "SPCX": 0.0195,
+   "TSM": -0.0159,
+   "AAPL": 0.015,
+   "VRT": 0.0136,
+   "PLTR": 0.0129,
+   "TSLA": 0.012,
+   "GEV": 0.0118,
+   "INTC": 0.0108,
+   "AMZN": -0.0076,
+   "MSFT": -0.0074,
+   "AMD": 0.0055
+  }
+ },
+ "decision": {
+  "as_of": "2026-12-07",
+  "final_weights": {
+   "QCOM": 0.25,
+   "GOOGL": -0.0465,
+   "BAC": -0.0445,
+   "META": -0.0422,
+   "CRM": 0.0209,
+   "SPCX": 0.0195,
+   "TSM": -0.0159,
+   "AAPL": 0.015,
+   "VRT": 0.0136,
+   "PLTR": 0.0129,
+   "TSLA": 0.012,
+   "GEV": 0.0118,
+   "INTC": 0.0108,
+   "AMZN": -0.0076,
+   "MSFT": -0.0074,
+   "AMD": 0.0055
+  },
+  "target_weights": {
+   "NVDA": 0.0002,
+   "AVGO": 0.0,
+   "AMD": 0.0055,
+   "TSM": -0.0159,
+   "MU": 0.0,
+   "INTC": 0.0108,
+   "QCOM": 0.6948,
+   "MSFT": -0.0074,
+   "GOOGL": -0.0465,
+   "AMZN": -0.0076,
+   "META": -0.0422,
+   "AAPL": 0.015,
+   "ORCL": 0.0,
+   "CRM": 0.0209,
+   "PLTR": 0.0129,
+   "ANT": 0.0,
+   "TSLA": 0.012,
+   "NFLX": -0.0043,
+   "GEV": 0.0118,
+   "VRT": 0.0136,
+   "ETN": -0.0042,
+   "SPCX": 0.0195,
+   "BAC": -0.0445
+  },
+  "convictions": {
+   "legends": {
+    "NVDA": 0.0,
+    "AVGO": 0.0,
+    "AMD": 0.0,
+    "TSM": 0.0,
+    "MU": 0.0,
+    "INTC": 0.0,
+    "QCOM": 0.154,
+    "MSFT": 0.0,
+    "GOOGL": 0.0,
+    "AMZN": 0.0,
+    "META": 0.0,
+    "AAPL": 0.0,
+    "ORCL": 0.0,
+    "CRM": 0.0,
+    "PLTR": 0.0,
+    "ANT": 0.0,
+    "TSLA": 0.0,
+    "NFLX": 0.0,
+    "GEV": 0.0,
+    "VRT": 0.0,
+    "ETN": 0.0,
+    "SPCX": 0.0,
+    "BAC": 0.0
+   },
+   "earnings-drift": {
+    "NVDA": 0.003,
+    "AVGO": 0.0,
+    "AMD": 0.094,
+    "TSM": -0.272,
+    "MU": 0.0,
+    "INTC": 0.185,
+    "QCOM": -0.089,
+    "MSFT": -0.127,
+    "GOOGL": -0.795,
+    "AMZN": -0.13,
+    "META": -0.721,
+    "AAPL": 0.256,
+    "ORCL": 0.0,
+    "CRM": 0.358,
+    "PLTR": 0.221,
+    "ANT": 0.0,
+    "TSLA": 0.206,
+    "NFLX": -0.074,
+    "GEV": 0.201,
+    "VRT": 0.233,
+    "ETN": -0.071,
+    "SPCX": 0.334,
+    "BAC": -0.761
+   }
+  },
+  "skipped": [],
+  "clamps": [
+   {
+    "limit": "max_position_pct",
+    "t": "QCOM",
+    "before": 0.6948,
+    "after": 0.25
+   }
+  ],
+  "stopped_out": false,
+  "signals": [
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "NVDA",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "NVDA",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "NVDA",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "NVDA",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "NVDA",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "NVDA",
+    "confidence": null,
+    "value": 0.003,
+    "signal": "neutral",
+    "abstained": false,
+    "summary": "11/17 실적 발표, 20일 경과",
+    "metrics": [
+     "EPS 서프 +8.3%",
+     "발표 후 -16.1%"
+    ],
+    "reasoning": "2026-11-17 실적 발표: EPS 서프라이즈 +8.3%, 발표 후 주가 -16.1% (20일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "AVGO",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "AVGO",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "AVGO",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "AVGO",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "AVGO",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "AVGO",
+    "confidence": null,
+    "value": 0.0,
+    "signal": "neutral",
+    "abstained": false,
+    "reasoning": "최근 실적 발표(2026-09-02)가 96일 전이라 실적 모멘텀 신호가 없습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "AMD",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "AMD",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "AMD",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "AMD",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "AMD",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "AMD",
+    "confidence": null,
+    "value": 0.094,
+    "signal": "neutral",
+    "abstained": false,
+    "summary": "11/3 실적 발표, 34일 경과",
+    "metrics": [
+     "EPS 서프 +7.4%",
+     "발표 후 -8.2%"
+    ],
+    "reasoning": "2026-11-03 실적 발표: EPS 서프라이즈 +7.4%, 발표 후 주가 -8.2% (34일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "TSM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "TSM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "TSM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "TSM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "TSM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "TSM",
+    "confidence": null,
+    "value": -0.272,
+    "signal": "bearish",
+    "abstained": false,
+    "summary": "10/15 실적 발표, 53일 경과",
+    "metrics": [
+     "EPS 서프 +1.7%",
+     "발표 후 -20.7%"
+    ],
+    "reasoning": "2026-10-15 실적 발표: EPS 서프라이즈 +1.7%, 발표 후 주가 -20.7% (53일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "MU",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "MU",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "MU",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "MU",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "MU",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "MU",
+    "confidence": null,
+    "value": 0.0,
+    "signal": "neutral",
+    "abstained": false,
+    "reasoning": "최근 실적 발표(2026-09-30)가 68일 전이라 실적 모멘텀 신호가 없습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "INTC",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "INTC",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "INTC",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "INTC",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "INTC",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "INTC",
+    "confidence": null,
+    "value": 0.185,
+    "signal": "bullish",
+    "abstained": false,
+    "summary": "10/29 실적 발표, 39일 경과",
+    "metrics": [
+     "EPS 서프 +30.3%",
+     "발표 후 -41.8%"
+    ],
+    "reasoning": "2026-10-29 실적 발표: EPS 서프라이즈 +30.3%, 발표 후 주가 -41.8% (39일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "QCOM",
+    "value": 0.8,
+    "signal": "bullish",
+    "confidence": 80,
+    "abstained": false,
+    "reasoning": "ROE 52.8%와 9.11B 달러에 달하는 강력한 잉여현금흐름은 우수한 자본 효율성과 경제적 해자를 증명합니다. PER 12.3 수준의 합리적인 가격에서 뛰어난 비즈니스를 매수할 수 있는 좋은 기회입니다.",
+    "summary": "뛰어난 현금창출력과 높은 자본수익률",
+    "metrics": [
+     "ROE 52.8%",
+     "잉여현금흐름 9.11B USD",
+     "PER 12.3"
+    ]
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "QCOM",
+    "value": 0.82,
+    "signal": "bullish",
+    "confidence": 82,
+    "abstained": false,
+    "reasoning": "순이익률 31.6%와 ROE 52.8%는 비즈니스의 뛰어난 품질과 독보적인 가격 결정력을 보여줍니다. 비싼 가격을 치르지 않고 PER 12.3에 탁월한 기업을 소유할 수 있는 훌륭한 자리입니다.",
+    "summary": "고수익성 사업구조와 합리적 밸류에이션",
+    "metrics": [
+     "순이익률 31.6%",
+     "ROE 52.8%",
+     "PER 12.3"
+    ]
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "QCOM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": 65,
+    "abstained": false,
+    "reasoning": "유동비율 1.86으로 건전한 재무 상태를 유지하고 있으나, PBR 5.5는 보수적인 안전마진 기준에 비추어 높습니다. 매출 성장률이 -8.4%로 감소한 상황에서 엄격한 가치투자 관점의 진입 기준에는 미달합니다.",
+    "summary": "유동성은 양호하나 장부가치 부담 존재",
+    "metrics": [
+     "유동비율 1.86",
+     "PBR 5.5",
+     "매출 성장률 -8.4%"
+    ]
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "QCOM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": 70,
+    "abstained": false,
+    "reasoning": "PER 12.3은 매력적이지만 PEG 1.33은 매력적인 성장에 비하면 다소 애매한 위치입니다. 매출 성장률이 -8.4%로 역성장 중이어서 신규 텐배거 후보로 섣불리 단정하기 어렵습니다.",
+    "summary": "단기 매출 감소와 적정 수준의 지표",
+    "metrics": [
+     "PEG 1.33",
+     "PER 12.3",
+     "매출 성장률 -8.4%"
+    ]
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "QCOM",
+    "value": -0.85,
+    "signal": "bearish",
+    "confidence": 85,
+    "abstained": false,
+    "reasoning": "6개월 수익률 -27.61% 및 52주 고점 대비 -37.0% 하락 등 주가 하락 모멘텀이 매우 강합니다. 매출 성장률도 -8.4%로 역성장하는 가운데 강한 추세 반전이 확인되기 전까지는 진입을 피하는 것이 상책입니다.",
+    "summary": "약세 모멘텀 지속과 주가 하락세",
+    "metrics": [
+     "6개월 수익률 -27.61%",
+     "52주 고점 대비 -37.0%",
+     "매출 성장률 -8.4%"
+    ]
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "QCOM",
+    "confidence": null,
+    "value": -0.089,
+    "signal": "neutral",
+    "abstained": false,
+    "summary": "11/4 실적 발표, 33일 경과",
+    "metrics": [
+     "EPS 서프 +0.5%",
+     "발표 후 -4.6%"
+    ],
+    "reasoning": "2026-11-04 실적 발표: EPS 서프라이즈 +0.5%, 발표 후 주가 -4.6% (33일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "MSFT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "MSFT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "MSFT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "MSFT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "MSFT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "MSFT",
+    "confidence": null,
+    "value": -0.127,
+    "signal": "bearish",
+    "abstained": false,
+    "summary": "10/28 실적 발표, 40일 경과",
+    "metrics": [
+     "EPS 서프 +3.6%",
+     "발표 후 -13.5%"
+    ],
+    "reasoning": "2026-10-28 실적 발표: EPS 서프라이즈 +3.6%, 발표 후 주가 -13.5% (40일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "GOOGL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "GOOGL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "GOOGL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "GOOGL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "GOOGL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "GOOGL",
+    "confidence": null,
+    "value": -0.795,
+    "signal": "bearish",
+    "abstained": false,
+    "summary": "10/28 실적 발표, 40일 경과",
+    "metrics": [
+     "EPS 서프 -29.5%",
+     "발표 후 -10.2%"
+    ],
+    "reasoning": "2026-10-28 실적 발표: EPS 서프라이즈 -29.5%, 발표 후 주가 -10.2% (40일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "AMZN",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "AMZN",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "AMZN",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "AMZN",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "AMZN",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "AMZN",
+    "confidence": null,
+    "value": -0.13,
+    "signal": "bearish",
+    "abstained": false,
+    "summary": "10/29 실적 발표, 39일 경과",
+    "metrics": [
+     "EPS 서프 -3.5%",
+     "발표 후 +0.3%"
+    ],
+    "reasoning": "2026-10-29 실적 발표: EPS 서프라이즈 -3.5%, 발표 후 주가 +0.3% (39일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "META",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "META",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "META",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "META",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "META",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "META",
+    "confidence": null,
+    "value": -0.721,
+    "signal": "bearish",
+    "abstained": false,
+    "summary": "10/21 실적 발표, 47일 경과",
+    "metrics": [
+     "EPS 서프 -29.3%",
+     "발표 후 -6.3%"
+    ],
+    "reasoning": "2026-10-21 실적 발표: EPS 서프라이즈 -29.3%, 발표 후 주가 -6.3% (47일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "AAPL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "AAPL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "AAPL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "AAPL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "AAPL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "AAPL",
+    "confidence": null,
+    "value": 0.256,
+    "signal": "bullish",
+    "abstained": false,
+    "summary": "11/2 실적 발표, 35일 경과",
+    "metrics": [
+     "EPS 서프 +5.8%",
+     "발표 후 +1.5%"
+    ],
+    "reasoning": "2026-11-02 실적 발표: EPS 서프라이즈 +5.8%, 발표 후 주가 +1.5% (35일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "ORCL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "ORCL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "ORCL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "ORCL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "ORCL",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "ORCL",
+    "confidence": null,
+    "value": 0.0,
+    "signal": "neutral",
+    "abstained": false,
+    "reasoning": "최근 실적 발표(2026-09-10)가 88일 전이라 실적 모멘텀 신호가 없습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "CRM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "CRM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "CRM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "CRM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "CRM",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "CRM",
+    "confidence": null,
+    "value": 0.358,
+    "signal": "bullish",
+    "abstained": false,
+    "summary": "12/2 실적 발표, 5일 경과",
+    "metrics": [
+     "EPS 서프 +20.1%",
+     "발표 후 -7.3%"
+    ],
+    "reasoning": "2026-12-02 실적 발표: EPS 서프라이즈 +20.1%, 발표 후 주가 -7.3% (5일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "PLTR",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "PLTR",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "PLTR",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "PLTR",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "PLTR",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "PLTR",
+    "confidence": null,
+    "value": 0.221,
+    "signal": "bullish",
+    "abstained": false,
+    "summary": "11/2 실적 발표, 35일 경과",
+    "metrics": [
+     "EPS 서프 +8.4%",
+     "발표 후 -3.6%"
+    ],
+    "reasoning": "2026-11-02 실적 발표: EPS 서프라이즈 +8.4%, 발표 후 주가 -3.6% (35일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "ANT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "ANT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "ANT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "ANT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "ANT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "ANT",
+    "confidence": null,
+    "value": 0.0,
+    "signal": "neutral",
+    "abstained": true,
+    "reasoning": "실적 데이터 없음: 실적 일정 없음"
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "TSLA",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "TSLA",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "TSLA",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "TSLA",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "TSLA",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "TSLA",
+    "confidence": null,
+    "value": 0.206,
+    "signal": "bullish",
+    "abstained": false,
+    "summary": "10/21 실적 발표, 47일 경과",
+    "metrics": [
+     "EPS 서프 +6.4%",
+     "발표 후 -1.5%"
+    ],
+    "reasoning": "2026-10-21 실적 발표: EPS 서프라이즈 +6.4%, 발표 후 주가 -1.5% (47일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "NFLX",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "NFLX",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "NFLX",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "NFLX",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "NFLX",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "NFLX",
+    "confidence": null,
+    "value": -0.074,
+    "signal": "neutral",
+    "abstained": false,
+    "summary": "10/20 실적 발표, 48일 경과",
+    "metrics": [
+     "EPS 서프 +5.8%",
+     "발표 후 -15.6%"
+    ],
+    "reasoning": "2026-10-20 실적 발표: EPS 서프라이즈 +5.8%, 발표 후 주가 -15.6% (48일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "GEV",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "GEV",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "GEV",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "GEV",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "GEV",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "GEV",
+    "confidence": null,
+    "value": 0.201,
+    "signal": "bullish",
+    "abstained": false,
+    "summary": "10/28 실적 발표, 40일 경과",
+    "metrics": [
+     "EPS 서프 +19.9%",
+     "발표 후 -18.3%"
+    ],
+    "reasoning": "2026-10-28 실적 발표: EPS 서프라이즈 +19.9%, 발표 후 주가 -18.3% (40일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "VRT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "VRT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "VRT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "VRT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "VRT",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "VRT",
+    "confidence": null,
+    "value": 0.233,
+    "signal": "bullish",
+    "abstained": false,
+    "summary": "10/28 실적 발표, 40일 경과",
+    "metrics": [
+     "EPS 서프 +21.2%",
+     "발표 후 -16.2%"
+    ],
+    "reasoning": "2026-10-28 실적 발표: EPS 서프라이즈 +21.2%, 발표 후 주가 -16.2% (40일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "ETN",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "ETN",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "ETN",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "ETN",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "ETN",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "ETN",
+    "confidence": null,
+    "value": -0.071,
+    "signal": "neutral",
+    "abstained": false,
+    "summary": "11/3 실적 발표, 34일 경과",
+    "metrics": [
+     "EPS 서프 +3.7%",
+     "발표 후 -10.1%"
+    ],
+    "reasoning": "2026-11-03 실적 발표: EPS 서프라이즈 +3.7%, 발표 후 주가 -10.1% (34일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "SPCX",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "SPCX",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "SPCX",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "SPCX",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "SPCX",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "SPCX",
+    "confidence": null,
+    "value": 0.334,
+    "signal": "bullish",
+    "abstained": false,
+    "summary": "10/20 실적 발표, 48일 경과",
+    "metrics": [
+     "EPS 서프 +112.5%",
+     "발표 후 -13.4%"
+    ],
+    "reasoning": "2026-10-20 실적 발표: EPS 서프라이즈 +112.5%, 발표 후 주가 -13.4% (48일 경과)."
+   },
+   {
+    "strategy": "legends",
+    "agent": "buffett",
+    "t": "BAC",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "munger",
+    "t": "BAC",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "graham",
+    "t": "BAC",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "lynch",
+    "t": "BAC",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "legends",
+    "agent": "druckenmiller",
+    "t": "BAC",
+    "value": 0.0,
+    "signal": "neutral",
+    "confidence": null,
+    "abstained": true,
+    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+   },
+   {
+    "strategy": "earnings-drift",
+    "agent": "pead",
+    "t": "BAC",
+    "confidence": null,
+    "value": -0.761,
+    "signal": "bearish",
+    "abstained": false,
+    "summary": "10/14 실적 발표, 54일 경과",
+    "metrics": [
+     "EPS 서프 -17.8%",
+     "발표 후 -13.2%"
+    ],
+    "reasoning": "2026-10-14 실적 발표: EPS 서프라이즈 -17.8%, 발표 후 주가 -13.2% (54일 경과)."
+   }
+  ]
+ },
+ "last_decision_session": "2026-12-07",
  "llm_model": "gemini-3.6-flash",
  "trades": [],
  "last_marks": {
-  "AMZN": 254.52,
-  "META": 625.7,
-  "AVGO": 317.18,
-  "NVDA": 138.81,
-  "AAPL": 345.87,
-  "GOOGL": 285.39,
-  "MSFT": 450.0,
-  "TSLA": 410.65
+  "NFLX": 58.98,
+  "ETN": 328.21,
+  "PLTR": 177.56,
+  "BAC": 46.54,
+  "SPCX": 128.2,
+  "AAPL": 349.46,
+  "MU": 678.12,
+  "META": 650.6,
+  "AMD": 428.69,
+  "CRM": 180.21,
+  "AVGO": 310.22,
+  "GOOGL": 287.75,
+  "GEV": 731.42,
+  "AMZN": 255.26,
+  "INTC": 55.64,
+  "MSFT": 458.57,
+  "NVDA": 130.87,
+  "ORCL": 94.8,
+  "ANT": 115.68,
+  "TSLA": 368.12,
+  "TSM": 340.8,
+  "VRT": 174.77,
+  "QCOM": 155.93
  }
 }
