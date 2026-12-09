@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-09 21:32:46 UTC",
+  "updated_at_utc": "2026-12-09 22:57:23 UTC",
   "session": "afterhours",
   "indices": {
     "sp500_spot": {
@@ -15,12 +15,12 @@
     "sp500_futures": {
       "symbol": "ES=F",
       "session": "afterhours",
-      "price": 7269.75,
-      "change_pct": 0.11,
-      "ma20": 7337.48,
-      "ma60": 7593.16,
-      "ma120": 7602.83,
-      "rsi14": 47.12
+      "price": 7275.0,
+      "change_pct": 0.19,
+      "ma20": 7337.74,
+      "ma60": 7593.24,
+      "ma120": 7602.87,
+      "rsi14": 47.34
     },
     "nasdaq_spot": {
       "symbol": "^IXIC",
@@ -35,12 +35,12 @@
     "nasdaq_futures": {
       "symbol": "NQ=F",
       "session": "afterhours",
-      "price": 26890.5,
-      "change_pct": 0.66,
-      "ma20": 27044.1,
-      "ma60": 28903.43,
-      "ma120": 29148.97,
-      "rsi14": 48.12
+      "price": 26928.0,
+      "change_pct": 0.8,
+      "ma20": 27045.97,
+      "ma60": 28904.06,
+      "ma120": 29149.28,
+      "rsi14": 48.36
     },
     "qqq": {
       "symbol": "QQQ",
@@ -85,12 +85,12 @@
     "usdkrw": {
       "symbol": "KRW=X",
       "session": "afterhours",
-      "price": 1317.79,
-      "change_pct": 0.46,
+      "price": 1317.88,
+      "change_pct": 0.47,
       "ma20": 1331.1,
-      "ma60": 1340.85,
-      "ma120": 1388.9,
-      "rsi14": 40.24
+      "ma60": 1340.86,
+      "ma120": 1388.91,
+      "rsi14": 40.32
     }
   },
   "stocks": [
