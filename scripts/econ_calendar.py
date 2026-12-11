@@ -141,6 +141,8 @@ def fred_releases(key: str, lo: date, hi: date) -> list[dict]:
             rows = json.loads(fetch(url)).get("release_dates", [])
         except Exception as exc:  # 오류 메시지에 키가 섞이지 않게 번호만 남긴다
             raise RuntimeError(f"FRED release {rid}: {str(exc).replace(key, '***')[:120]}")
+        ds = sorted(r["date"] for r in rows)
+        print(f"[calendar] FRED {name}: {len(ds)}개 {ds[0] if ds else '-'} ~ {ds[-1] if ds else '-'}")
         for r in rows:
             if not lo.isoformat() <= r["date"] <= hi.isoformat():
                 continue
