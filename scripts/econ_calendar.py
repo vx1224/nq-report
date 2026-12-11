@@ -134,13 +134,16 @@ FRED_RELEASES = {10: ("소비자물가(CPI)", 3), 50: ("고용보고서(비농�
 def fred_releases(key: str, lo: date, hi: date) -> list[dict]:
     out = []
     for rid, (name, imp) in FRED_RELEASES.items():
+        # realtime_start/end 는 '자료 시점' 필터라 앞으로의 발표일이 잘린다. 기본값(올해 1월 1일~)으로 받고 날짜는 여기서 거른다
         url = (f"https://api.stlouisfed.org/fred/release/dates?release_id={rid}&api_key={key}&file_type=json"
-               f"&include_release_dates_with_no_data=true&realtime_start={lo}&realtime_end={hi}&sort_order=asc&limit=100")
+               f"&include_release_dates_with_no_data=true&sort_order=desc&limit=60")
         try:
             rows = json.loads(fetch(url)).get("release_dates", [])
         except Exception as exc:  # 오류 메시지에 키가 섞이지 않게 번호만 남긴다
             raise RuntimeError(f"FRED release {rid}: {str(exc).replace(key, '***')[:120]}")
         for r in rows:
+            if not lo.isoformat() <= r["date"] <= hi.isoformat():
+                continue
             when = datetime.fromisoformat(r["date"]).replace(hour=8, minute=30, tzinfo=ET)
             out.append(event(when, True, "macro", name, imp, source="BLS", detail="FRED 발표 일정"))
         time.sleep(0.6)
