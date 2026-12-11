@@ -1,11 +1,11 @@
 {
- "updated_at_utc": "2026-12-11 18:30 UTC",
+ "updated_at_utc": "2026-12-11 20:01 UTC",
  "today_et": "2026-12-11",
  "fomc_source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
  "sources": {
   "BLS": {
    "ok": true,
-   "n": 102,
+   "n": 2,
    "until": "2026-12-15"
   },
   "BEA": {
@@ -42,7 +42,7 @@
    "et": "08:30",
    "kst": "2026-12-10 22:30",
    "source": "BLS",
-   "detail": "Consumer Price Index"
+   "detail": "FRED 발표 일정"
   },
   {
    "d": "2026-12-14",
@@ -61,7 +61,7 @@
    "et": "08:30",
    "kst": "2026-12-15 22:30",
    "source": "BLS",
-   "detail": "Producer Price Index"
+   "detail": "FRED 발표 일정"
   },
   {
    "d": "2026-12-17",
