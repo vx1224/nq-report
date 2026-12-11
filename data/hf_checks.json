@@ -1,6 +1,2879 @@
 {
- "updated_at_utc": "2026-12-10 03:24:17 UTC",
+ "updated_at_utc": "2026-12-11 03:21:35 UTC",
  "checks": {
+  "SCHW": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:21:30 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "The Charles Schwab Corporation",
+   "price": 92.46,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "SCHW",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "ROE 21.1%로 자본수익성은 훌륭하지만, 금융업 특성을 감안해도 부채비율 150.8%와 유동비율 0.68은 안전마진 측면에서 완벽한 확신을 주지 못합니다. 가격이 좀 더 매력적일 때 고려하겠습니다.",
+     "summary": "우수한 수익성이지만 부채 부담이 걸림",
+     "metrics": [
+      "ROE 21.1%",
+      "부채비율 150.8%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "SCHW",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 65,
+     "abstained": false,
+     "reasoning": "영업이익률 51.1%와 순이익률 39.3%는 놀라운 경제적 해자를 보여주지만, 유동비율 0.68은 역경이 닥쳤을 때 치명적일 수 있습니다. 무엇이 잘못될 수 있는지 항상 역으로 생각해야 합니다.",
+     "summary": "이익률은 좋으나 유동성 리스크 주의",
+     "metrics": [
+      "영업이익률 51.1%",
+      "유동비율 0.68"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "SCHW",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "PBR 3.53배로 청산가치 대비 비싸며, 유동비율이 1을 밑도는 0.68인 점은 방어적 투자자의 기준에 부합하지 않습니다. 안전마진이 부족하여 매수를 꺼리게 됩니다.",
+     "summary": "자산 대비 고평가 및 유동성 취약",
+     "metrics": [
+      "PBR 3.53",
+      "유동비율 0.68",
+      "PER 15.9"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "SCHW",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "이익성장률 28.6%에 PEG가 0.9로 저평가된 성장주입니다. 매출과 이익이 모두 두 자릿수로 빠르게 성장하고 있어 합리적인 가격의 훌륭한 비즈니스입니다.",
+     "summary": "PEG 매력적이고 성장성 우수",
+     "metrics": [
+      "PEG 0.9",
+      "이익성장률 28.6%",
+      "매출성장률 16.9%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "SCHW",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 55,
+     "abstained": false,
+     "reasoning": "애널리스트 목표가 상승여력은 25.9%로 높지만, 최근 3개월 수익률이 -13.5%로 모멘텀이 꺾여 있습니다. 가격 추세가 다시 우상향으로 돌어설 때까지 진입을 유보합니다.",
+     "summary": "최근 모멘텀 부진으로 관망 필요",
+     "metrics": [
+      "3개월수익률 -13.5%",
+      "목표가상승여력 25.9%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "SCHW",
+     "confidence": null,
+     "value": -0.015,
+     "signal": "neutral",
+     "abstained": false,
+     "summary": "10/15 실적 발표, 56일 경과",
+     "metrics": [
+      "EPS 서프 +2.1%",
+      "발표 후 -4.1%"
+     ],
+     "reasoning": "2026-10-15 실적 발표: EPS 서프라이즈 +2.1%, 발표 후 주가 -4.1% (56일 경과)."
+    }
+   ]
+  },
+  "PFE": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:20:21 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Pfizer Inc.",
+   "price": 28.05,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "PFE",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "우수한 기업이라면 꾸준히 높은 자본수익률을 보여야 하지만, ROE가 4.5%에 불과해 경제적 해자가 의문스럽습니다. 이익 성장이 정체된 상태에서 매력적인 투자처로 보기 어렵습니다.",
+     "summary": "자기자본이익률이 미흡합니다",
+     "metrics": [
+      "ROE 4.5%",
+      "순이익률 6.3%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "PFE",
+     "value": -0.8,
+     "signal": "bearish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "현명한 투자자는 형편없는 자본수익률을 내는 사업을 멀리해야 합니다. ROE 4.5%는 우리가 찾는 위대한 기업의 기준에 턱없이 부족하며, 역으로 무엇이 잘못되었는지 자문하게 만듭니다.",
+     "summary": "자본수익률이 너무 낮습니다",
+     "metrics": [
+      "ROE 4.5%",
+      "부채비율 71.0%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "PFE",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "선행 PER 9.5배와 1.42의 유동비율은 안전마진의 요소를 일부 보여주지만, 최근 이익이 역성장하고 있어 보수적인 방어주 관점에서는 추가 확인이 필요합니다.",
+     "summary": "선행 PER은 낮으나 이익이 불안정합니다",
+     "metrics": [
+      "선행 PER 9.5",
+      "유동비율 1.42"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "PFE",
+     "value": -0.85,
+     "signal": "bearish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "이익이 오히려 마이너스 성장을 기록하고 있음에도 PEG 비율이 14.34배에 달해 터무니없이 고평가되어 있습니다. 성장주 관점에서는 전혀 매력이 없습니다.",
+     "summary": "성장성과 PEG가 매우 나쁩니다",
+     "metrics": [
+      "PEG 14.34",
+      "이익성장률 -9.7%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "PFE",
+     "value": 0.7,
+     "signal": "bullish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "주가가 6개월간 10.65% 상승하며 긍정적인 모멘텀을 보이고 있고 8%를 넘는 잉여현금흐름 수익률은 매력적인 비대칭적 위험 대비 보상을 제공합니다.",
+     "summary": "현금창출력과 가격 모멘텀 양호",
+     "metrics": [
+      "FCF수익률 8.14%",
+      "6개월수익률 10.65%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "PFE",
+     "confidence": null,
+     "value": 0.34,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "11/3 실적 발표, 37일 경과",
+     "metrics": [
+      "EPS 서프 +18.3%",
+      "발표 후 -7.2%"
+     ],
+     "reasoning": "2026-11-03 실적 발표: EPS 서프라이즈 +18.3%, 발표 후 주가 -7.2% (37일 경과)."
+    }
+   ]
+  },
+  "DE": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:18:45 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Deere & Company",
+   "price": 634.52,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "DE",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "견고한 해자를 가진 훌륭한 사업이지만, 부채비율 216.7%와 높은 밸류에이션은 안전마진을 확보하기에 충분치 않습니다. 조금 더 합리적인 가격을 기다려야 합니다.",
+     "summary": "훌륭한 기업이나 가격이 다소 비쌉니다",
+     "metrics": [
+      "ROE 17.9%",
+      "잉여현금흐름 39.9억달러",
+      "부채비율 216.7%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "DE",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 55,
+     "abstained": false,
+     "reasoning": "농기계 분야에서 독보적인 경쟁력을 가진 좋은 기업이지만, PBR 6.06과 선행 PER 24.1은 어리석은 지불일 수 있습니다. 역발상으로 위험 요소를 더 점검해야 합니다.",
+     "summary": "사업은 좋으나 가격이 덜 매력적",
+     "metrics": [
+      "ROE 17.9%",
+      "PBR 6.06",
+      "선행 PER 24.1"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "DE",
+     "value": -0.8,
+     "signal": "bearish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "유동비율 2.16은 건전하나, PER 35.8과 PBR 6.06은 방어적 투자자의 기준에 부합하지 않습니다. 성장 스토리에 현혹되어 과도한가를 지불할 수 없습니다.",
+     "summary": "안전마진이 없고 밸류에이션이 과도함",
+     "metrics": [
+      "PER 35.8",
+      "PBR 6.06",
+      "유동비율 2.16"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "DE",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "이익성장률이 -1.0%로 역성장 중인데 PEG가 43.67에 달합니다. 비즈니스는 이해하기 쉽지만 현재 가격은 성장성 대비 지나치게 고평가되어 있습니다.",
+     "summary": "성장에 비해 PEG 비율이 너무 높음",
+     "metrics": [
+      "PEG 43.67",
+      "이익성장률 -1.0%",
+      "매출성장률 -1.8%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "DE",
+     "value": 0.65,
+     "signal": "bullish",
+     "confidence": 65,
+     "abstained": false,
+     "reasoning": "12개월 수익률 38.65%와 6개월 수익률 12.14% 등 가격 모멘텀과 추세가 살아있습니다. 애널리스트 목표가 상승여력도 남아있어 단기적 트레이딩 관점의 매력이 있습니다.",
+     "summary": "12개월 추세와 모멘텀이 양호함",
+     "metrics": [
+      "12개월수익률 38.7%",
+      "6개월수익률 12.1%",
+      "목표가상승여력 10.8%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "DE",
+     "confidence": null,
+     "value": -0.078,
+     "signal": "neutral",
+     "abstained": false,
+     "summary": "11/25 실적 발표, 15일 경과",
+     "metrics": [
+      "EPS 서프 -4.0%",
+      "발표 후 +3.4%"
+     ],
+     "reasoning": "2026-11-25 실적 발표: EPS 서프라이즈 -4.0%, 발표 후 주가 +3.4% (15일 경과)."
+    }
+   ]
+  },
+  "SONY": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:17:36 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Sony Group Corporation",
+   "price": 25.34,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "SONY",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "소니는 15.0%의 탄탄한 ROE와 23.2%의 낮은 부채비율을 기록하며 훌륭한 경제적 해자를 증명하고 있습니다. 15.0%의 안정적인 영업이익률을 바탕으로 지속 가능한 이익을 창출하는 멋진 기업입니다.",
+     "summary": "우수한 자본수익성과 건전한 재무구조",
+     "metrics": [
+      "ROE 15.0%",
+      "부채비율 23.2%",
+      "영업이익률 15.0%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "SONY",
+     "value": 0.8,
+     "signal": "bullish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "소니는 강력한 브랜드와 콘텐츠 파워를 지닌 훌륭한 기업으로, 15.0%의 높은 자본수익률을 보여줍니다. 19.3배의 PER은 이 정도의 사업 질에 비해 터무니없이 비싸지 않으며, 역발상적으로 투자하기 좋습니다.",
+     "summary": "합리적 가격의 훌륭한 독점력",
+     "metrics": [
+      "PER 19.3",
+      "ROE 15.0%",
+      "영업이익률 15.0%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "SONY",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "부채비율이 23.2%로 건전하고 2302억 달러의 잉여현금흐름은 긍정적이나, PBR 2.74배는 보수적인 가치투자 관점에서 충분한 안전마진을 주지 않습니다. 유동비율 1.25도 아주 넉넉하지는 않습니다.",
+     "summary": "안전마진이 다소 아쉬운 자산가치",
+     "metrics": [
+      "PBR 2.74",
+      "유동비율 1.25",
+      "부채비율 23.2%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "SONY",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 65,
+     "abstained": false,
+     "reasoning": "이익이 27.3% 증가하고 매출도 두 자릿수로 성장하는 점은 매력적이지만, PEG가 1.88로 다소 과대평가 구간에 있습니다. 이해하기 쉬운 소비재 및 엔터테인먼트 기업이나 가격이 더 내려와야 합니다.",
+     "summary": "성장성과 밸류에이션의 괴리",
+     "metrics": [
+      "PEG 1.88",
+      "매출성장률 10.3%",
+      "이익성장률 27.3%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "SONY",
+     "value": 0.75,
+     "signal": "bullish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "27.3%의 가파른 이익 성장과 6개월간 19.8%의 견조한 주가 모멘텀이 일치합니다. 애널리스트 목표가 상승 여력도 25.3%에 달해 비대칭적 위험 대비 보상 비율이 매력적입니다.",
+     "summary": "상승 모멘텀과 이익 성장 추세",
+     "metrics": [
+      "6개월수익률 19.8%",
+      "이익성장률 27.3%",
+      "목표가상승여력 25.3%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "SONY",
+     "confidence": null,
+     "value": 0.516,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "11/5 실적 발표, 35일 경과",
+     "metrics": [
+      "EPS 서프 +28.1%",
+      "발표 후 -2.4%"
+     ],
+     "reasoning": "2026-11-05 실적 발표: EPS 서프라이즈 +28.1%, 발표 후 주가 -2.4% (35일 경과)."
+    }
+   ]
+  },
+  "SAN": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:16:28 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Banco Santander, S.A.",
+   "price": 11.17,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "SAN",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "은행업은 레버리지가 높고 경제 사이클에 취약하여 진정한 해자를 판 기업으로 보기 어렵습니다. ROE 13.1%와 PER 10.5배는 무난하지만, 제가 선호하는 단순하고 확실한 비즈니스 모델은 아닙니다.",
+     "summary": "은행주는 예외적 경우 제외하고 보유하지 않습니다",
+     "metrics": [
+      "ROE 13.1%",
+      "PER 10.5"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "SAN",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 55,
+     "abstained": false,
+     "reasoning": "은행은 레버리지 때문에 항상 무엇이 잘못될 수 있는지 역발상으로 먼저 따져봐야 합니다. PBR 1.26배와 ROE 13.1%는 평범하며, 규제와 거시경제 변동성이 큰 은행 비즈니스는 언제나 예측하기 어렵습니다.",
+     "summary": "은행업의 복잡성과 리스크를 경계합니다",
+     "metrics": [
+      "PBR 1.26",
+      "ROE 13.1%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "SAN",
+     "value": 0.75,
+     "signal": "bullish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "PER 10.5배와 PBR 1.26배는 청산가치 관점에서 일정 수준의 안전마진을 제공합니다. 다만 이익 성장률이 마이너스라는 점은 방어적인 투자자로서 꼼꼼히 따져봐야 할 부분입니다.",
+     "summary": "자산가치 대비 저렴한 안전마진 확보",
+     "metrics": [
+      "PER 10.5",
+      "PBR 1.26"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "SAN",
+     "value": 0.8,
+     "signal": "bullish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "PEG가 0.47로 이익 성장세 대비 주가가 매우 매력적인 수준입니다. 선행 PER도 8.0배로 낮아 이해하기 쉬운 대형 은행주로서 한 번 살펴볼 만합니다.",
+     "summary": "저렴한 밸류에이션의 우수한 PEG",
+     "metrics": [
+      "PEG 0.47",
+      "선행PER 8.0"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "SAN",
+     "value": -0.7,
+     "signal": "bearish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "최근 3개월 수익률이 마이너스 24.4%로 하방 압력이 거세고 가격 추세가 좋지 않습니다. 이익 성장이 정체된 상황에서 모멘텀이 없는 자산에 베팅하는 것은 원칙에 어긋납니다.",
+     "summary": "가격 모멘텀이 꺾여 매매를 보류합니다",
+     "metrics": [
+      "3개월 -24.4%",
+      "이익성장 -4.3%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "SAN",
+     "confidence": null,
+     "value": -0.348,
+     "signal": "bearish",
+     "abstained": false,
+     "summary": "10/27 실적 발표, 44일 경과",
+     "metrics": [
+      "EPS 서프 -4.0%",
+      "발표 후 -8.6%"
+     ],
+     "reasoning": "2026-10-27 실적 발표: EPS 서프라이즈 -4.0%, 발표 후 주가 -8.6% (44일 경과)."
+    }
+   ]
+  },
+  "WMB": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:15:19 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "The Williams Companies, Inc.",
+   "price": 71.18,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "WMB",
+     "value": -0.85,
+     "signal": "bearish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "위대한 기업은 안정적인 잉여현금흐름을 창출해야 하지만, 이 기업은 -2.86B의 잉여현금흐름을 기록하고 있습니다. 또한 157.9%에 달하는 높은 부채비율은 안전마진을 확보하기 어렵게 만듭니다.",
+     "summary": "부채와 마이너스 잉여현금흐름이 치명적",
+     "metrics": [
+      "부채비율 157.9%",
+      "잉여현금흐름 -$2.86B",
+      "유동비율 0.75"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "WMB",
+     "value": -0.9,
+     "signal": "bearish",
+     "confidence": 90,
+     "abstained": false,
+     "reasoning": "역발상으로 무엇이 잘못될 수 있는지 보면, 1을 밑도는 0.75의 유동비율과 과도한 부채는 심각한 위험 신호입니다. EV/EBITDA 18.1의 밸류에이션도 결코 매력적이지 않습니다.",
+     "summary": "재무 건전성이 나쁜 끔찍한 구조",
+     "metrics": [
+      "유동비율 0.75",
+      "부채비율 157.9%",
+      "EV/EBITDA 18.1"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "WMB",
+     "value": -0.95,
+     "signal": "bearish",
+     "confidence": 95,
+     "abstained": false,
+     "reasoning": "방어적 투자자의 관점에서 유동비율이 0.75로 단기 채무 지급 능력이 부족하며, 5.67배의 높은 PBR과 28.1배의 PER은 전혀 저평가되지 않았습니다.",
+     "summary": "안전마진이 없고 재무안정성 취약",
+     "metrics": [
+      "유동비율 0.75",
+      "PBR 5.67",
+      "PER 28.1"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "WMB",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "12.3%의 매출 성장률과 1.13의 PEG는 적당한 성장을 보여주지만, 28이 넘는 PER은 이해하기 쉬운 비즈니스라 해도 다소 비싸게 느껴집니다.",
+     "summary": "성장성은 있으나 밸류에이션 부담",
+     "metrics": [
+      "PEG 1.13",
+      "매출성장률 12.3%",
+      "PER 28.1"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "WMB",
+     "value": 0.75,
+     "signal": "bullish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "19.17%의 12개월 수익률과 22.5%의 애널리스트 목표가 상승 여력은 추세 순종 관점에서 매력적인 비대칭적 위험/보상 기회를 제공합니다.",
+     "summary": "상승 모멘텀과 목표가 여력",
+     "metrics": [
+      "12개월수익률 19.17%",
+      "목표가상승여력 22.5%",
+      "베타 0.66"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "WMB",
+     "confidence": null,
+     "value": -0.083,
+     "signal": "neutral",
+     "abstained": false,
+     "summary": "11/2 실적 발표, 38일 경과",
+     "metrics": [
+      "EPS 서프 +0.4%",
+      "발표 후 -4.3%"
+     ],
+     "reasoning": "2026-11-02 실적 발표: EPS 서프라이즈 +0.4%, 발표 후 주가 -4.3% (38일 경과)."
+    }
+   ]
+  },
+  "SHOP": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:14:10 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Shopify Inc.",
+   "price": 146.2,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "SHOP",
+     "value": -0.8,
+     "signal": "bearish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "기업의 펀더멘털은 나쁘지 않으나, PER 88.1배와 주가순자산비율 14.75배라는 가격은 안전마진을 전혀 제공하지 않습니다. 내가 이해하고 장기 보유할 수 있는 합리적인 가격의 위대한 기업이라 보기 어렵습니다.",
+     "summary": "너무 비싼 가격의 불확실한 해자",
+     "metrics": [
+      "PER 88.1",
+      "선행 PER 59.3",
+      "ROE 16.8%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "SHOP",
+     "value": -0.85,
+     "signal": "bearish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "사업 자체는 훌륭할지 몰라도, EV/EBITDA 70.9배와 PER 88.1배라는 터무니없는 멀티플은 역으로 대형 재앙을 초래할 수 있습니다. 가격이 모든 것을 결정하며, 지금은 너무 비싸서 살 수 없습니다.",
+     "summary": "멍청한 가격에 사는 과대평가",
+     "metrics": [
+      "EV/EBITDA 70.9",
+      "P/B 14.75",
+      "PER 88.1"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "SHOP",
+     "value": -0.95,
+     "signal": "bearish",
+     "confidence": 95,
+     "abstained": false,
+     "reasoning": "유동비율 4.86과 낮은 부채비율은 건전하지만, PER 88.1배와 P/B 14.75배는 가치투자자의 관점에서 용납할 수 없는 수준입니다. 자산가치 대비 너무 비싸게 거래되어 철저한 방어가 필요합니다.",
+     "summary": "안전마진이 전혀 없는 고평가",
+     "metrics": [
+      "P/B 14.75",
+      "PER 88.1",
+      "유동비율 4.86"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "SHOP",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "매출성장률 31.6%와 이익성장률 79.5%는 매우 훌륭하지만, PEG 비율이 3.07로 성장에 비해 가격이 지나치게 비쌉니다. 이해하기 쉬운 비즈니스이나 밸류에이션 부담 때문에 주저하게 됩니다.",
+     "summary": "성장성은 좋으나 PEG가 너무 높음",
+     "metrics": [
+      "PEG 3.07",
+      "매출성장률 31.6%",
+      "이익성장률 79.5%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "SHOP",
+     "value": 0.75,
+     "signal": "bullish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "79.5%에 달하는 폭발적인 이익 성장과 6개월간 32.4%의 강한 가격 모멘텀은 매력적인 비대칭적 기회를 제공합니다. 목표가 상승여력 21.0%도 추세 추종 관점에서 매수 근거가 됩니다.",
+     "summary": "강한 모멘텀과 탁월한 이익 성장",
+     "metrics": [
+      "이익성장률 79.5%",
+      "6개월수익률 32.4%",
+      "목표가상승여력 21.0%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "SHOP",
+     "confidence": null,
+     "value": 0.1,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "11/3 실적 발표, 37일 경과",
+     "metrics": [
+      "EPS 서프 +6.6%",
+      "발표 후 -6.4%"
+     ],
+     "reasoning": "2026-11-03 실적 발표: EPS 서프라이즈 +6.6%, 발표 후 주가 -6.4% (37일 경과)."
+    }
+   ]
+  },
+  "ARM": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:12:41 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Arm Holdings plc",
+   "price": 152.12,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "ARM",
+     "value": -0.9,
+     "signal": "bearish",
+     "confidence": 90,
+     "abstained": false,
+     "reasoning": "174.9배라는 터무니없는 PER과 11.3%의 평범한 ROE는 위대한 기업의 기준에 맞지 않습니다. 0.7%의 FCF 수익률로는 안전마진을 확보할 수 없어 매수하기 어렵습니다.",
+     "summary": "너무 비싼 가격과 매력 없는 자본수익률",
+     "metrics": [
+      "PER 174.9",
+      "ROE 11.3%",
+      "FCF 수익률 0.7%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "ARM",
+     "value": -0.95,
+     "signal": "bearish",
+     "confidence": 95,
+     "abstained": false,
+     "reasoning": "97.4%의 환상적인 총마진을 가졌지만, 141.6배의 EV/EBITDA와 17.91배의 PBR은 멍청한 대가를 치르게 만듭니다. 무엇이 잘못될 수 있을지 역으로 생각하면 지금은 지나치게 위험합니다.",
+     "summary": "탁월함 대비 터무니없는 고평가",
+     "metrics": [
+      "PBR 17.91",
+      "EV/EBITDA 141.6",
+      "총마진 97.4%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "ARM",
+     "value": -0.95,
+     "signal": "bearish",
+     "confidence": 95,
+     "abstained": false,
+     "reasoning": "건전한 유동비율 6.35와 낮은 부채는 좋으나, 174.9배의 PER과 17.91배의 PBR은 방어적 투자자의 기준에서 완전히 벗어납니다. 이 가격에는 안전마진이 전혀 없습니다.",
+     "summary": "안전마진이 전혀 없는 고위험 성장주",
+     "metrics": [
+      "PER 174.9",
+      "PBR 17.91",
+      "유동비율 6.35"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "ARM",
+     "value": -0.9,
+     "signal": "bearish",
+     "confidence": 90,
+     "abstained": false,
+     "reasoning": "27.1%의 매출 성장은 훌륭하지만 이익성장률이 -45.5%로 떨어졌고, PEG 비율이 17.86에 달해 훌륭한 가격의 성장을 찾을 수 없습니다.",
+     "summary": "성장성 대비 지나친 고밸류에이션",
+     "metrics": [
+      "PEG 17.86",
+      "이익성장률 -45.5%",
+      "매출성장률 27.1%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "ARM",
+     "value": -0.85,
+     "signal": "bearish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "3개월 수익률이 -42.55%로 추세가 완전히 꺾였고 고점 대비 65.4% 하락하여 모멘텀이 최악입니다. -45.5%의 이익 역성장을 보이는 종목에 자산을 집중할 이유는 없습니다.",
+     "summary": "추세 붕괴와 심각한 모멘텀 악화",
+     "metrics": [
+      "3개월 수익률 -42.55%",
+      "고점 대비 -65.4%",
+      "이익성장률 -45.5%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "ARM",
+     "confidence": null,
+     "value": -0.03,
+     "signal": "neutral",
+     "abstained": false,
+     "summary": "11/4 실적 발표, 36일 경과",
+     "metrics": [
+      "EPS 서프 +9.3%",
+      "발표 후 -24.9%"
+     ],
+     "reasoning": "2026-11-04 실적 발표: EPS 서프라이즈 +9.3%, 발표 후 주가 -24.9% (36일 경과)."
+    }
+   ]
+  },
+  "KLAC": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:11:32 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "KLA Corporation",
+   "price": 136.25,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "KLAC",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "이 회사는 91.4%라는 엄청난 ROE와 42.6%의 뛰어난 영업이익률을 보여주며 훌륭한 해자를 증명하고 있습니다. 하지만 34.2배에 달하는 PER은 우리의 기준에서 충분한 안전마진을 확보하기에 다소 부담스러운 가격입니다.",
+     "summary": "경제적 해자는 좋으나 가격이 비쌈",
+     "metrics": [
+      "ROE 91.4%",
+      "영업이익률 42.6%",
+      "PER 34.2"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "KLAC",
+     "value": 0.75,
+     "signal": "bullish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "멍거식으로 보면 이 기업은 61.5%의 높은 총이익률과 91.4%의 놀라운 ROE를 가진 매우 우수한 사업입니다. 2.76의 유동비율도 재무적 안정성을 보여주어 바보 같은 실수를 피할 수 있게 합니다.",
+     "summary": "탁월한 자본수익률의 훌륭한 기업",
+     "metrics": [
+      "ROE 91.4%",
+      "총이익률 61.5%",
+      "유동비율 2.76"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "KLAC",
+     "value": -0.7,
+     "signal": "bearish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "보수적인 가치투자자 관점에서 27.22배의 PBR과 34.2배의 PER은 안전마진이 전혀 없음을 의미합니다. 91.9%의 부채비율도 아주 낮지는 않아 방어적 투자 기준에 부합하지 않습니다.",
+     "summary": "자산가치 대비 너무 비싼 가격",
+     "metrics": [
+      "PBR 27.22",
+      "부채비율 91.9%",
+      "PER 34.2"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "KLAC",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 65,
+     "abstained": false,
+     "reasoning": "38.8%의 이익 성장과 28.9%의 매출 성장은 매우 매력적이지만, PEG가 1.98로 1.0을 크게 웃돌아 저평가된 성장주로 보기는 어렵습니다. 이해하기 쉬운 산업이지만 밸류에이션을 더 따져봐야 합니다.",
+     "summary": "성장성은 좋으나 PEG가 아쉬움",
+     "metrics": [
+      "이익성장률 38.8%",
+      "PEG 1.98",
+      "매출성장률 28.9%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "KLAC",
+     "value": -0.8,
+     "signal": "bearish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "모멘텀 투자 관점에서 6개월 수익률이 -43.35%에 달하고 고점에서 54.7% 폭락한 주식은 절대 건드리면 안 됩니다. 가격 추세와 이익 수정치가 우상향할 때까지 확실히 손실을 자르고 피해야 합니다.",
+     "summary": "추세가 무너진 약세 국면",
+     "metrics": [
+      "3개월수익률 -24.46%",
+      "6개월수익률 -43.35%",
+      "고점대비 -54.7%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "KLAC",
+     "confidence": null,
+     "value": -0.095,
+     "signal": "neutral",
+     "abstained": false,
+     "summary": "10/28 실적 발표, 43일 경과",
+     "metrics": [
+      "EPS 서프 +3.5%",
+      "발표 후 -11.2%"
+     ],
+     "reasoning": "2026-10-28 실적 발표: EPS 서프라이즈 +3.5%, 발표 후 주가 -11.2% (43일 경과)."
+    }
+   ]
+  },
+  "UNP": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:10:23 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Union Pacific Corporation",
+   "price": 284.58,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "UNP",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "철도 산업의 독점적 경제적 해자와 38.7%라는 높은 ROE, 50.7억 달러의 잉여현금흐름은 훌륭한 기업임을 보여줍니다. 그러나 141.3%의 높은 부채비율은 안전마진과 보수적인 자본 배분 관점에서 다소 우려스럽습니다.",
+     "summary": "해자는 훌륭하나 부채가 걸림돌입니다",
+     "metrics": [
+      "ROE 38.7%",
+      "부채비율 141.3%",
+      "자유현금흐름 50.7억달러"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "UNP",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 55,
+     "abstained": false,
+     "reasoning": "40.8%의 막강한 영업이익률과 단순하고 예측 가능한 철도 비즈니스는 대단합니다. 하지만 7.68배의 P/B와 높은 부채비율을 고려할 때, 멍거의 기준에서는 가격이 매력적이지 않습니다.",
+     "summary": "사업은 좋으나 가격이 비쌉니다",
+     "metrics": [
+      "영업이익률 40.8%",
+      "PBR 7.68",
+      "부채비율 141.3%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "UNP",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "22.3배의 PER과 7.68배의 PBR은 가치투자자 관점에서 전혀 저렴하지 않으며 안전마진이 없습니다. 1.16의 유동비율과 과도한 부채는 방어적 투자자의 기준을 충족하지 못합니다.",
+     "summary": "안전마진이 부족하고 부채가 높습니다",
+     "metrics": [
+      "PER 22.3",
+      "PBR 7.68",
+      "유동비율 1.16"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "UNP",
+     "value": -0.65,
+     "signal": "bearish",
+     "confidence": 65,
+     "abstained": false,
+     "reasoning": "15.9%의 이익 성장은 나쁘지 않으나, 3.57이라는 높은 PEG 비율은 성장에 비해 주가가 지나치게 비싸다는 것을 의미합니다. 이해하기 쉬운 비즈니스지만 가격 메리트가 없습니다.",
+     "summary": "성장성에 비해 PEG가 너무 높습니다",
+     "metrics": [
+      "PEG 3.57",
+      "이익성장률 15.9%",
+      "매출성장률 15.3%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "UNP",
+     "value": 0.7,
+     "signal": "bullish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "12개월 동안 25.3%의 견조한 주가 상승 추세를 보이고 있으며, 40.8%의 뛰어난 영업이익률과 애널리스트 목표가 상승 여력이 매력적입니다. 거시경제적 환경이 뒷받침된다면 모멘텀을 탈 수 있습니다.",
+     "summary": "수익률 추세가 좋고 마진이 강합니다",
+     "metrics": [
+      "12개월수익률 25.3%",
+      "영업이익률 40.8%",
+      "목표가상승여력 16.9%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "UNP",
+     "confidence": null,
+     "value": 0.046,
+     "signal": "neutral",
+     "abstained": false,
+     "summary": "10/22 실적 발표, 49일 경과",
+     "metrics": [
+      "EPS 서프 +1.6%",
+      "발표 후 -0.7%"
+     ],
+     "reasoning": "2026-10-22 실적 발표: EPS 서프라이즈 +1.6%, 발표 후 주가 -0.7% (49일 경과)."
+    }
+   ]
+  },
+  "BHP": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:09:15 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "BHP Group Limited",
+   "price": 73.84,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "BHP",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "높은 ROE와 잉여현금흐름은 훌륭하지만, 원자재 기업의 이익 변동성을 고려할 때 영구적인 해자로 보기엔 다소 조심스럽습니다. 가격이 더 매력적일 때 안전마진을 확보하고 싶습니다.",
+     "summary": "해자 양호하나 경기민감형 자산",
+     "metrics": [
+      "ROE 24.0%",
+      "부채비율 50.5%",
+      "FCF수익률 5.11%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "BHP",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 55,
+     "abstained": false,
+     "reasoning": "영업이익률과 자본수익률은 매력적이지만, 원자재 가격에 좌우되는 사업은 우리가 선호하는 단순하고 예측 가능한 경제학과는 거리가 있습니다. 멍청한 실수를 피하기 위해 관망하겠습니다.",
+     "summary": "자본수익률 좋으나 단순하지 않음",
+     "metrics": [
+      "영업이익률 42.1%",
+      "PER 19.0",
+      "부채비율 50.5%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "BHP",
+     "value": -0.65,
+     "signal": "bearish",
+     "confidence": 65,
+     "abstained": false,
+     "reasoning": "유동비율은 양호하지만 PBR이 3.68배로 보수적인 기준에서 안전마진이 부족합니다. 이익 성장이 정체된 상황에서 높은 멀티프를 지불하는 것은 피해야 합니다.",
+     "summary": "자산가치 대비 가격이 아쉬움",
+     "metrics": [
+      "PBR 3.68",
+      "PER 19.0",
+      "유동비율 1.89"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "BHP",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 50,
+     "abstained": false,
+     "reasoning": "매출은 성장하고 있으나 순이익이 역성장 중이며 PEG가 2.56으로 너무 높습니다. 합리적인 가격에 성장하는 주식을 찾는 내 기준에는 맞지 않습니다.",
+     "summary": "성장성 대비 PEG 비율 부담",
+     "metrics": [
+      "PEG 2.56",
+      "순이익성장률 -9.0%",
+      "매출성장률 18.3%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "BHP",
+     "value": -0.7,
+     "signal": "bearish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "최근 3개월 수익률이 마이너스이고 이익증가율도 꺾여 추세가 좋지 않습니다. 비대칭적 보상 기회가 보이지 않으므로 지금은 진입할 타이밍이 아닙니다.",
+     "summary": "가격 모멘텀 하락세로 매력 없음",
+     "metrics": [
+      "3개월수익률 -15.27%",
+      "순이익성장률 -9.0%",
+      "목표가상승여력 3.9%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "BHP",
+     "confidence": null,
+     "value": 0.0,
+     "signal": "neutral",
+     "abstained": false,
+     "reasoning": "최근 실적 발표(2012-02-07)가 5420일 전이라 실적 모멘텀 신호가 없습니다."
+    }
+   ]
+  },
+  "BLK": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:08:06 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "BlackRock, Inc.",
+   "price": 1091.06,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "BLK",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "자산운용업의 강력한 경제적 해자와 36.7%의 높은 영업이익률은 훌륭하지만, ROE가 11.6%로 다소 평범합니다. 위대한 기업임은 인정하나 현재 가격에서는 충분한 안전마진을 찾기 어렵습니다.",
+     "summary": "훌륭한 해자이나 가격이 아쉽다",
+     "metrics": [
+      "ROE 11.6%",
+      "부채비율 22.1%",
+      "영업이익률 36.7%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "BLK",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 55,
+     "abstained": false,
+     "reasoning": "블랙록은 훌륭한 비즈니스이지만, 24.7배의 후행 PER은 현명한 투자자가 지불하기에 다소 과도합니다. 11.6%의 ROE는 독점적 지위에 비해 엄청나게 뛰어나지는 않으므로 서두를 필요가 없습니다.",
+     "summary": "사업은 좋으나 가격이 비싸다",
+     "metrics": [
+      "후행 PER 24.7",
+      "자기자본이익률 11.6%",
+      "순이익률 24.2%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "BLK",
+     "value": -0.65,
+     "signal": "bearish",
+     "confidence": 65,
+     "abstained": false,
+     "reasoning": "2.9배의 PBR과 24.7배의 높은 PER은 보수적인 청산가치 및 이익 기준을 충족하지 못합니다. 2.58의 양호한 유동비율과 22.1%의 낮은 부채비율은 안전하지만 밸류에이션 매력이 부족합니다.",
+     "summary": "가치 기준에는 미달한다",
+     "metrics": [
+      "주가순자산비율 2.9",
+      "후행 PER 24.7",
+      "유동비율 2.58"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "BLK",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 50,
+     "abstained": false,
+     "reasoning": "25.4%의 이익 성장과 19.1%의 매출 성장은 매력적이지만, PEG 비율이 8.15로 성장세에 비해 주가가 지나치게 비쌉니다. 린치의 기준인 PEG 1 안팎의 합리적인 가격 조건에 전혀 맞지 않습니다.",
+     "summary": "성장성은 있으나 PEG가 너무 높다",
+     "metrics": [
+      "PEG비율 8.15",
+      "이익성장률 25.4%",
+      "매출성장률 19.1%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "BLK",
+     "value": 0.7,
+     "signal": "bullish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "25.4%에 달하는 강력한 이익 성장세와 25.9%의 애널리스트 목표가 상향 여력이 매크로 관점에서 긍정적인 비대칭적 기회를 제공합니다. 6개월간 8.43%의 추세적 상승 흐름도 베팅을 지지합니다.",
+     "summary": "상승 모멘텀과 이익 성장의 조화",
+     "metrics": [
+      "이익성장률 25.4%",
+      "목표가상승여력 25.9%",
+      "6개월수익률 8.43%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "BLK",
+     "confidence": null,
+     "value": 0.452,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "10/14 실적 발표, 57일 경과",
+     "metrics": [
+      "EPS 서프 +11.4%",
+      "발표 후 +2.9%"
+     ],
+     "reasoning": "2026-10-14 실적 발표: EPS 서프라이즈 +11.4%, 발표 후 주가 +2.9% (57일 경과)."
+    }
+   ]
+  },
+  "NEE": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:06:00 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "NextEra Energy, Inc.",
+   "price": 82.43,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "NEE",
+     "value": -0.85,
+     "signal": "bearish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "위대한 기업은 막대한 현금을 창출해야 하는데, 이 기업은 -212.1억 달러의 잉여현금흐름을 기록하고 있습니다. 게다가 153.3%에 달하는 부채비율은 안전마진을 확보하기 어렵게 만들어 저의 기준에 부합하지 않습니다.",
+     "summary": "막대한 부채와 마이너스 잉여현금흐름으로 탈락",
+     "metrics": [
+      "부채비율 153.3%",
+      "잉여현금흐름 -212.1억달러"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "NEE",
+     "value": -0.9,
+     "signal": "bearish",
+     "confidence": 90,
+     "abstained": false,
+     "reasoning": "역발상으로 무엇이 잘못될 수 있는지 보면, 0.53이라는 처참한 유동비율과 153.3%의 부채비율이 먼저 눈에 들어옵니다. 단순하고 예측 가능한 경제성을 가졌더라도 재무적 취약성은 결국 큰 stupidity로 이어질 수 있습니다.",
+     "summary": "위험한 재무구조와 유동성 부족",
+     "metrics": [
+      "유동비율 0.53",
+      "부채비율 153.3%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "NEE",
+     "value": -0.95,
+     "signal": "bearish",
+     "confidence": 95,
+     "abstained": false,
+     "reasoning": "방어적 투자자의 관점에서 0.53의 유동비율은 단기 부채를 감당하기에 턱없이 부족하며 안전마진이 없습니다. 2.81의 PBR 또한 청산가치 대비 매력적이지 못하여 제 기준을 만족하지 못합니다.",
+     "summary": "유동비율 미달 및 부채 과다",
+     "metrics": [
+      "유동비율 0.53",
+      "PBR 2.81"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "NEE",
+     "value": 0.8,
+     "signal": "bullish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "이해하기 쉬운 유틸리티 산업에 속해 있으며, 0.43의 PEG 비율과 93.2%에 달하는 엄청난 이익 성장률은 대단히 매력적입니다. 성장에 비해 저평가된 훌륭한 종목으로 판단됩니다.",
+     "summary": "매력적인 PEG와 폭발적 이익 성장",
+     "metrics": [
+      "PEG 비율 0.43",
+      "이익성장률 93.2%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "NEE",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "14.7%의 애널리스트 목표가 상승 여력은 흥미롭지만, 최근 3개월 수익률이 0.88%로 모멘텀이 다소 정체되어 있습니다. 매크로 관점에서 확실한 추세 전환 신호가 보일 때까지 비중을 조절해야 합니다.",
+     "summary": "모멘텀 부족과 상방 여력",
+     "metrics": [
+      "목표가상승여력 14.7%",
+      "3개월수익률 0.88%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "NEE",
+     "confidence": null,
+     "value": 0.285,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "10/21 실적 발표, 50일 경과",
+     "metrics": [
+      "EPS 서프 +4.2%",
+      "발표 후 +5.3%"
+     ],
+     "reasoning": "2026-10-21 실적 발표: EPS 서프라이즈 +4.2%, 발표 후 주가 +5.3% (50일 경과)."
+    }
+   ]
+  },
+  "TMUS": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:05:09 UTC",
+   "model": "gemini-3.6-flash",
+   "name": "T-Mobile US, Inc.",
+   "price": 161.43,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "TMUS",
+     "value": 0.75,
+     "signal": "bullish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "19.4%의 높은 ROE와 163.6억 달러에 달하는 막대한 잉여현금흐름은 우수한 사업 경제성을 증명합니다. 211.3%의 부채비율이 다소 높지만, 63.0%의 매출총이익률과 견고한 현금 창출 능력이 이를 충분히 보완할 수 있습니다.",
+     "summary": "뛰어난 현금창출력과 높은 수익성",
+     "metrics": [
+      "ROE 19.4%",
+      "FCF 163.6억 달러",
+      "부채비율 211.3%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "TMUS",
+     "value": 0.8,
+     "signal": "bullish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "22.7%의 영업이익률과 19.4%의 ROE는 통신 업계 내에서 우수한 프랜차이즈 품질을 의미합니다. EV/EBITDA 8.0배 수준의 합리적인 가격으로 이러한 고품질 기업을 매수할 수 있는 기회는 흔치 않습니다.",
+     "summary": "우수한 자본수익률과 합리적인 평가",
+     "metrics": [
+      "ROE 19.4%",
+      "EV/EBITDA 8.0배",
+      "영업이익률 22.7%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "TMUS",
+     "value": -0.85,
+     "signal": "bearish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "211.3%에 달하는 높은 부채비율과 1.0 미만인 유동비율(0.91)은 재무적 안전성이 부족함을 나타냅니다. PBR 3.05배 또한 보수적인 가치투자 관점에서는 안전지대가 확보되지 않은 가격입니다.",
+     "summary": "과도한 부채와 미흡한 유동성",
+     "metrics": [
+      "부채비율 211.3%",
+      "유동비율 0.91",
+      "PBR 3.05배"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "TMUS",
+     "value": 0.9,
+     "signal": "bullish",
+     "confidence": 90,
+     "abstained": false,
+     "reasoning": "33.6%의 견고한 이익 성장률에 비해 PEG가 0.52로 매우 매력적인 수준입니다. 선행 PER 11.3배에서 뛰어난 실적 성장을 보여주고 있어 뛰어난 합리적 가격의 성장주(GARP) 조건에 부합합니다.",
+     "summary": "매력적인 성장에 비해 저평가된 주가",
+     "metrics": [
+      "PEG 0.52",
+      "이익 성장률 33.6%",
+      "선행 PER 11.3배"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "TMUS",
+     "value": -0.7,
+     "signal": "bearish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "33.6%의 이익 성장률은 긍정적이지만, 12개월간 -17.96% 하락하고 52주 고점 대비 -25.8% 밀려난 기술적 추세는 부담스럽습니다. 주가 추세가 강하게 반전되는 모멘텀을 확인하기 전까지는 신규 진입을 자제합니다.",
+     "summary": "이익 성장 대비 약한 주가 모멘텀",
+     "metrics": [
+      "12개월 수익률 -17.96%",
+      "52주 고점 대비 -25.8%",
+      "이익 성장률 33.6%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "TMUS",
+     "confidence": null,
+     "value": 0.591,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "10/28 실적 발표, 43일 경과",
+     "metrics": [
+      "EPS 서프 +10.6%",
+      "발표 후 +10.7%"
+     ],
+     "reasoning": "2026-10-28 실적 발표: EPS 서프라이즈 +10.6%, 발표 후 주가 +10.7% (43일 경과)."
+    }
+   ]
+  },
+  "NVO": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:04:51 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Novo Nordisk A/S",
+   "price": 40.57,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "NVO",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "막대한 잉여현금흐름과 압도적인 ROE를 기록하는 훌륭한 기업입니다. 높은 영업이익률과 강력한 해자는 지속적인 경쟁 우위를 증명합니다.",
+     "summary": "탁월한 자본수익률과 훌륭한 해자",
+     "metrics": [
+      "ROE 58.4%",
+      "영업이익률 50.8%",
+      "잉여현금흐름 327.5억달러"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "NVO",
+     "value": 0.9,
+     "signal": "bullish",
+     "confidence": 90,
+     "abstained": false,
+     "reasoning": "이렇게 높은 자본수익률과 뛰어난 마진을 가진 사업을 이 가격에 사는 것은 현명한 선택입니다. 단순하면서도 강력한 경제적 해자를 지녔습니다.",
+     "summary": "경이로운 자본수익과 합리적 가격",
+     "metrics": [
+      "ROE 58.4%",
+      "총이익률 83.3%",
+      "EV/EBITDA 1.5"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "NVO",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "PER이 낮아 매력적이지만 유동비율이 1을 밑돌아 보수적인 관점에서는 부채 안정성을 더 확인해야 합니다. PBR도 다소 높은 편입니다.",
+     "summary": "낮은 PER이나 유동비율 보완 필요",
+     "metrics": [
+      "PER 10.3",
+      "유동비율 0.84",
+      "PBR 5.47"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "NVO",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "",
+     "summary": "매력적인 PEG와 뛰어난 성장성",
+     "metrics": [
+      "PEG 0.5",
+      "총이익률 83.3%",
+      "매출성장률 5.6%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "NVO",
+     "value": -0.7,
+     "signal": "bearish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "이익이 역성장하고 있고 주가 모멘텀이 하락세여서 지금은 공격적으로 매수할 타이밍이 아닙니다. 가격 추세가 반전되기 전까지는 피해야 합니다.",
+     "summary": "모멘텀 약화와 이익 역성장 주의",
+     "metrics": [
+      "이익성장률 -15.8%",
+      "3개월수익률 -5.8%",
+      "52주최고가대비 -33.4%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "NVO",
+     "confidence": null,
+     "value": 0.583,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "11/4 실적 발표, 36일 경과",
+     "metrics": [
+      "EPS 서프 +25.3%",
+      "발표 후 +0.9%"
+     ],
+     "reasoning": "2026-11-04 실적 발표: EPS 서프라이즈 +25.3%, 발표 후 주가 +0.9% (36일 경과)."
+    }
+   ]
+  },
+  "WELL": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:03:44 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Welltower Inc.",
+   "price": 250.76,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "WELL",
+     "value": -0.8,
+     "signal": "bearish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "위대한 기업의 조건인 지속적인 고수익성을 보여주지 못하고 있습니다. 3.9%의 낮은 ROE에 비해 PER은 106배를 넘어 안전마진을 찾을 수 없습니다.",
+     "summary": "ROE가 낮고 멀티플이 과도함",
+     "metrics": [
+      "ROE 3.9%",
+      "후행 PER 106.3",
+      "부채비율 42.5%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "WELL",
+     "value": -0.85,
+     "signal": "bearish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "멍거의 관점에서 훌륭한 비즈니스란 높은 자본수익률을 내야 하는데 ROE가 3.9%에 불과합니다. 이처럼 터무니없이 높은 PER과 EV/EBITDA 배수를 지불하는 것은 어리석은 일입니다.",
+     "summary": "가격이 비싸고 자본수익률이 미흡",
+     "metrics": [
+      "ROE 3.9%",
+      "후행 PER 106.3",
+      "EV/EBITDA 55.3"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "WELL",
+     "value": -0.9,
+     "signal": "bearish",
+     "confidence": 90,
+     "abstained": false,
+     "reasoning": "그레이엄은 100배가 넘는 PER과 자산가치 대비 3배가 넘는 PBR을 가진 주식을 절대 매수하지 않습니다. 내재가치 대비 안전마진이 전혀 없는 위험한 가격입니다.",
+     "summary": "안전마진 부재와 과도한 밸류에이션",
+     "metrics": [
+      "후행 PER 106.3",
+      "주가순자산비율 3.78",
+      "유동비율 1.66"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "WELL",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "30%의 이익 성장은 훌륭하지만 PEG가 6.5를 넘어 성장 대비 주가가 너무 비쌉니다. 린치는 이익 성장률에 비해 지나치게 고평가된 주식은 피합니다.",
+     "summary": "성장성에 비해 PEG 배수가 너무 높음",
+     "metrics": [
+      "PEG 6.54",
+      "이익증가율 30.3%",
+      "후행 PER 106.3"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "WELL",
+     "value": 0.7,
+     "signal": "bullish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "매출이 38% 이상 급증하고 있고 주가 역시 12개월간 30 가까이 상승하며 강한 추세를 보이고 있습니다. 거시적 모멘텀과 실적 개선세가 돋보입니다.",
+     "summary": "강한 모멘텀과 탁월한 매출 성장",
+     "metrics": [
+      "매출증가율 38.4%",
+      "12개월수익률 29.9%",
+      "52주최고가근접 -1.5%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "WELL",
+     "confidence": null,
+     "value": -0.094,
+     "signal": "neutral",
+     "abstained": false,
+     "summary": "10/26 실적 발표, 45일 경과",
+     "metrics": [
+      "EPS 서프 -6.1%",
+      "발표 후 +6.0%"
+     ],
+     "reasoning": "2026-10-26 실적 발표: EPS 서프라이즈 -6.1%, 발표 후 주가 +6.0% (45일 경과)."
+    }
+   ]
+  },
+  "APH": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:02:14 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Amphenol Corporation",
+   "price": 73.26,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "APH",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "ROE 40.1%라는 수치는 대단히 훌륭한 기업임을 증명하지만, 103.5%에 달하는 부채비율은 안전마진과 보수적 경영 관점에서 다소 부담스럽습니다. 가격이 더 매력적일 때까지 기다려야 합니다.",
+     "summary": "ROE는 훌륭하나 부채가 걸립니다",
+     "metrics": [
+      "ROE 40.1%",
+      "부채비율 103.5%",
+      "FCF 4.3억달러"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "APH",
+     "value": 0.75,
+     "signal": "bullish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "ROE 40.1%와 28.7%의 영업이익률을 보면 이 회사가 얼마나 강력한 경제적 해자를 가졌는지 알 수 있습니다. 선행 PER 20.0도 뛰어난 사업의 질에 비하면 지나치게 비싸지 않습니다.",
+     "summary": "자본수익률이 뛰어난 좋은 기업",
+     "metrics": [
+      "ROE 40.1%",
+      "영업이익률 28.7%",
+      "선행PER 20.0"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "APH",
+     "value": -0.8,
+     "signal": "bearish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "PBR 10.56과 PER 31.6은 안전마진을 전혀 찾아볼 수 없는 수준이며, 보수적인 가치투자 원칙에 정면으로 위배됩니다. 성장 스토리만 믿고 비싼 가격에 사는 것은 투기가 될 수 있습니다.",
+     "summary": "자산가치 대비 너무 비쌉니다",
+     "metrics": [
+      "PBR 10.56",
+      "PER 31.6",
+      "부채비율 103.5%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "APH",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "매출 성장이 65.1%, 이익 성장이 61.2%에 달하면서도 PEG가 1.05로 적정 수준입니다. 우리가 잘 아는 산업 속에서 폭발적으로 성장하는 멋진 턴어라운드/성장주입니다.",
+     "summary": "성장성과 PEG가 매력적인 기업",
+     "metrics": [
+      "PEG 1.05",
+      "매출성장률 65.1%",
+      "순이익성장률 61.2%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "APH",
+     "value": 0.8,
+     "signal": "bullish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "65%가 넘는 매출 성장세와 44.4%의 애널리스트 목표가 상승 여력은 비대칭적인 상방 기회를 보여줍니다. 단기 조정이 있었으나 펀더멘털 모멘텀이 강력해 집중 투자할 만합니다.",
+     "summary": "강한 성장과 모멘텀의 조합",
+     "metrics": [
+      "매출성장률 65.1%",
+      "목표가상승여력 44.4%",
+      "선행PER 20.0"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "APH",
+     "confidence": null,
+     "value": 0.19,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "10/28 실적 발표, 43일 경과",
+     "metrics": [
+      "EPS 서프 +9.5%",
+      "발표 후 -6.3%"
+     ],
+     "reasoning": "2026-10-28 실적 발표: EPS 서프라이즈 +9.5%, 발표 후 주가 -6.3% (43일 경과)."
+    }
+   ]
+  },
+  "ABT": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:00:45 UTC",
+   "model": "gemini-3.6-flash",
+   "name": "Abbott Laboratories",
+   "price": 103.18,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "ABT",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "57.2%의 높은 총이익률과 60.7억 달러의 탄탄한 잉여현금흐름은 훌륭한 해자를 보여줍니다. 하지만 ROE가 9.1%로 낮고 PER이 39.4배에 달해 훌륭한 기업을 적정 가격에 산다는 원칙에 비추어볼 때 안전진폭이 부족합니다.",
+     "summary": "견고한 현금흐름 대비 아쉬운 수익성",
+     "metrics": [
+      "ROE 9.1%",
+      "잉여현금흐름 60.7억 달러",
+      "PER 39.4"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "ABT",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "매출총이익률은 57.2%로 높은 가격 결정력을 나타내지만 ROE가 9.1%에 불과해 자본 효율성이 떨어집니다. 높은 PER과 17.02의 PEG를 감안할 때 비싼 가격을 지불할 이유가 없습니다.",
+     "summary": "자본효율성 대비 과도한 밸류에이션",
+     "metrics": [
+      "ROE 9.1%",
+      "PEG 17.02",
+      "매출총이익률 57.2%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "ABT",
+     "value": -0.85,
+     "signal": "bearish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "PER 39.4배, PBR 3.5배는 청산 가치나 이익 창출력 대비 지나치게 높은 가격입니다. 유동비율도 1.46으로 보수적인 재무 기준에 미달하며 순이익이 43.6% 감소하여 가치투자 관점에서 매력도가 떨어집니다.",
+     "summary": "높은 멀티플과 안전지대 부재",
+     "metrics": [
+      "PER 39.4",
+      "PBR 3.5",
+      "유동비율 1.46"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "ABT",
+     "value": -0.8,
+     "signal": "bearish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "매출 성장률은 14.5%로 양호하지만 순이익이 43.6% 감소하며 성장 스토리에 균열이 생겼습니다. 특히 PEG 비율이 17.02로 합리적인 성장에 비해 주가가 너무 비싸게 형성되어 있습니다.",
+     "summary": "과도하게 높은 PEG 비율",
+     "metrics": [
+      "PEG 17.02",
+      "순이익 성장률 -43.6%",
+      "매출 성장률 14.5%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "ABT",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 65,
+     "abstained": false,
+     "reasoning": "최근 6개월간 16.63% 상승했으나 최근 1개월간 -6.59% 하락하며 모멘텀이 약화되고 있습니다. 순이익 성장률이 -43.6%로 하락한 상황에서 추세의 하방 리스크가 커 과감한 베팅을 하기 어렵습니다.",
+     "summary": "모멘텀 둔화와 실적 악화",
+     "metrics": [
+      "최근 1개월 -6.59%",
+      "최근 6개월 16.63%",
+      "순이익 성장률 -43.6%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "ABT",
+     "confidence": null,
+     "value": 0.018,
+     "signal": "neutral",
+     "abstained": false,
+     "summary": "10/21 실적 발표, 50일 경과",
+     "metrics": [
+      "EPS 서프 +0.0%",
+      "발표 후 +0.7%"
+     ],
+     "reasoning": "2026-10-21 실적 발표: EPS 서프라이즈 +0.0%, 발표 후 주가 +0.7% (50일 경과)."
+    }
+   ]
+  },
+  "TTE": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:00:27 UTC",
+   "model": "gemini-3.6-flash",
+   "name": "TotalEnergies SE",
+   "price": 85.82,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "TTE",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "17.8%의 높은 자기자본이익률과 139.8억 달러에 달하는 강력한 잉여현금흐름을 창출하는 뛰어난 에너지 기업입니다. 부채비율 46.1%로 재무구조가 건전하며, 8.5배의 저렴한 PER과 4.45%의 배당수익률은 훌륭한 안전마진을 제공합니다.",
+     "summary": "탄탄한 현금흐름과 높은 자본수익률",
+     "metrics": [
+      "ROE 17.8%",
+      "FCF 수익률 7.45%",
+      "PER 8.5"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "TTE",
+     "value": 0.8,
+     "signal": "bullish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "17.8%의 ROE와 17.0%의 영업이익률은 비즈니스의 구조적 우수성과 뛰어난 수익성을 보여줍니다. EV/EBITDA 4.5배 수준의 가격은 양질의 자산을 매우 저렴하게 살 수 있는 기회입니다.",
+     "summary": "뛰어난 자본효율성과 저평가된 밸류에이션",
+     "metrics": [
+      "ROE 17.8%",
+      "EV/EBITDA 4.5",
+      "영업이익률 17.0%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "TTE",
+     "value": 0.75,
+     "signal": "bullish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "8.5배의 주가수익비율과 1.43배의 주가순자산비율은 전통적 가치 투자 관점에서 충분한 안전마진을 보여줍니다. 유동비율 1.11은 다소 아쉽지만 46.1%의 낮은 부채비율과 4.45%의 배당수익률이 이를 보완합니다.",
+     "summary": "저PER과 저PBR의 안전마진 확보",
+     "metrics": [
+      "PER 8.5",
+      "PBR 1.43",
+      "배당수익률 4.45%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "TTE",
+     "value": 0.9,
+     "signal": "bullish",
+     "confidence": 90,
+     "abstained": false,
+     "reasoning": "PEG 0.44는 이익 성장세 대비 주가가 대단히 저평가되어 있음을 나타냅니다. 123.2%의 폭발적인 이익 성장률과 41.1%의 매출 성장률을 기록하면서도 PER이 8.5배에 불과해 매우 매력적인 성장가치주입니다.",
+     "summary": "매력적인 성장성과 저평가된 가치",
+     "metrics": [
+      "PEG 0.44",
+      "이익 성장률 123.2%",
+      "PER 8.5"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "TTE",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "지난 12개월간 35.96% 상승하며 강한 흐름을 보였으나 최근 3개월간 -5.51% 조정받으며 모멘텀이 약화되었습니다. 선행 PER 7.2와 18.3%의 애널리스트 목표주가 상승 여력은 긍정적이지만 주가 추세가 다시 우상향으로 확립될 때까지 관망이 유리합니다.",
+     "summary": "연간 상승세 속 단기 모멘텀 둔화",
+     "metrics": [
+      "12개월 수익률 35.96%",
+      "3개월 수익률 -5.51%",
+      "목표주가 상방 18.3%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "TTE",
+     "confidence": null,
+     "value": 0.222,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "10/29 실적 발표, 42일 경과",
+     "metrics": [
+      "EPS 서프 +11.8%",
+      "발표 후 -7.6%"
+     ],
+     "reasoning": "2026-10-29 실적 발표: EPS 서프라이즈 +11.8%, 발표 후 주가 -7.6% (42일 경과)."
+    }
+   ]
+  },
+  "C": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 03:00:10 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Citigroup Inc.",
+   "price": 108.99,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "C",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "우수한 은행업의 기준인 높은 ROE와 지속 가능한 해자를 보여주기엔 ROE 9.4%가 다소 아쉽습니다. 가격은 매력적일 수 있으나 경영진의 자본 배분 능력을 더 지켜봐야 합니다.",
+     "summary": "경제적 해자와 ROE가 다소 부족합니다",
+     "metrics": [
+      "ROE 9.4%",
+      "PER 10.7"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "C",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "은행업은 레버리지가 높아 역전적 사고로 위험을 경계해야 합니다. 9.4%의 ROE는 우리가 찾는 특급 기업의 자본 수익률 기준에 미치지 못합니다.",
+     "summary": "단순하고 확실한 해자가 부족합니다",
+     "metrics": [
+      "ROE 9.4%",
+      "PER 10.7"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "C",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "자산가치 대비 할인된 PBR 0.94와 PER 10.7은 전통적인 가치투자 관점에서 충분한 안전마진을 제공합니다. 청산가치 대비 매력적인 가격입니다.",
+     "summary": "순자산 대비 저렴한 안전마진 확보",
+     "metrics": [
+      "PBR 0.94",
+      "PER 10.7"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "C",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 55,
+     "abstained": false,
+     "reasoning": "이익이 크게 반등했으나 PEG 비율이 5.4로 지나치게 높아 성장에 비해 비싸게 거래되고 있습니다. 이해하기 쉬운 비즈니스이나 가격 메리트가 떨어집니다.",
+     "summary": "성장성에 비해 PEG가 너무 높습니다",
+     "metrics": [
+      "PEG 5.4",
+      "이익성장률 53.4%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "C",
+     "value": -0.8,
+     "signal": "bearish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "최근 3개월간 21% 하락하며 가격 추세가 완전히 무너졌습니다. 거시적으로 모멘텀이 역행하는 종목은 비중을 줄이고 추세를 확인해야 합니다.",
+     "summary": "가격 모멘텀이 심각하게 꺾였습니다",
+     "metrics": [
+      "3개월수익률 -21.1%",
+      "1개월수익률 -10.9%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "C",
+     "confidence": null,
+     "value": -0.016,
+     "signal": "neutral",
+     "abstained": false,
+     "summary": "10/13 실적 발표, 58일 경과",
+     "metrics": [
+      "EPS 서프 +7.9%",
+      "발표 후 -16.9%"
+     ],
+     "reasoning": "2026-10-13 실적 발표: EPS 서프라이즈 +7.9%, 발표 후 주가 -16.9% (58일 경과)."
+    }
+   ]
+  },
+  "DELL": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 02:58:42 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "Dell Technologies Inc.",
+   "price": 329.99,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "DELL",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "위대한 기업은 지속적인 현금 창출력이 있어야 하지만, 이 기업은 자유현금흐름이 마이너스를 기록하고 있습니다. 또한 자본건전성을 가늠하기 힘든 마이너스 P/B 구조는 제가 선호하는 안전마진과 거리가 멀어 투자하기 어렵습니다.",
+     "summary": "자유현금흐름이 마이너스라 아쉽습니다.",
+     "metrics": [
+      "자유현금흐름 -$0.46B",
+      "P/B -459.6"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "DELL",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "주가순자산비율이 음수라는 것은 자본 구조에 특이한 요인이 있다는 뜻으로, 단순한 사업 모델을 선호하는 저에게는 위험 신호입니다. 유동비율도 겨우 1을 넘는 수준이라 최악의 상황을 가정할 때 마음이 편치 않습니다.",
+     "summary": "단순하고 예측하기엔 좀 복잡합니다.",
+     "metrics": [
+      "P/B -459.6",
+      "유동비율 1.05"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "DELL",
+     "value": -0.85,
+     "signal": "bearish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "방어적 투자자의 관점에서 유동비율 1.05는 단기 부채를 감당하기에 너무 촉박하며, 마이너스 P/B는 자산 건전성에 심각한 결함이 있음을 시사합니다. 이익 성장이 크더라도 재무 구조의 안정성이 담보되지 않으면 매수할 수 없습니다.",
+     "summary": "안전마진과 재무 안정성이 부족합니다.",
+     "metrics": [
+      "유동비율 1.05",
+      "P/B -459.6"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "DELL",
+     "value": 0.9,
+     "signal": "bullish",
+     "confidence": 90,
+     "abstained": false,
+     "reasoning": "매출이 100% 넘게 뛰고 이익이 수배 폭증했는데 PEG가 0.53에 불과하다는 것은 엄청난 저평가 성장주라는 뜻입니다. 이해하기 쉬운 하드웨어 비즈니스에서 이런 폭발적 성장은 훌륭한 기회입니다.",
+     "summary": "PEG가 매우 낮고 성장이 눈부십니다.",
+     "metrics": [
+      "PEG 0.53",
+      "매출성장률 103.4%",
+      "이익성장률 286.8%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "DELL",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 55,
+     "abstained": false,
+     "reasoning": "선행 PER이 9.4로 밸류에이션은 매력적이지만, 3개월 수익률이 -41.8%로 가격 추세가 너무 안 좋습니다. 추세가 하락 중일 때는 리스크 관리를 위해 모멘텀이 살아날 때까지 기다려야 합니다.",
+     "summary": "모멘텀이 꺾여서 관망이 필요합니다.",
+     "metrics": [
+      "3개월수익률 -41.8%",
+      "선행PER 9.4"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "DELL",
+     "confidence": null,
+     "value": 0.561,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "11/24 실적 발표, 16일 경과",
+     "metrics": [
+      "EPS 서프 +43.5%",
+      "발표 후 -1.5%"
+     ],
+     "reasoning": "2026-11-24 실적 발표: EPS 서프라이즈 +43.5%, 발표 후 주가 -1.5% (16일 경과)."
+    }
+   ]
+  },
+  "TD": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 02:57:52 UTC",
+   "model": "gemini-3.6-flash",
+   "name": "The Toronto-Dominion Bank",
+   "price": 110.69,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "TD",
+     "value": 0.75,
+     "signal": "bullish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "캐나다 대형 은행으로서 27.6%의 높은 순이익률과 13.5%의 ROE를 유지하며 강한 경쟁 해자를 보여줍니다. PER 15.6배 수준의 합리적인 가격에 2.87%의 안정적인 배당을 지급하는 훌륭한 금융 기업입니다.",
+     "summary": "안정적인 수익성과 해자를 가진 은행",
+     "metrics": [
+      "ROE 13.5%",
+      "순이익률 27.6%",
+      "PER 15.6배"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "TD",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "영업이익률 36.2%는 훌륭하지만 ROE 13.5%는 아주 뛰어난 수준은 아닙니다. PBR 2.07배에 매수하기에는 자본 대비 프리미엄이 다소 비싸 최고의 기회는 아닙니다.",
+     "summary": "견고한 은행이나 자본수익률은 평범함",
+     "metrics": [
+      "영업이익률 36.2%",
+      "PBR 2.07배",
+      "ROE 13.5%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "TD",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 65,
+     "abstained": false,
+     "reasoning": "PER 15.6배와 PBR 2.07배의 곱이 32.3으로 청산가치 기준의 안전지대를 다소 벗어납니다. 다만 34.2%의 이익 성장률과 2.87%의 배당수익률이 재무적 안정성을 어느 정도 보완합니다.",
+     "summary": "장부가치 대비 다소 높으나 이익 안정적",
+     "metrics": [
+      "PBR 2.07배",
+      "PER 15.6배",
+      "배당수익률 2.87%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "TD",
+     "value": -0.7,
+     "signal": "bearish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "최근 이익 성장률이 34.2%를 기록했으나 PEG 비율이 3.01로 매수 기준인 1.0을 크게 웃돕니다. 이해하기 쉽고 훌륭한 은행이지만 성장 대비 주가 수준이 덜 매력적입니다.",
+     "summary": "고성장세 대비 높은 비율",
+     "metrics": [
+      "PEG 3.01",
+      "순이익 성장률 34.2%",
+      "선행 PER 12.5배"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "TD",
+     "value": -0.8,
+     "signal": "bearish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "최근 1개월간 -10.64%, 3개월간 -7.86% 하락하며 추세적인 모멘텀이 크게 악화되었습니다. 12개월 수익률은 26.87%로 양호했으나 고점 대비 -13.7% 하락한 상태이므로 주가 돌아서기 전까지 진입을 보류합니다.",
+     "summary": "단기 모멘텀 약화 및 추세 하락",
+     "metrics": [
+      "1개월 수익률 -10.64%",
+      "3개월 수익률 -7.86%",
+      "52주 고점 대비 -13.7%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "TD",
+     "confidence": null,
+     "value": -0.217,
+     "signal": "bearish",
+     "abstained": false,
+     "summary": "12/3 실적 발표, 7일 경과",
+     "metrics": [
+      "EPS 서프 -2.2%",
+      "발표 후 -5.6%"
+     ],
+     "reasoning": "2026-12-03 실적 발표: EPS 서프라이즈 -2.2%, 발표 후 주가 -5.6% (7일 경과)."
+    }
+   ]
+  },
+  "VZ": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 02:57:35 UTC",
+   "model": "gemini-3.6-flash",
+   "name": "Verizon Communications Inc.",
+   "price": 48.01,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "VZ",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 65,
+     "abstained": false,
+     "reasoning": "연간 $15.99B에 달하는 강력한 잉여현금흐름과 15.8%의 ROE는 독점적 통신 사업의 안정성을 보여줍니다. 5.77%의 배당수익률과 12.2배의 낮은 PER도 매력적이지만, 182.0%에 달하는 과도한 부채 수준은 사업의 안전지대를 좁힙니다. 훌륭한 현금 창출력에도 불구하고 부채 부담으로 인해 신중한 접근이 필요합니다.",
+     "summary": "현금흐름은 우수하나 부채가 부담",
+     "metrics": [
+      "잉여현금흐름 $15.99B",
+      "ROE 15.8%",
+      "부채비율 182.0%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "VZ",
+     "value": -0.7,
+     "signal": "bearish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "23.4%의 영업이익률은 긍정적이나, 매출 성장률이 1.5%에 불과하여 자본을 효율적으로 reinvest할 기회가 부족합니다. 부채비율 182.0%는 비즈니스의 리스크를 불필요하게 높이며 뛰어난 비즈니스라 보기 어렵습니다. 자본수익률과 자본 배분 측면에서 피해야 할 전형적인 고부채 자본집약적 비즈니스입니다.",
+     "summary": "성장 정체와 과도한 부채 수준",
+     "metrics": [
+      "매출 성장률 1.5%",
+      "부채비율 182.0%",
+      "영업이익률 23.4%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "VZ",
+     "value": -0.8,
+     "signal": "bearish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "PER 12.2 및 PBR 1.88의 단순 밸류에이션은 낮아 보이지만 청산가치와 재무 건전성 기준에 미달합니다. 유동비율이 0.63에 불과하여 단기 채무 상환 능력이 약하고 부채비율이 182.0%로 과도합니다. 보수적인 청산가치와 안전지대 관점에서 재무제표가 너무 불안정합니다.",
+     "summary": "유동비율 미달로 재무 안정성 부족",
+     "metrics": [
+      "유동비율 0.63",
+      "부채비율 182.0%",
+      "PER 12.2"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "VZ",
+     "value": -0.85,
+     "signal": "bearish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "PEG 비율이 10.42로 이상적인 기준인 1.0을 크게 초과하여 성장에 비해 주가가 비쌉니다. 매출 성장률 1.5%와 이익 성장률 6.8%는 전형적인 성장이 정체된 대형주의 모습입니다. 5.77%의 높은 배당은 있지만 빠른 성장을 통한 10배주 후보로는 부적합합니다.",
+     "summary": "매우 높은 피이지 비율과 성장의 한계",
+     "metrics": [
+      "PEG 비율 10.42",
+      "매출 성장률 1.5%",
+      "이익 성장률 6.8%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "VZ",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "12개월 수익률 27.57%로 지난 1년간의 흐름은 양호했으나 최근 3개월 수익률이 -3.67%로 모멘텀이 둔화되었습니다. 애널리스트 목표주가 상승 여력이 4.1%에 불과하고 베타가 0.24로 추세 추종 매매를 하기엔 주도주로서의 탄력이 부족합니다. 비대칭적 위험대비 수익률이 매력적이지 않아 관망이 적절합니다.",
+     "summary": "모멘텀 둔화와 제한적인 상승 여력",
+     "metrics": [
+      "12개월 수익률 27.57%",
+      "3개월 수익률 -3.67%",
+      "목표주가 상승여력 4.1%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "VZ",
+     "confidence": null,
+     "value": 0.279,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "10/26 실적 발표, 45일 경과",
+     "metrics": [
+      "EPS 서프 +2.8%",
+      "발표 후 +7.5%"
+     ],
+     "reasoning": "2026-10-26 실적 발표: EPS 서프라이즈 +2.8%, 발표 후 주가 +7.5% (45일 경과)."
+    }
+   ]
+  },
+  "PEP": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 02:57:00 UTC",
+   "model": "gemini-3.6-flash",
+   "name": "PepsiCo, Inc.",
+   "price": 134.17,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "PEP",
+     "value": 0.8,
+     "signal": "bullish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "펩시코는 강력한 소비자 독점력과 브랜드 해자를 갖춘 대표적인 우량 기업입니다. 52.2%에 달하는 높은 ROE와 90.4억 달러의 견고한 잉여현금흐름을 창출하면서도, PER 17.0배라는 합리적인 가격대에 거래되고 있습니다.",
+     "summary": "강력한 브랜드 해자와 우수한 현금창출력",
+     "metrics": [
+      "ROE 52.2%",
+      "잉여현금흐름 90.4억 달러",
+      "PER 17.0"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "PEP",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "단순하고 예측 가능한 음료 및 식품 비즈니스로, 54.3%에 달하는 매출총이익률이 가격 결정력을 잘 보여줍니다. ROE가 52.2%인 훌륭한 회사를 EV/EBITDA 11.7배 수준에서 매수할 수 있다면 지체할 이유가 없습니다.",
+     "summary": "뛰어난 자본효율성과 높은 매출총이익률",
+     "metrics": [
+      "ROE 52.2%",
+      "매출총이익률 54.3%",
+      "EV/EBITDA 11.7"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "PEP",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "PBR이 8.21배로 청산가치 대비 지나치게 높은 프리미엄을 받고 있습니다. 유동비율이 0.94로 1.0 미만이고 부채비율도 230.7%에 달해 철저한 보수적 관점에서 재무 안전성이 대단히 불안정합니다.",
+     "summary": "높은 PBR과 유동성 부족 및 부채 부담",
+     "metrics": [
+      "PBR 8.21",
+      "유동비율 0.94",
+      "부채비율 230.7%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "PEP",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "누구나 쉽게 이해할 수 있는 친숙한 소비재 기업으로, 17.4%의 이익 성장률은 고무적입니다. 하지만 PEG 비율이 2.77배로 합리적인 성장을 보여주는 기준치 1.0을 크게 웃돌아 현 시점에서는 매력적인 성장주라 보기 어렵습니다.",
+     "summary": "안정적인 이익 성장이나 높은 PEG 비율",
+     "metrics": [
+      "PEG 2.77",
+      "순이익 증가율 17.4%",
+      "PER 17.0"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "PEP",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "12개월 수익률이 -3.39%이고 52주 고점 대비 -18.0% 하락해 주가 모멘텀이 크게 꺾여 있습니다. 애널리스트 목표주가 상승 여력도 5.4%에 불과해 모멘텀 전환과 추세추종 관점에서의 매수 유인이 부족합니다.",
+     "summary": "하락 추세의 주가와 약한 상승 모멘텀",
+     "metrics": [
+      "12개월 수익률 -3.39%",
+      "52주 고점 대비 -18.0%",
+      "목표주가상승여력 5.4%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "PEP",
+     "confidence": null,
+     "value": 0.0,
+     "signal": "neutral",
+     "abstained": false,
+     "reasoning": "최근 실적 발표(2026-10-08)가 63일 전이라 실적 모멘텀 신호가 없습니다."
+    }
+   ]
+  },
+  "MCD": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 02:56:03 UTC",
+   "model": null,
+   "name": "McDonald's Corporation",
+   "price": 283.32,
+   "error": "kes in d / gemini-3.5-flash-lite: HTTP 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in d / gemini-3.5-flash-lite: HTTP 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in d",
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "MCD",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": null,
+     "abstained": true,
+     "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "MCD",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": null,
+     "abstained": true,
+     "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "MCD",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": null,
+     "abstained": true,
+     "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "MCD",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": null,
+     "abstained": true,
+     "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "MCD",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": null,
+     "abstained": true,
+     "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "MCD",
+     "confidence": null,
+     "value": 0.402,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "11/4 실적 발표, 36일 경과",
+     "metrics": [
+      "EPS 서프 +5.6%",
+      "발표 후 +8.5%"
+     ],
+     "reasoning": "2026-11-04 실적 발표: EPS 서프라이즈 +5.6%, 발표 후 주가 +8.5% (36일 경과)."
+    }
+   ]
+  },
+  "BABA": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 02:53:50 UTC",
+   "model": "gemini-3.6-flash",
+   "name": "Alibaba Group Holding Limited",
+   "price": 85.29,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "BABA",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "부채비율은 21.6%로 안정적이지만 ROE가 9.7%에 불과해 자본 효율성이 자급자족 수준에 미치지 못합니다. 특히 잉여현금흐름이 마이너스 792.1억 달러에 달해 주주 가치를 훼손하고 있어 매수하기 어렵습니다.",
+     "summary": "음의 현금흐름과 낮은 자본이익률",
+     "metrics": [
+      "ROE 9.7%",
+      "잉여현금흐름 -792.1억 달러",
+      "부채비율 21.6%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "BABA",
+     "value": -0.8,
+     "signal": "bearish",
+     "confidence": 80,
+     "abstained": false,
+     "reasoning": "EV/EBITDA 0.8배라는 지표가 착시를 일으키지만, 영업이익률이 6.7%로 낮아 비즈니스의 질이 저하되었습니다. FCF 수익률이 마이너스 37.3%인 상황에서 아무리 표면적 밸류에이션이 낮아도 함정에 빠지지 않는 것이 중요합니다.",
+     "summary": "낮은 영업이익률과 현금흐름 악화",
+     "metrics": [
+      "영업이익률 6.7%",
+      "FCF 수익률 -37.3%",
+      "EV/EBITDA 0.8"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "BABA",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "PER 12.6배, PBR 1.16배로 확실한 안전마진을 제공하는 깊은 가치주 영역입니다. 유동비율 1.5와 부채비율 21.6%로 재무제표가 우수하여 청산 가치 관점에서도 충분한 투자 가치가 있습니다.",
+     "summary": "저평가된 주가와 안정적 재무구조",
+     "metrics": [
+      "PER 12.6",
+      "PBR 1.16",
+      "유동비율 1.5"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "BABA",
+     "value": -0.7,
+     "signal": "bearish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "선행 PER이 9.4배로 낮아 보이지만 PEG 비율이 26.21로 기준치인 1.0을 까마득히 초과합니다. 순이익 성장률과 달리 매출 성장률이 9.6%에 그치고 있어 지속 가능한 성장주로 판단하기 힘듭니다.",
+     "summary": "높은 PEG 비율로 성장성 대비 비쌈",
+     "metrics": [
+      "PEG 비율 26.21",
+      "매출 성장률 9.6%",
+      "선행 PER 9.4"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "BABA",
+     "value": -0.9,
+     "signal": "bearish",
+     "confidence": 90,
+     "abstained": false,
+     "reasoning": "12개월간 -44.81%, 3개월간 -21.97% 하락하며 전형적인 붕괴 추세를 보이고 있습니다. 52주 고점 대비 51.4% 떨어진 상태에서 하락 모멘텀이 이어지고 있으므로 손실을 피하기 위해 철저히 회피해야 합니다.",
+     "summary": "하락 추세 지속과 모멘텀 부재",
+     "metrics": [
+      "12개월 수익률 -44.81%",
+      "52주 고점 대비 -51.4%",
+      "3개월 수익률 -21.97%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "BABA",
+     "confidence": null,
+     "value": -0.54,
+     "signal": "bearish",
+     "abstained": false,
+     "summary": "11/19 실적 발표, 21일 경과",
+     "metrics": [
+      "EPS 서프 -26.5%",
+      "발표 후 +1.1%"
+     ],
+     "reasoning": "2026-11-19 실적 발표: EPS 서프라이즈 -26.5%, 발표 후 주가 +1.1% (21일 경과)."
+    }
+   ]
+  },
+  "AXP": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 02:52:43 UTC",
+   "model": "gemini-3.6-flash",
+   "name": "American Express Company",
+   "price": 302.18,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "AXP",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "강력한 브랜드 해자와 35.9%에 달하는 높은 자본수익률을 갖춘 우수한 기업입니다. PER 16.9배의 합리적인 가격과 16.8%의 순이익률을 바탕으로 장기적 관점에서 안정적인 수익을 창출할 수 있습니다.",
+     "summary": "뛰어난 자본수익률과 합리적 가격",
+     "metrics": [
+      "ROE 35.9%",
+      "PER 16.9",
+      "순이익률 16.8%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "AXP",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "62.0%의 매출총이익률과 35.9%의 높은 ROE는 사업의 뛰어난 품질과 독보적인 가격 결정력을 증명합니다. PER 16.9배 수준이면 이렇게 사업 구조가 뛰어난 비즈니스를 합리적인 가격에 매수할 기회입니다.",
+     "summary": "강력한 프리미엄 브랜드와 고효율 사업",
+     "metrics": [
+      "ROE 35.9%",
+      "매출총이익률 62.0%",
+      "PER 16.9"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "AXP",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "PBR 5.66배는 엄격한 가치 투자 관점에서 자산 가치 대비 과도하게 평가지급되어 안전마진이 부족합니다. 부채비율도 167.6%로 높은 편이어서 재무적 안정성을 최우선으로 하는 기준에 미달합니다.",
+     "summary": "높은 장부가율과 부채 부담",
+     "metrics": [
+      "PBR 5.66",
+      "부채비율 167.6%",
+      "PER 16.9"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "AXP",
+     "value": 0.75,
+     "signal": "bullish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "순이익 성장률이 30.9%에 달하며 선행 PER 15.0배를 고려하면 매우 훌륭한 성장세를 보이고 있습니다. PEG 비율이 1.32로 성장에 비해 가격이 과도하게 비싸지 않아 합리적인 가격의 성장주로 평가합니다.",
+     "summary": "견조한 이익 성장과 적정한 주가",
+     "metrics": [
+      "순이익 성장률 30.9%",
+      "PEG 1.32",
+      "선행 PER 15.0"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "AXP",
+     "value": -0.7,
+     "signal": "bearish",
+     "confidence": 70,
+     "abstained": false,
+     "reasoning": "12개월 수익률이 -16.03%이고 52주 최고가 대비 20.6% 하락해 추세적 약세가 뚜렷합니다. 이익 성장세에도 불구하고 주가가 지속적인 하향 모멘텀을 보이고 있으므로 강한 반등 추세가 확인되기 전까지는 조심스러운 접근이 필요합니다.",
+     "summary": "하락 추세와 부진한 주가 모멘텀",
+     "metrics": [
+      "12개월 수익률 -16.03%",
+      "52주 최고가 대비 -20.6%",
+      "3개월 수익률 -6.64%"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "AXP",
+     "confidence": null,
+     "value": 0.366,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "10/23 실적 발표, 48일 경과",
+     "metrics": [
+      "EPS 서프 +20.4%",
+      "발표 후 -7.1%"
+     ],
+     "reasoning": "2026-10-23 실적 발표: EPS 서프라이즈 +20.4%, 발표 후 주가 -7.1% (48일 경과)."
+    }
+   ]
+  },
+  "DIS": {
+   "as_of": "2026-12-10",
+   "checked_at_utc": "2026-12-11 02:51:49 UTC",
+   "model": "gemini-3.5-flash-lite",
+   "name": "The Walt Disney Company",
+   "price": 132.41,
+   "error": null,
+   "signals": [
+    {
+     "strategy": "legends",
+     "agent": "buffett",
+     "t": "DIS",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 60,
+     "abstained": false,
+     "reasoning": "월트 디즈니는 강력한 브랜드 해자를 가졌지만, 9.1%의 ROE는 위대한 기업의 기준에는 다소 미흡합니다. 건전한 부채와 잉여현금흐름은 좋으나 좀 더 확실한 안전마진을 기다리겠습니다.",
+     "summary": "해자 완벽하나 ROE가 아쉽습니다",
+     "metrics": [
+      "ROE 9.1%",
+      "부채비율 40.3%",
+      "FCF 7.45억달러"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "munger",
+     "t": "DIS",
+     "value": 0.0,
+     "signal": "neutral",
+     "confidence": 65,
+     "abstained": false,
+     "reasoning": "콘텐츠라는 독점적 경제적 해자는 훌륭하나 자본수익률(ROE 9.1%)이 기대에 못 미칩니다. 단순하고 예측 가능한 경제학을 가졌지만 지금 가격이 압도적으로 저렴한지는 의문입니다.",
+     "summary": "사업은 위대하나 수익성이 평범합니다",
+     "metrics": [
+      "ROIC 대용 ROE 9.1%",
+      "PBR 2.06배",
+      "영업이익률 16.6%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "graham",
+     "t": "DIS",
+     "value": -0.75,
+     "signal": "bearish",
+     "confidence": 75,
+     "abstained": false,
+     "reasoning": "0.74의 유동비율은 단기 부채 상환 능력에 의문을 품게 하며 보수적인 방어주 기준에 어긋납니다. 23이 넘는 후행 PER과 자산 대비 프리미엄은 충분한 안전마진을 주지 못합니다.",
+     "summary": "유동비율 미흡으로 안전마진 부족",
+     "metrics": [
+      "유동비율 0.74",
+      "PER 23.5",
+      "PBR 2.06배"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "lynch",
+     "t": "DIS",
+     "value": 0.9,
+     "signal": "bullish",
+     "confidence": 90,
+     "abstained": false,
+     "reasoning": "누구나 잘 아는 친숙한 사업이면서 107%가 넘는 폭발적 이익 성장을 보여줍니다. PEG 비율이 0.62로 성장성에 비해 주가가 매우 저렴한 훌륭한 기회입니다.",
+     "summary": "PEG 매력적이고 이해하기 쉬운 성장주",
+     "metrics": [
+      "PEG 0.62",
+      "이익성장률 107.3%",
+      "매출성장률 15.5%"
+     ]
+    },
+    {
+     "strategy": "legends",
+     "agent": "druckenmiller",
+     "t": "DIS",
+     "value": 0.85,
+     "signal": "bullish",
+     "confidence": 85,
+     "abstained": false,
+     "reasoning": "100%를 넘는 이익 성장 모멘텀과 3개월간 24%가 넘는 강력한 주가 상승 추세가 일치합니다. 선행 PER 15.4배 수준에서 비대칭적 보상 비율이 매력적입니다.",
+     "summary": "강한 모멘텀과 실적 개선 추세",
+     "metrics": [
+      "3개월수익률 24.3%",
+      "이익성장률 107.3%",
+      "선행PER 15.4"
+     ]
+    },
+    {
+     "strategy": "earnings-drift",
+     "agent": "pead",
+     "t": "DIS",
+     "confidence": null,
+     "value": 0.448,
+     "signal": "bullish",
+     "abstained": false,
+     "summary": "11/17 실적 발표, 23일 경과",
+     "metrics": [
+      "EPS 서프 +5.4%",
+      "발표 후 +11.6%"
+     ],
+     "reasoning": "2026-11-17 실적 발표: EPS 서프라이즈 +5.4%, 발표 후 주가 +11.6% (23일 경과)."
+    }
+   ]
+  },
   "ANET": {
    "as_of": "2026-12-09",
    "checked_at_utc": "2026-12-10 03:24:12 UTC",
