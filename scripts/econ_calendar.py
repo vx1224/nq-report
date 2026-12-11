@@ -152,16 +152,49 @@ def fred_releases(key: str, lo: date, hi: date) -> list[dict]:
     return out
 
 
+# BLS 발표별 일정 페이지: 한 해 전체 발표일이 표로 있다 (FRED·iCal 은 바로 다음 한 번만 있는 경우가 많다)
+BLS_PAGES = {"cpi": ("소비자물가(CPI)", 3), "empsit": ("고용보고서(비농업 일자리·실업률)", 3), "ppi": ("생산자물가(PPI)", 2),
+             "jolts": ("구인·이직(JOLTS)", 2), "eci": ("고용비용지수(ECI)", 2)}
+MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+
+
+def bls_pages(lo: date, hi: date) -> list[dict]:
+    out = []
+    for slug, (name, imp) in BLS_PAGES.items():
+        html = fetch(f"https://www.bls.gov/schedule/news_release/{slug}.htm")
+        # 표의 '발표일' 칸: "Feb. 11, 2027" 처럼 일(day)까지 있는 날짜만 (기준월 칸 "Jan 2027" 은 걸리지 않는다)
+        # 표 칸(<td>) 안의 날짜만: 페이지 아래 '최종 수정일' 같은 날짜는 빼야 한다
+        for mon, day, yr in re.findall(r"<td[^>]*>\s*(?:<[^>]+>\s*)*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),\s+(20\d\d)", html):
+            try:
+                d = date(int(yr), MONTHS[mon[:3].lower()], int(day))
+            except ValueError:
+                continue
+            if lo <= d <= hi:
+                out.append(event(datetime(d.year, d.month, d.day, 8, 30, tzinfo=ET), True, "macro", name, imp, source="BLS",
+                                 detail="BLS 발표 일정"))
+        time.sleep(1)
+    return out
+
+
 def bls() -> list[dict]:
+    """FRED(키가 있으면) 또는 iCal 로 가까운 발표일을, BLS 일정 페이지로 그 뒤 발표일을 채운다. 하나라도 되면 성공."""
+    today = datetime.now(ET).date()
+    lo, hi = today - timedelta(days=PAST_DAYS), today + timedelta(days=AHEAD_DAYS)
     key = os.environ.get("FRED_API_KEY", "").strip()
-    if key:
-        today = datetime.now(ET).date()
-        return fred_releases(key, today - timedelta(days=PAST_DAYS), today + timedelta(days=AHEAD_DAYS))
+    out, errors = [], []
     try:
-        return pick(parse_ics(fetch(BLS_ICS)), BLS_PICK, "BLS")
+        out += fred_releases(key, lo, hi) if key else pick(parse_ics(fetch(BLS_ICS)), BLS_PICK, "BLS")
     except Exception as exc:
-        hint = " (BLS가 자동 접근을 막았습니다. 무료 FRED API 키를 FRED_API_KEY 시크릿으로 넣으면 FRED에서 받습니다)" if "403" in str(exc) else ""
-        raise RuntimeError(f"{exc}{hint}")
+        errors.append(str(exc)[:150])
+    try:
+        out += bls_pages(lo, hi)
+    except Exception as exc:
+        errors.append(f"BLS 일정 페이지: {str(exc)[:150]}")
+    if not out:
+        raise RuntimeError(" / ".join(errors))
+    if errors:
+        print(f"[calendar] BLS 일부 실패: {' / '.join(errors)}")
+    return out
 
 
 def bea() -> list[dict]:
