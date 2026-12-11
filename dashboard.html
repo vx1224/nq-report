@@ -126,6 +126,18 @@
   .sig { display: inline-block; min-width: 46px; padding: 3px 6px; border-radius: 5px; font-size: 11.5px; font-weight: 600; text-align: center; cursor: pointer; }
   .sig.na { background: var(--panel2); color: var(--mute); cursor: default; }
   .hf-chart { padding: 0 14px 10px; }
+  .st-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); white-space: nowrap; }
+  .st-badge i, .st-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .st-ok { background: var(--up); } .st-late { background: var(--gold); } .st-error { background: var(--down); } .st-none { background: #6b6b75; }
+  .cal-day { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .cal-day.past { opacity: .5; }
+  .cal-date b { display: block; font-size: 14px; }
+  .cal-ev { display: grid; grid-template-columns: 74px 1fr; gap: 8px; padding: 3px 0; font-size: 12.5px; align-items: baseline; }
+  .cal-ev .t { color: var(--mute); font-variant-numeric: tabular-nums; }
+  .imp3 { font-weight: 700; } .imp1 { color: var(--mute); }
+  .tag { display: inline-block; font-size: 10.5px; padding: 0 6px; border-radius: 8px; margin-right: 6px; border: 1px solid var(--line); color: #cfcfd6; }
+  @media (max-width: 640px) { .st-badge span { display: none; } .st-badge { padding: 6px; } .cal-day { grid-template-columns: 62px 1fr; padding: 10px 12px; } .cal-ev { grid-template-columns: 46px 1fr; } }
+  .tag.fomc { border-color: rgba(245,179,47,.6); color: #f5c76a; } .tag.macro { border-color: rgba(79,140,255,.6); color: #8fb4ff; } .tag.earnings { border-color: rgba(47,191,113,.55); color: #7fe0a8; }
   .hf-chart svg { width: 100%; height: 220px; display: block; }
   .hf-legend { display: flex; gap: 14px; padding: 0 14px 10px; font-size: 11.5px; color: var(--mute); }
   .hf-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
@@ -168,6 +180,7 @@
 <header class="top">
   <button id="menuBtn" aria-label="메뉴">☰</button>
   <a class="brand" href="#market"><i></i>NQ Dashboard</a>
+  <a class="st-badge" id="stBadge" href="#status" title="데이터 수집 상태" style="display:none"></a>
   <div class="search">
     <input id="q" placeholder="종목명·티커 검색 (예: NVDA)" autocomplete="off" />
     <div id="sugg"></div>
@@ -180,6 +193,7 @@
     <a href="#macro" data-v="macro">경제지표</a>
     <a href="#market" data-v="market">금융시장 동향</a>
     <a href="#heatmap" data-v="heatmap">섹터 히트맵</a>
+    <a href="#calendar" data-v="calendar">경제 일정</a>
     <hr />
     <h4>투자거장 분석</h4>
     <a href="#trades" data-v="trades">거장 매매</a>
@@ -191,6 +205,7 @@
     <a href="#backtest" data-v="backtest">점수 백테스트</a>
     <hr />
     <h4>기타</h4>
+    <a href="#status" data-v="status">데이터 상태</a>
     <a href="index.html">기존 테마 리포트 ↗</a>
     <p class="note">투자권유가 아닌 개인 투자 연구용입니다.</p>
   </nav>
@@ -249,7 +264,7 @@ async function getJson(url, optional = false) {
 async function loadMarket() {
   const [uni, mk, ai] = await Promise.all([S.uni.length ? null : getJson('data/universe.json'), getJson('data/market_data.json'), getJson('data/ai_summary.json', true)]);
   S.ai = ai;
-  if (uni) S.uni = uni.stocks || [];
+  if (uni) { S.uni = uni.stocks || []; S.uniAt = uni.generated_at_utc; }
   if (mk) { S.quotes = mk.universe || {}; S.idx = mk.indices || {}; S.updated = mk.updated_at_utc || ''; }
   if (!S.sel && S.uni.length) S.sel = [...S.uni].sort((a, b) => b.mc - a.mc)[0].s;
 }
@@ -257,6 +272,7 @@ async function load13f() { S.f13 = await getJson('data/13f.json', true); }
 async function loadHf() { S.hf = await getJson('data/hedge_fund.json', true); S.hfChecks = await getJson('data/hf_checks.json', true); }
 async function loadBt() { S.bt = await getJson('data/backtest.json', true); }
 async function loadMacro() { S.me = await getJson('data/market_env.json', true); }
+async function loadCal() { S.cal = await getJson('data/calendar.json', true); }
 
 /* ---------------------------------------------------------------- 차트 */
 function drawChart() {
@@ -882,7 +898,7 @@ function viewMacro() {
   $('#view').innerHTML = `<div class="note" style="padding-top:0">시장환경점수는 금리·물가·성장·신용·주가 5개 부문 13개 지표를 1990년 이후 분포와 비교해 0~100점으로 요약한 참고 지표입니다(50 = 평소). FRED·Yahoo 공개 데이터로 매일 미국장 마감 후 갱신됩니다(기준 ${esc(m.as_of)} 주, 계산 ${esc(m.updated_at_utc)}). 월간 지표는 발표 시차가 있습니다. 투자 권유가 아닙니다.</div>
     <div class="card ai-card"><div class="card-h"><span>4주 변화 ${meSign(sc.d4w)}점 가운데 ${esc(top.name)} 몫 ${meSign(top.contrib)}점</span><span class="mute" style="font-weight:400;font-size:11.5px">왼쪽은 지금 수준(0~100점, 50 = 1990년 이후 평소), 오른쪽은 4주 변화를 만든 부문별 몫(점)</span></div>
       <div class="two" style="padding:0 14px 14px">${level}${dir}</div></div>
-    ${catCard}${indCard}${chart1}${chart5}${sumCard}${macroCard}${liqCard}`;
+    ${policyCard(m)}${catCard}${indCard}${chart1}${chart5}${sumCard}${macroCard}${liqCard}`;
 }
 
 /* ---------------------------------------------------------------- 점수 백테스트 (scripts/backtest_score.py) */
@@ -952,6 +968,114 @@ function setupSearch() {
   document.addEventListener('click', (e) => { if (!e.target.closest('.search')) box.style.display = 'none'; });
 }
 
+/* ---------------------------------------------------------------- 기준금리 (경제지표 화면) */
+const pctTxt = (v) => Number(v).toFixed(2);
+const kstShort = (k) => { const [d, t] = k.split(' '); return `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))} ${t}`; };
+function nextEvents(pred, n) {
+  const today = S.cal?.today_et || new Date().toISOString().slice(0, 10);
+  return (S.cal?.events || []).filter((e) => e.d >= today && pred(e)).slice(0, n);
+}
+function policyCard(m) {
+  const pr = m.policy_range;
+  if (!pr) return '';
+  const last = pr.changes[0], dff = m.liquidity?.[0];
+  const fomc = nextEvents((e) => e.kind === 'fomc' && e.imp === 3, 1)[0];
+  const hist = pr.changes.slice(0, 8).map((c) => `<span class="pill" title="${esc(c.d)}">${meYm(c.d)}${Number(c.d.slice(8, 10))}. <b class="${c.bp > 0 ? 'up' : 'down'}">${c.bp > 0 ? '+' : ''}${(c.bp / 100).toFixed(2)}</b> → ${pctTxt(c.lower)}~${pctTxt(c.upper)}%</span>`).join('');
+  return `<div class="card" style="margin-top:14px"><div class="card-h"><span>기준금리(연준 목표 범위) ${pctTxt(pr.lower)}~${pctTxt(pr.upper)}%${last ? ` · ${esc(last.d)}부터 · 직전 변경 ${last.bp > 0 ? '+' : ''}${(last.bp / 100).toFixed(2)}%p ${last.bp > 0 ? '인상' : '인하'}` : ''}</span><span class="mute" style="font-weight:400;font-size:11.5px">FRED 목표 범위 기준 ${esc(pr.d)}</span></div>
+    <div style="padding:0 14px 6px;font-size:12.5px;line-height:1.8">${fomc ? `다음 금리 결정: <b>${esc(fomc.d)}</b> (한국 시간 ${esc(kstShort(fomc.kst))})` : '<span class="mute">다음 FOMC 일정 없음 (경제 일정 데이터 확인 필요)</span>'}${dff ? `<span class="mute"> · 실효 연방기금금리 ${dff.cur}% (${esc(dff.cur_d)})는 하루 늦게 나옵니다</span>` : ''}</div>
+    <div style="padding:0 14px 14px"><div class="mute" style="font-size:11.5px;margin-bottom:4px">최근 변경 (최신 순, 연. 월. 일.)</div>${hist}</div></div>`;
+}
+
+/* ---------------------------------------------------------------- 경제 일정 (scripts/econ_calendar.py) */
+const CAL_KIND = { macro: '경제지표', fomc: 'FOMC', earnings: '실적' };
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+function viewCalendar() {
+  const C = S.cal;
+  if (!C || !C.events) { $('#view').innerHTML = '<div class="card"><div class="card-h">경제 일정</div><div class="empty">아직 데이터가 없습니다.<br />Actions → <b>Economic Calendar</b> 워크플로가 매일 만듭니다.</div></div>'; return; }
+  const f = S.calF || 'all', onlyImp = !!S.calImp, today = C.today_et;
+  const evs = C.events.filter((e) => (f === 'all' || e.kind === f) && (!onlyImp || e.imp >= 3));
+  const days = [...new Set(evs.map((e) => e.d))];
+  const rel = (d) => { const diff = Math.round((Date.parse(d) - Date.parse(today)) / 864e5); return diff === 0 ? '오늘' : diff === 1 ? '내일' : diff === -1 ? '어제' : diff > 0 ? `${diff}일 뒤` : `${-diff}일 전`; };
+  const evRow = (e) => {
+    const time = e.kst ? `${kstShort(e.kst).split(' ')[1]}${e.kst.slice(0, 10) !== e.d ? '<small> (다음날)</small>' : ''}` : '';
+    const extra = e.kind === 'earnings' ? [e.tentative ? '날짜 미확정(예상)' : '', isNum(e.eps_est) ? `예상 EPS $${e.eps_est}` : ''].filter(Boolean).join(' · ') : e.kind === 'fomc' ? e.detail : (e.detail || '');
+    return `<div class="cal-ev imp${e.imp}"><span class="t">${time}</span><span><span class="tag ${e.kind}">${CAL_KIND[e.kind] || ''}</span>${esc(e.title)}${extra ? ` <span class="mute" style="font-weight:400;font-size:11.5px">${esc(extra)}</span>` : ''}</span></div>`;
+  };
+  const failed = Object.entries(C.sources || {}).filter(([, v]) => !v.ok || v.warning);
+  $('#view').innerHTML = `<div class="card"><div class="card-h"><span>다가오는 일정 ${evs.filter((e) => e.d >= today).length}건 · 앞으로 60일</span><span class="mute" style="font-weight:400;font-size:11.5px">시각은 한국 시간 · 날짜는 미국 기준 · 갱신 ${esc(C.updated_at_utc)}</span></div>
+    <div class="chips">${[['all', '전체'], ['macro', '경제지표'], ['fomc', 'FOMC'], ['earnings', '실적']].map(([k, t]) => `<button class="chip ${f === k ? 'on' : ''}" data-calf="${k}">${t}</button>`).join('')}<button class="chip ${onlyImp ? 'on' : ''}" data-calimp="1">중요한 것만</button></div>
+    ${days.map((d) => `<div class="cal-day ${d < today ? 'past' : ''}"><div class="cal-date"><b>${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))} (${WD[new Date(d + 'T12:00:00').getDay()]})</b><span class="mute" style="font-size:11.5px">${rel(d)}</span></div><div>${evs.filter((e) => e.d === d).map(evRow).join('')}</div></div>`).join('') || '<div class="empty">조건에 맞는 일정이 없습니다.</div>'}
+    <div class="note">출처: 미국 노동통계국(BLS)·경제분석국(BEA) 공식 발표 일정, <a href="${esc(C.fomc_source)}" target="_blank" rel="noopener" style="text-decoration:underline">연준 FOMC 일정</a>, 실적 발표일은 Yahoo Finance(yfinance). 굵은 글씨는 시장을 크게 움직이는 발표입니다. 실적 날짜는 회사 확정 전에는 예상일이라 바뀔 수 있습니다.${(() => { const cov = Object.entries(C.sources || {}).filter(([k, v]) => v.ok && v.until && (k === 'BLS' || k === 'BEA')); return cov.length ? `<br />공개된 일정 범위: ${cov.map(([k, v]) => `${k === 'BLS' ? 'CPI·고용·PPI(BLS)' : 'GDP·PCE(BEA)'} ${esc(v.until)}까지`).join(' · ')}. 그 뒤 발표일은 기관이 일정을 공개하면 자동으로 채워집니다.` : ''; })()}${failed.length ? `<br /><span class="down">일부 출처 문제: ${failed.map(([k, v]) => `${esc(k)} ${esc(v.ok ? v.warning : '받기 실패' + (v.kept ? ` (지난번 일정 ${v.kept}건 유지)` : ''))}`).join(' · ')}</span>` : ''}</div></div>`;
+  $('#view').onclick = (e) => {
+    const b = e.target.closest('[data-calf]'); if (b) { S.calF = b.dataset.calf; viewCalendar(); return; }
+    if (e.target.closest('[data-calimp]')) { S.calImp = !S.calImp; viewCalendar(); }
+  };
+}
+
+/* ---------------------------------------------------------------- 데이터 상태 */
+const REPO = 'vx1224/nq-report';
+const parseUtc = (t) => { if (!t) return null; const v = Date.parse(String(t).replace(' UTC', 'Z').replace(' ', 'T')); return Number.isFinite(v) ? v : null; };
+function statusSources() {
+  const calBad = S.cal ? Object.entries(S.cal.sources || {}).filter(([, v]) => !v.ok).map(([k, v]) => `${k}: ${v.error || '실패'}`) : [];
+  const calWarn = S.cal ? Object.entries(S.cal.sources || {}).filter(([, v]) => v.warning).map(([, v]) => v.warning) : [];
+  return [
+    { name: '시세 (지수·종목)', wf: 'update-market.yml', sched: '30분마다', maxH: 2, has: !!S.updated, t: S.updated },
+    { name: 'AI 시장 요약', wf: 'ai-summary.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.ai, t: S.ai?.generated_at_utc, err: S.ai && S.ai.status !== 'ok' ? `${S.ai.status === 'stale' ? '최근 시도 실패, 이전 요약 표시 중' : '실패'}: ${S.ai.last_error || ''}` : null },
+    { name: 'AI 펀드 스코어', wf: 'ai-hedge-fund.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.hf, t: S.hf?.last_success_utc || S.hf?.updated_at_utc, err: S.hf && S.hf.status !== 'ok' ? S.hf.last_error : null },
+    { name: 'AI 종목 개별 점검', wf: 'ai-fund-check.yml', sched: '화~토 오전', maxH: 80, has: !!S.hfChecks, t: S.hfChecks?.updated_at_utc },
+    { name: '시장환경점수·경제지표', wf: 'market-env.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.me, t: S.me?.updated_at_utc, err: S.me && 'policy_range' in S.me && !S.me.policy_range ? '기준금리 목표 범위를 받지 못함' : null },
+    { name: '경제 일정', wf: 'calendar.yml', sched: '매일', maxH: 30, has: !!S.cal, t: S.cal?.updated_at_utc, err: calBad.length ? calBad.join(' / ') : null, warn: calWarn.join(' ') || null },
+    { name: '거장 13F', wf: 'update-13f.yml', sched: '매일 (분기마다 새 공시)', maxH: 30, has: !!S.f13, t: S.f13?.generated_at_utc, warn: S.f13?.errors?.length ? `일부 기관 ${S.f13.errors.length}곳 수집 오류` : null },
+    { name: '점수 백테스트', wf: 'backtest.yml', sched: '매주 금요일 장 마감 후', maxH: 24 * 8 + 6, has: !!S.bt, t: S.bt?.generated_at_utc },
+    { name: '종목 목록 (시총 $50B+)', wf: null, sched: '수동 (scripts/build_universe.py)', maxH: null, has: !!S.uniAt, t: S.uniAt },
+  ];
+}
+function judge(src, now = Date.now()) {
+  if (!src.has) return { lv: 'none', txt: '데이터 없음' };
+  const t = parseUtc(src.t), ageH = t ? (now - t) / 36e5 : null;
+  if (src.err) return { lv: 'error', txt: '오류', ageH };
+  if (src.maxH && ageH != null && ageH > src.maxH) return { lv: 'late', txt: '갱신 지연', ageH };
+  return { lv: 'ok', txt: src.warn ? '정상 (참고 사항 있음)' : '정상', ageH };
+}
+const ageTxt = (h) => (h == null ? '-' : h < 1 ? `${Math.max(1, Math.round(h * 60))}분 전` : h < 48 ? `${Math.round(h)}시간 전` : `${Math.round(h / 24)}일 전`);
+function renderStatusBadge() {
+  const el = $('#stBadge'); if (!el) return;
+  const js = statusSources().map((s) => judge(s)), bad = js.filter((j) => j.lv === 'error' || j.lv === 'late' || j.lv === 'none').length;
+  el.style.display = '';
+  el.innerHTML = bad ? `<i class="st-error"></i><span>점검 필요 ${bad}</span>` : '<i class="st-ok"></i><span>데이터 정상</span>';
+  el.title = bad ? `데이터 ${bad}개가 늦거나 실패했습니다. 눌러서 확인` : '모든 데이터가 제때 갱신되고 있습니다';
+}
+async function viewStatus() {
+  const srcs = statusSources(), now = Date.now();
+  const rows = (runs) => srcs.map((s) => {
+    const j = judge(s, now), r = runs?.[s.wf];
+    const run = !s.wf ? '<span class="mute">워크플로 없음</span>' : !runs ? '<span class="mute">불러오는 중…</span>' : !r ? '<span class="mute">기록 없음</span>'
+      : `<a href="${esc(r.url)}" target="_blank" rel="noopener" style="text-decoration:underline"><span class="${r.ok ? 'up' : 'down'}">${r.ok ? '성공' : r.label}</span></a> <span class="mute">${ageTxt((now - Date.parse(r.at)) / 36e5)}</span>${r.running ? ' <span class="mute">· 지금 실행 중</span>' : ''}`;
+    const runBad = r && !r.ok;
+    const lv = j.lv === 'ok' && runBad ? 'late' : j.lv;
+    return `<tr><td><span class="st-dot st-${lv}"></span> <b>${esc(s.name)}</b><br /><small class="mute">${esc(s.sched)}</small></td><td>${j.txt}${j.lv === 'ok' && runBad ? '<br /><small class="mute">마지막 실행은 실패, 데이터는 이전 성공분</small>' : ''}</td><td class="num">${ageTxt(j.ageH)}<br /><small class="mute">${esc(s.t || '')}</small></td><td>${run}</td><td style="max-width:360px;white-space:normal;font-size:12px">${s.err ? `<span class="down">${esc(String(s.err).slice(0, 220))}</span>` : ''}${s.warn ? `<span class="mute">${s.err ? '<br />' : ''}${esc(s.warn)}</span>` : ''}</td></tr>`;
+  }).join('');
+  const draw = (runs) => {
+    if (location.hash !== '#status') return;
+    $('#view').innerHTML = `<div class="card"><div class="card-h"><span>데이터 수집 상태</span><span class="mute" style="font-weight:400;font-size:11.5px">갱신이 기준 시간보다 늦으면 '갱신 지연', 데이터에 실패가 기록돼 있으면 '오류'</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>데이터</th><th>상태</th><th class="num">마지막 갱신</th><th>마지막 자동 실행 (GitHub Actions)</th><th>내용</th></tr></thead><tbody>${rows(runs)}</tbody></table></div>
+      <div class="note">마지막 갱신은 각 데이터 파일에 적힌 시각입니다. 주말에는 평일 작업이 돌지 않으므로 기준을 넉넉히(80시간) 잡았습니다. 자동 실행 결과는 GitHub에서 바로 불러오며, 링크를 누르면 실행 기록이 열립니다.${runs === false ? '<br /><span class="down">GitHub 실행 기록을 불러오지 못했습니다(요청 한도 초과일 수 있음, 잠시 뒤 다시 열어 주세요).</span>' : ''}</div></div>`;
+  };
+  draw(null);
+  try {
+    const wfs = [...new Set(srcs.map((s) => s.wf).filter(Boolean))];
+    const res = await Promise.all(wfs.map(async (wf) => {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/runs?branch=main&per_page=5`);
+      if (r.status === 404) return [wf, null];
+      if (!r.ok) throw new Error(r.status);
+      const list = (await r.json()).workflow_runs || [], done = list.find((x) => x.status === 'completed');
+      const LBL = { failure: '실패', cancelled: '취소됨(시간 초과 등)', timed_out: '시간 초과', startup_failure: '시작 실패' };
+      return [wf, done ? { ok: done.conclusion === 'success', label: LBL[done.conclusion] || done.conclusion, at: done.updated_at, url: done.html_url, running: list.some((x) => x.status !== 'completed') } : null];
+    }));
+    draw(Object.fromEntries(res));
+  } catch (e) { draw(false); }
+}
+
 /* ---------------------------------------------------------------- 라우터 */
 function route() {
   const [v, arg] = (location.hash || '#market').slice(1).split('/');
@@ -960,7 +1084,7 @@ function route() {
   $('#view').onclick = null;
   window.scrollTo(0, 0);
   FIT.length = 0;
-  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, aihf: viewHf, backtest: viewBacktest, macro: viewMacro }[v] || viewMarket)();
+  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, aihf: viewHf, backtest: viewBacktest, macro: viewMacro, calendar: viewCalendar, status: viewStatus }[v] || viewMarket)();
   drawFits();
 }
 window.addEventListener('hashchange', route);
@@ -968,9 +1092,10 @@ $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
 
 (async function init() {
   setupSearch();
-  await Promise.all([loadMarket(), load13f(), loadHf(), loadBt(), loadMacro()]);
+  await Promise.all([loadMarket(), load13f(), loadHf(), loadBt(), loadMacro(), loadCal()]);
   route();
-  setInterval(async () => { await loadMarket(); if ((location.hash || '#market').startsWith('#market') && !document.activeElement?.closest?.('.search')) { renderTable(); renderTop(); renderThemeHeat(); } }, 5 * 60 * 1000);
+  renderStatusBadge();
+  setInterval(async () => { await loadMarket(); renderStatusBadge(); if ((location.hash || '#market').startsWith('#market') && !document.activeElement?.closest?.('.search')) { renderTable(); renderTop(); renderThemeHeat(); } }, 5 * 60 * 1000);
 })();
 </script>
 </body>

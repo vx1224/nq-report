@@ -1,0 +1,50 @@
+name: Economic Calendar
+
+# 미국 경제지표 발표(BLS·BEA), FOMC, 추적 종목 실적 발표일 → data/calendar.json
+on:
+  schedule:
+    - cron: "51 21 * * *" # 매일 1회 (한국 시간 오전 6시 51분)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: econ-calendar
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install yfinance pandas
+
+      - name: Build calendar
+        env:
+          PYTHONUTF8: "1"
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }} # 선택: 있으면 CPI·고용 등 발표일을 FRED API에서 받는다
+        run: python -u scripts/econ_calendar.py
+
+      - name: Commit and push
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f data/calendar.json ] || exit 0
+          git add data/calendar.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update economic calendar"
+            for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break || sleep 5; done
+          fi

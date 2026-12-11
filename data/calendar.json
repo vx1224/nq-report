@@ -1,0 +1,260 @@
+{
+ "updated_at_utc": "2026-12-11 18:30 UTC",
+ "today_et": "2026-12-11",
+ "fomc_source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+ "sources": {
+  "BLS": {
+   "ok": true,
+   "n": 102,
+   "until": "2026-12-15"
+  },
+  "BEA": {
+   "ok": true,
+   "n": 58,
+   "until": "2027-12-22"
+  },
+  "FOMC": {
+   "ok": true,
+   "n": 10,
+   "until": "2028-01-26"
+  },
+  "실적(yfinance)": {
+   "ok": true,
+   "n": 22
+  }
+ },
+ "events": [
+  {
+   "d": "2026-12-09",
+   "kind": "fomc",
+   "title": "FOMC 금리 결정",
+   "imp": 3,
+   "et": "14:00",
+   "kst": "2026-12-10 04:00",
+   "detail": "2026-12-08 ~ 2026-12-09",
+   "source": "연준"
+  },
+  {
+   "d": "2026-12-10",
+   "kind": "macro",
+   "title": "소비자물가(CPI)",
+   "imp": 3,
+   "et": "08:30",
+   "kst": "2026-12-10 22:30",
+   "source": "BLS",
+   "detail": "Consumer Price Index"
+  },
+  {
+   "d": "2026-12-14",
+   "kind": "earnings",
+   "title": "ORCL 실적 발표",
+   "ticker": "ORCL",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 1.89
+  },
+  {
+   "d": "2026-12-15",
+   "kind": "macro",
+   "title": "생산자물가(PPI)",
+   "imp": 2,
+   "et": "08:30",
+   "kst": "2026-12-15 22:30",
+   "source": "BLS",
+   "detail": "Producer Price Index"
+  },
+  {
+   "d": "2026-12-17",
+   "kind": "earnings",
+   "title": "MU 실적 발표",
+   "ticker": "MU",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 38.29
+  },
+  {
+   "d": "2026-12-23",
+   "kind": "macro",
+   "title": "개인소득·지출(PCE 물가)",
+   "imp": 3,
+   "et": "08:30",
+   "kst": "2026-12-23 22:30",
+   "source": "BEA",
+   "detail": "Personal Income and Outlays, November 2026"
+  },
+  {
+   "d": "2027-01-14",
+   "kind": "earnings",
+   "title": "TSM 실적 발표",
+   "ticker": "TSM",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 5.16
+  },
+  {
+   "d": "2027-01-15",
+   "kind": "earnings",
+   "title": "BAC 실적 발표",
+   "ticker": "BAC",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 1.12
+  },
+  {
+   "d": "2027-01-19",
+   "kind": "earnings",
+   "title": "NFLX 실적 발표",
+   "ticker": "NFLX",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 0.68
+  },
+  {
+   "d": "2027-01-27",
+   "kind": "fomc",
+   "title": "FOMC 금리 결정",
+   "imp": 3,
+   "et": "14:00",
+   "kst": "2027-01-28 04:00",
+   "detail": "2027-01-26 ~ 2027-01-27",
+   "source": "연준"
+  },
+  {
+   "d": "2027-01-27",
+   "kind": "earnings",
+   "title": "GEV 실적 발표",
+   "ticker": "GEV",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 7.02
+  },
+  {
+   "d": "2027-01-27",
+   "kind": "earnings",
+   "title": "META 실적 발표",
+   "ticker": "META",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 8.72
+  },
+  {
+   "d": "2027-01-27",
+   "kind": "earnings",
+   "title": "MSFT 실적 발표",
+   "ticker": "MSFT",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 4.85
+  },
+  {
+   "d": "2027-01-27",
+   "kind": "earnings",
+   "title": "TSLA 실적 발표",
+   "ticker": "TSLA",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 0.5
+  },
+  {
+   "d": "2027-01-28",
+   "kind": "macro",
+   "title": "GDP",
+   "imp": 3,
+   "et": "08:30",
+   "kst": "2027-01-28 22:30",
+   "source": "BEA",
+   "detail": "GDP (Advance Estimate), 4th Quarter and Year 2026"
+  },
+  {
+   "d": "2027-01-28",
+   "kind": "macro",
+   "title": "개인소득·지출(PCE 물가)",
+   "imp": 3,
+   "et": "08:30",
+   "kst": "2027-01-28 22:30",
+   "source": "BEA",
+   "detail": "Personal Income and Outlays, December 2026"
+  },
+  {
+   "d": "2027-01-28",
+   "kind": "earnings",
+   "title": "AAPL 실적 발표",
+   "ticker": "AAPL",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 2.92
+  },
+  {
+   "d": "2027-01-28",
+   "kind": "earnings",
+   "title": "INTC 실적 발표",
+   "ticker": "INTC",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 0.25
+  },
+  {
+   "d": "2027-02-01",
+   "kind": "earnings",
+   "title": "PLTR 실적 발표",
+   "ticker": "PLTR",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 0.52
+  },
+  {
+   "d": "2027-02-02",
+   "kind": "earnings",
+   "title": "AMD 실적 발표",
+   "ticker": "AMD",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 2.93
+  },
+  {
+   "d": "2027-02-02",
+   "kind": "earnings",
+   "title": "ETN 실적 발표",
+   "ticker": "ETN",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 4.14
+  },
+  {
+   "d": "2027-02-03",
+   "kind": "earnings",
+   "title": "GOOGL 실적 발표",
+   "ticker": "GOOGL",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 3.25
+  },
+  {
+   "d": "2027-02-03",
+   "kind": "earnings",
+   "title": "QCOM 실적 발표",
+   "ticker": "QCOM",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 2.25
+  },
+  {
+   "d": "2027-02-04",
+   "kind": "earnings",
+   "title": "AMZN 실적 발표",
+   "ticker": "AMZN",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 2.49
+  },
+  {
+   "d": "2027-02-09",
+   "kind": "earnings",
+   "title": "SPCX 실적 발표",
+   "ticker": "SPCX",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 0.36
+  }
+ ]
+}

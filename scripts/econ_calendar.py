@@ -1,0 +1,257 @@
+"""다가오는 일정: 미국 주요 경제지표 발표, FOMC, 추적 종목 실적 발표일을 data/calendar.json 에 모은다.
+
+출처 (하나가 실패해도 나머지는 저장하고, 실패는 sources 에 남겨 대시보드 '데이터 상태'에 보인다)
+- 소비자물가(CPI)·생산자물가(PPI)·고용보고서·구인(JOLTS)·고용비용지수:
+  FRED_API_KEY 시크릿이 있으면 FRED 공식 API(발표일 목록), 없으면 BLS 공식 일정(iCal).
+  BLS 사이트는 자동 접근을 막는 경우가 있다(403). 그때는 막힌 채로 두고 '데이터 상태'에 사유를 보인다(우회하지 않는다).
+- BEA 공식 일정(iCal): GDP, 개인소득·지출(PCE 물가)
+- FOMC: 연준이 발표한 회의 일정(아래 FOMC_MEETINGS). 연준이 매년 다음 해 일정을 내면 손으로 갱신한다.
+- 실적 발표일: yfinance (대시보드 추적 종목 + AI 펀드 종목)
+시각은 미국 동부 시간으로 받아 한국 시간으로도 적는다.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "calendar.json"
+ET, KST = ZoneInfo("America/New_York"), ZoneInfo("Asia/Seoul")
+PAST_DAYS, AHEAD_DAYS = 3, 60
+UA = "econ-calendar-bot/1.0 (python-urllib; daily schedule check)"  # 브라우저인 척하지 않는다
+
+BLS_ICS = "https://www.bls.gov/schedule/news_release/bls.ics"
+BEA_PAGE = "https://www.bea.gov/news/schedule/icalendar"
+BEA_ICS_GUESSES = ["https://www.bea.gov/news/schedule/ical", "https://www.bea.gov/news/schedule/icalendar.ics"]
+
+# (제목에 들어 있는 말, 한국어 이름, 중요도 3=시장을 크게 움직임)
+BLS_PICK = [("Consumer Price Index", "소비자물가(CPI)", 3), ("Employment Situation", "고용보고서(비농업 일자리·실업률)", 3),
+            ("Producer Price Index", "생산자물가(PPI)", 2), ("Job Openings and Labor Turnover", "구인·이직(JOLTS)", 2),
+            ("Employment Cost Index", "고용비용지수(ECI)", 2)]
+BEA_PICK = [("Gross Domestic Product", "GDP", 3), ("GDP (", "GDP", 3), ("GDP,", "GDP", 3), ("Personal Income and Outlays", "개인소득·지출(PCE 물가)", 3)]
+SKIP_WORDS = ("State", "County", "Metropolitan", "Puerto Rico", "Territor", "Industry")  # 지역·산업별 GDP 는 뺀다
+
+# 연준 발표 기준 회의 일정 (둘째 날 오후 2시 ET 결정 발표). 2027년은 2026-11-12 수정 발표본.
+# 2027-10-26~27 회의는 정책 전략 논의 전용이라 금리 결정이 없다.
+FOMC_MEETINGS = [
+    ("2026-12-08", "2026-12-09", True),
+    ("2027-01-26", "2027-01-27", True), ("2027-03-16", "2027-03-17", True), ("2027-04-27", "2027-04-28", True),
+    ("2027-06-08", "2027-06-09", True), ("2027-07-27", "2027-07-28", True), ("2027-09-14", "2027-09-15", True),
+    ("2027-10-26", "2027-10-27", False), ("2027-11-16", "2027-11-17", True),
+    ("2028-01-25", "2028-01-26", True),
+]
+FOMC_SOURCE = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+
+# 대시보드 추적 종목(update_market.py) + AI 펀드 종목
+EARNINGS_TICKERS = ["NVDA", "MSFT", "AAPL", "AMZN", "META", "GOOGL", "TSLA", "AVGO", "AMD", "TSM", "MU", "INTC", "QCOM",
+                    "ORCL", "CRM", "PLTR", "NFLX", "GEV", "VRT", "ETN", "BAC", "ANT", "SPCX"]
+
+
+def fetch(url: str) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/calendar,text/html,*/*"})
+    last = None
+    for attempt in range(3):
+        try:
+            return urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+        except Exception as exc:
+            last = exc
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f"{url}: {last}")
+
+
+def _zone(name: str | None):
+    """iCal 의 TZID 가 'US-Eastern' 처럼 표준 이름이 아니면 미국 동부 시간으로 본다(BLS·BEA 는 모두 동부 시간)."""
+    try:
+        return ZoneInfo(name) if name else ET
+    except Exception:
+        return ET
+
+
+def parse_ics(text: str) -> list[dict]:
+    """VEVENT 의 DTSTART·SUMMARY 만 읽는다. 접힌 줄(다음 줄이 공백으로 시작)을 먼저 편다."""
+    text = re.sub(r"\r?\n[ \t]", "", text)
+    out = []
+    for block in text.split("BEGIN:VEVENT")[1:]:
+        ev = {}
+        for line in block.splitlines():
+            key, _, val = line.partition(":")
+            name = key.split(";")[0].upper()
+            if name in ("DTSTART", "SUMMARY"):
+                ev[name] = (key, val.strip())
+        if "DTSTART" in ev and "SUMMARY" in ev:
+            key, val = ev["DTSTART"]
+            tz = re.search(r"TZID=([^;:]+)", key)
+            try:
+                if len(val) == 8:  # 날짜만
+                    when = datetime.strptime(val, "%Y%m%d").replace(tzinfo=ET)
+                    has_time = False
+                elif val.endswith("Z"):
+                    when = datetime.strptime(val, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).astimezone(ET)
+                    has_time = True
+                else:
+                    when = datetime.strptime(val[:15], "%Y%m%dT%H%M%S").replace(tzinfo=_zone(tz.group(1) if tz else None)).astimezone(ET)
+                    has_time = True
+            except Exception:
+                continue
+            out.append({"when": when, "has_time": has_time, "summary": ev["SUMMARY"][1].replace("\\,", ",")})
+    return out
+
+
+def pick(events: list[dict], rules, source: str) -> list[dict]:
+    out = []
+    for ev in events:
+        if any(w.lower() in ev["summary"].lower() for w in SKIP_WORDS):
+            continue
+        for needle, name, imp in rules:
+            if needle.lower() in ev["summary"].lower():
+                out.append(event(ev["when"], ev["has_time"], "macro", name, imp, source=source, detail=ev["summary"]))
+                break
+    return out
+
+
+def event(when_et: datetime, has_time: bool, kind: str, title: str, imp: int, **extra) -> dict:
+    e = {"d": when_et.date().isoformat(), "kind": kind, "title": title, "imp": imp}
+    if has_time:
+        k = when_et.astimezone(KST)
+        e["et"] = when_et.strftime("%H:%M")
+        e["kst"] = k.strftime("%Y-%m-%d %H:%M")
+    e.update({k: v for k, v in extra.items() if v is not None})
+    return e
+
+
+# FRED 발표(release) 번호 → (한국어 이름, 중요도). 발표 시각은 모두 동부 시간 오전 8시 30분.
+FRED_RELEASES = {10: ("소비자물가(CPI)", 3), 50: ("고용보고서(비농업 일자리·실업률)", 3), 46: ("생산자물가(PPI)", 2),
+                 192: ("구인·이직(JOLTS)", 2), 11: ("고용비용지수(ECI)", 2)}
+
+
+def fred_releases(key: str, lo: date, hi: date) -> list[dict]:
+    out = []
+    for rid, (name, imp) in FRED_RELEASES.items():
+        url = (f"https://api.stlouisfed.org/fred/release/dates?release_id={rid}&api_key={key}&file_type=json"
+               f"&include_release_dates_with_no_data=true&realtime_start={lo}&realtime_end={hi}&sort_order=asc&limit=100")
+        try:
+            rows = json.loads(fetch(url)).get("release_dates", [])
+        except Exception as exc:  # 오류 메시지에 키가 섞이지 않게 번호만 남긴다
+            raise RuntimeError(f"FRED release {rid}: {str(exc).replace(key, '***')[:120]}")
+        for r in rows:
+            when = datetime.fromisoformat(r["date"]).replace(hour=8, minute=30, tzinfo=ET)
+            out.append(event(when, True, "macro", name, imp, source="BLS", detail="FRED 발표 일정"))
+        time.sleep(0.6)
+    return out
+
+
+def bls() -> list[dict]:
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:
+        today = datetime.now(ET).date()
+        return fred_releases(key, today - timedelta(days=PAST_DAYS), today + timedelta(days=AHEAD_DAYS))
+    try:
+        return pick(parse_ics(fetch(BLS_ICS)), BLS_PICK, "BLS")
+    except Exception as exc:
+        hint = " (BLS가 자동 접근을 막았습니다. 무료 FRED API 키를 FRED_API_KEY 시크릿으로 넣으면 FRED에서 받습니다)" if "403" in str(exc) else ""
+        raise RuntimeError(f"{exc}{hint}")
+
+
+def bea() -> list[dict]:
+    urls = []
+    try:  # 안내 페이지에 실제 .ics 주소가 있으면 그걸 쓴다
+        page = fetch(BEA_PAGE)
+        urls += [u if u.startswith("http") else "https://www.bea.gov" + u
+                 for u in re.findall(r'href="([^"]+\.ics[^"]*)"', page) + re.findall(r'(webcal://[^"\s<]+)', page)]
+    except Exception as exc:
+        print(f"[calendar] BEA 안내 페이지 실패: {exc}")
+    urls = [u.replace("webcal://", "https://") for u in urls] + BEA_ICS_GUESSES
+    errors = []
+    for u in dict.fromkeys(urls):
+        try:
+            text = fetch(u)
+            if "BEGIN:VCALENDAR" in text:
+                return pick(parse_ics(text), BEA_PICK, "BEA")
+            errors.append(f"{u}: iCal 아님")
+        except Exception as exc:
+            errors.append(str(exc)[:120])
+    raise RuntimeError(" / ".join(errors)[-300:])
+
+
+def fomc() -> list[dict]:
+    out = []
+    for d1, d2, decision in FOMC_MEETINGS:
+        when = datetime.fromisoformat(d2).replace(hour=14, tzinfo=ET)
+        title = "FOMC 금리 결정" if decision else "FOMC 회의 (정책 전략 논의, 금리 결정 없음)"
+        out.append(event(when, decision, "fomc", title, 3 if decision else 1, detail=f"{d1} ~ {d2}", source="연준"))
+    return out
+
+
+def earnings(today: date) -> tuple[list[dict], list[str]]:
+    import yfinance as yf
+
+    out, errors = [], []
+    for t in EARNINGS_TICKERS:
+        try:
+            cal = yf.Ticker(t).calendar or {}
+            dates = cal.get("Earnings Date") or []
+            dates = [d.date() if isinstance(d, datetime) else d for d in dates]
+            future = sorted(d for d in dates if isinstance(d, date) and d >= today - timedelta(days=PAST_DAYS))
+            if future:
+                d = future[0]
+                est = cal.get("Earnings Average")
+                out.append({"d": d.isoformat(), "kind": "earnings", "title": f"{t} 실적 발표", "ticker": t, "imp": 2,
+                            "tentative": len(dates) > 1,  # 날짜가 둘이면 회사가 아직 확정하지 않은 예상 구간
+                            **({"eps_est": round(float(est), 2)} if est is not None else {})})
+        except Exception as exc:
+            errors.append(f"{t}: {str(exc)[:60]}")
+        time.sleep(0.5)
+    return out, errors
+
+
+def main() -> int:
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(ET).date()
+    lo, hi = today - timedelta(days=PAST_DAYS), today + timedelta(days=AHEAD_DAYS)
+    prev = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    events, sources = [], {}
+    for name, fn in (("BLS", bls), ("BEA", bea), ("FOMC", fomc)):
+        try:
+            evs = fn()
+            events += evs
+            # 출처가 공개한 마지막 날짜: 그 뒤 일정은 아직 비어 있을 수 있다
+            sources[name] = {"ok": True, "n": len(evs), "until": max((e["d"] for e in evs), default=None)}
+        except Exception as exc:
+            print(f"[calendar] {name} 실패: {exc}")
+            # 실패하면 지난번에 받은 같은 출처 일정을 그대로 쓴다(일정은 잘 안 바뀐다)
+            kept = [e for e in prev.get("events", []) if e.get("source") == name and e["d"] >= lo.isoformat()]
+            events += kept
+            sources[name] = {"ok": False, "error": str(exc)[:300], "kept": len(kept)}
+    try:
+        evs, errs = earnings(today)
+        events += evs
+        sources["실적(yfinance)"] = {"ok": bool(evs), "n": len(evs), **({"error": "; ".join(errs)[:300]} if errs else {})}
+    except Exception as exc:
+        sources["실적(yfinance)"] = {"ok": False, "error": str(exc)[:300]}
+    future_fomc = [m for m in FOMC_MEETINGS if m[1] >= today.isoformat()]
+    if len(future_fomc) <= 2:
+        sources["FOMC"]["warning"] = "코드에 넣어 둔 FOMC 일정이 거의 끝났습니다. 연준의 다음 해 일정으로 FOMC_MEETINGS 를 갱신하세요."
+    events = [e for e in events if lo.isoformat() <= e["d"] <= hi.isoformat()]
+    seen, uniq = set(), []
+    for e in sorted(events, key=lambda e: (e["d"], e.get("et") or "99", -e["imp"], e["title"])):
+        k = (e["d"], e["title"])
+        if k not in seen:
+            seen.add(k)
+            uniq.append(e)
+    out = {"updated_at_utc": now.strftime("%Y-%m-%d %H:%M UTC"), "today_et": today.isoformat(), "fomc_source": FOMC_SOURCE,
+           "sources": sources, "events": uniq}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"[calendar] 일정 {len(uniq)}개 · " + " · ".join(f"{k} {'ok' if v['ok'] else '실패'}" for k, v in sources.items()))
+    return 0 if any(v["ok"] for v in sources.values()) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

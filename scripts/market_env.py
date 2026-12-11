@@ -173,6 +173,22 @@ def liquidity(d: dict[str, pd.Series]) -> list[dict]:
     return out
 
 
+def policy_range() -> dict | None:
+    """연준 기준금리 목표 범위와 최근 변경 이력. 실효금리(DFF)는 하루 늦게 나오므로 목표 범위를 따로 보여 준다.
+    실패해도 점수 계산에는 영향이 없게 None 을 돌려준다."""
+    try:
+        up, lo = fred("DFEDTARU"), fred("DFEDTARL")
+    except Exception as exc:
+        print(f"[market_env] 목표 범위 실패: {exc}")
+        return None
+    df = pd.concat([lo.rename("lo"), up.rename("up")], axis=1).dropna()
+    chg = df[df["up"].diff().fillna(0) != 0]
+    changes = [{"d": str(d.date()), "lower": float(r.lo), "upper": float(r.up),
+                "bp": round(float((r.up - df["up"].shift(1).loc[d]) * 100))} for d, r in chg.iloc[::-1].head(10).iterrows()]
+    return {"lower": float(df["lo"].iloc[-1]), "upper": float(df["up"].iloc[-1]), "d": str(df.index[-1].date()),
+            "since": changes[0]["d"] if changes else None, "changes": changes}
+
+
 # ---------------------------------------------------------------- 조립
 def build() -> dict:
     d = load_all()
@@ -227,6 +243,7 @@ def build() -> dict:
                     "spx": [round(float(x), 2) if pd.notna(x) else None for x in spx_w]},
         "macro": macro_rows(d),
         "liquidity": liquidity(d),
+        "policy_range": policy_range(),
     }
     return out
 
