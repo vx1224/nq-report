@@ -1,12 +1,12 @@
 {
- "updated_at_utc": "2026-12-11 20:04 UTC",
+ "updated_at_utc": "2026-12-11 20:05 UTC",
  "today_et": "2026-12-11",
  "fomc_source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
  "sources": {
   "BLS": {
    "ok": true,
-   "n": 2,
-   "until": "2026-12-15"
+   "n": 11,
+   "until": "2027-02-05"
   },
   "BEA": {
    "ok": true,
@@ -81,6 +81,46 @@
    "kst": "2026-12-23 22:30",
    "source": "BEA",
    "detail": "Personal Income and Outlays, November 2026"
+  },
+  {
+   "d": "2027-01-05",
+   "kind": "macro",
+   "title": "구인·이직(JOLTS)",
+   "imp": 2,
+   "et": "08:30",
+   "kst": "2027-01-05 22:30",
+   "source": "BLS",
+   "detail": "BLS 발표 일정"
+  },
+  {
+   "d": "2027-01-08",
+   "kind": "macro",
+   "title": "고용보고서(비농업 일자리·실업률)",
+   "imp": 3,
+   "et": "08:30",
+   "kst": "2027-01-08 22:30",
+   "source": "BLS",
+   "detail": "BLS 발표 일정"
+  },
+  {
+   "d": "2027-01-13",
+   "kind": "macro",
+   "title": "소비자물가(CPI)",
+   "imp": 3,
+   "et": "08:30",
+   "kst": "2027-01-13 22:30",
+   "source": "BLS",
+   "detail": "BLS 발표 일정"
+  },
+  {
+   "d": "2027-01-14",
+   "kind": "macro",
+   "title": "생산자물가(PPI)",
+   "imp": 2,
+   "et": "08:30",
+   "kst": "2027-01-14 22:30",
+   "source": "BLS",
+   "detail": "BLS 발표 일정"
   },
   {
    "d": "2027-01-14",
@@ -194,6 +234,16 @@
    "eps_est": 0.25
   },
   {
+   "d": "2027-01-29",
+   "kind": "macro",
+   "title": "고용비용지수(ECI)",
+   "imp": 2,
+   "et": "08:30",
+   "kst": "2027-01-29 22:30",
+   "source": "BLS",
+   "detail": "BLS 발표 일정"
+  },
+  {
    "d": "2027-02-01",
    "kind": "earnings",
    "title": "PLTR 실적 발표",
@@ -201,6 +251,16 @@
    "imp": 2,
    "tentative": false,
    "eps_est": 0.52
+  },
+  {
+   "d": "2027-02-02",
+   "kind": "macro",
+   "title": "구인·이직(JOLTS)",
+   "imp": 2,
+   "et": "08:30",
+   "kst": "2027-02-02 22:30",
+   "source": "BLS",
+   "detail": "BLS 발표 일정"
   },
   {
    "d": "2027-02-02",
@@ -246,6 +306,16 @@
    "imp": 2,
    "tentative": false,
    "eps_est": 2.49
+  },
+  {
+   "d": "2027-02-05",
+   "kind": "macro",
+   "title": "고용보고서(비농업 일자리·실업률)",
+   "imp": 3,
+   "et": "08:30",
+   "kst": "2027-02-05 22:30",
+   "source": "BLS",
+   "detail": "BLS 발표 일정"
   },
   {
    "d": "2027-02-09",
