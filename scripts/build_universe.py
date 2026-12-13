@@ -153,7 +153,14 @@ def main():
         picked[symbol] = item
 
     stocks = list(picked.values())
-    lines = ",\n".join("    " + json.dumps(s, ensure_ascii=False, separators=(",", ":")) for s in stocks)
+    # 원본이 깨지거나 비면 종목이 확 줄어든다 → 덮어쓰지 않고 실패 (사이트·백테스트·AI 점검이 같이 망가지지 않게)
+    try:
+        old = json.loads(OUT_PATH.read_text(encoding="utf-8")).get("count") or 0
+    except (OSError, ValueError):
+        old = 0
+    if len(stocks) < 200 or len(stocks) < old * 0.8:
+        sys.exit(f"종목 수 이상: 새 목록 {len(stocks)}개 (기존 {old}개). universe.json 을 덮어쓰지 않습니다.")
+    lines =",\n".join("    " + json.dumps(s, ensure_ascii=False, separators=(",", ":")) for s in stocks)
     header = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "source": "https://github.com/rreichel3/US-Stock-Symbols (data/symbols)",

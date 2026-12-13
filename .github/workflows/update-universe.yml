@@ -1,0 +1,61 @@
+name: Update Stock Universe
+
+# 종목 목록(시총 500억 달러 이상 미국 보통주) 주간 갱신.
+# rreichel3/US-Stock-Symbols(나스닥 공개 데이터, 매일 갱신)를 받아 data/symbols 를 덮어쓰고 data/universe.json 을 다시 만든다.
+# 받은 파일이 깨졌거나 종목 수가 크게 줄면 build_universe.py 가 실패로 끝나 아무것도 커밋하지 않는다.
+on:
+  schedule:
+    - cron: "17 3 * * 0" # 매주 일요일 (한국 시간 일요일 낮 12시 17분)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-universe
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download symbol lists
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main"
+          tmp="$(mktemp -d)"
+          for ex in nasdaq nyse amex; do
+            for f in "${ex}_full_tickers.json" "${ex}_tickers.json" "${ex}_tickers.txt"; do
+              curl -fsSL --retry 3 "$base/$ex/$f" -o "$tmp/$f"
+            done
+            # JSON 이 깨졌거나 비어 있으면 여기서 멈춘다
+            python -c "import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d, list) and len(d) > 100, len(d)" "$tmp/${ex}_full_tickers.json"
+          done
+          cp "$tmp"/* data/symbols/
+          cat data/symbols/*_tickers.txt | tr -d '\r' | grep -v '^$' | sort -u > data/symbols/us_tickers_merged.txt
+
+      - name: Rebuild universe.json
+        env:
+          PYTHONUTF8: "1"
+        run: python scripts/build_universe.py
+
+      - name: Commit and push result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/symbols data/universe.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update stock universe"
+            for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break || sleep 5; done
+          fi
