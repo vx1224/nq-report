@@ -1,12 +1,12 @@
 {
- "updated_at_utc": "2026-12-12 22:45 UTC",
- "today_et": "2026-12-12",
+ "updated_at_utc": "2026-12-13 22:51 UTC",
+ "today_et": "2026-12-13",
  "fomc_source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
  "sources": {
   "BLS": {
    "ok": true,
-   "n": 11,
-   "until": "2027-02-05"
+   "n": 12,
+   "until": "2027-02-11"
   },
   "BEA": {
    "ok": true,
@@ -24,16 +24,6 @@
   }
  },
  "events": [
-  {
-   "d": "2026-12-09",
-   "kind": "fomc",
-   "title": "FOMC 금리 결정",
-   "imp": 3,
-   "et": "14:00",
-   "kst": "2026-12-10 04:00",
-   "detail": "2026-12-08 ~ 2026-12-09",
-   "source": "연준"
-  },
   {
    "d": "2026-12-10",
    "kind": "macro",
@@ -70,7 +60,7 @@
    "ticker": "MU",
    "imp": 2,
    "tentative": false,
-   "eps_est": 38.29
+   "eps_est": 38.32
   },
   {
    "d": "2026-12-23",
@@ -334,6 +324,16 @@
    "imp": 2,
    "tentative": false,
    "eps_est": 2.29
+  },
+  {
+   "d": "2027-02-11",
+   "kind": "macro",
+   "title": "소비자물가(CPI)",
+   "imp": 3,
+   "et": "08:30",
+   "kst": "2027-02-11 22:30",
+   "source": "BLS",
+   "detail": "BLS 발표 일정"
   }
  ]
 }
