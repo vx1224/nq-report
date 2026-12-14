@@ -275,15 +275,51 @@ async function loadMacro() { S.me = await getJson('data/market_env.json', true);
 async function loadCal() { S.cal = await getJson('data/calendar.json', true); }
 
 /* ---------------------------------------------------------------- 차트 */
+// 차트 봉 간격: TradingView 차트 안쪽 버튼은 바깥에서 알 수 없어서, 위 버튼으로 고른 값을 브라우저에 저장해 종목을 바꿔도 유지한다
+/* 차트 봉 간격 유지: 위젯 안에서 고른 간격을 위젯에 물어서(getSymbolInfo) 기억했다가,
+   다른 종목을 열거나 새로 고칠 때 그 간격으로 다시 띄운다. */
+const TV_INT_RE = /^(\d+[SH]?|\d*[DWM])$/;
+function normInterval(v) {
+  if (v == null) return null;
+  v = String(v).trim().toUpperCase().replace(/^1([DWM])$/, '$1');
+  return TV_INT_RE.test(v) ? v : null;
+}
+function tvInterval() {
+  if (S.tvInt) return S.tvInt;
+  let v = null;
+  try { v = localStorage.getItem('tvInterval'); } catch (e) { /* 저장소를 못 쓰는 브라우저 */ }
+  return normInterval(v) || 'D';
+}
+function saveInterval(v) {
+  v = normInterval(v); if (!v) return;
+  S.tvInt = v;
+  try { localStorage.setItem('tvInterval', v); } catch (e) { /* 이번 화면에서만 유지 */ }
+}
+// 떠 있는 위젯에 현재 간격을 물어 저장. 답이 없으면(로딩 중·오류) waitMs 뒤에 그냥 진행.
+function syncInterval(done, waitMs = 400) {
+  let fin = false; const end = () => { if (!fin) { fin = true; done && done(); } };
+  const w = S.tvW;
+  if (w && w.tvOk && w.id && document.getElementById(w.id)) {  // 차트가 다 뜬 뒤에만 물어본다
+    try { w.getSymbolInfo(info => { if (info) saveInterval(info.interval); end(); }); } catch (e) { /* 아직 준비 안 됨 */ }
+  }
+  setTimeout(end, w && w.tvOk ? waitMs : 0);
+}
+setInterval(() => { if (S.tvW && !document.hidden) syncInterval(null); }, 3000);
+addEventListener('pagehide', () => syncInterval(null));
 function drawChart() {
   const box = $('#tv'); if (!box || !S.sel) return;
-  const u = byTicker()[S.sel];
-  const symbol = u ? `${EX[u.ex] || 'NASDAQ'}:${u.s}` : S.sel;
-  box.innerHTML = '';
-  if (typeof TradingView === 'undefined' || !TradingView.widget) { box.innerHTML = '<div class="empty">차트 스크립트를 불러오지 못했습니다.</div>'; return; }
-  try {
-    new TradingView.widget({ autosize: true, symbol, interval: 'D', timezone: 'Asia/Seoul', theme: 'dark', style: '1', locale: 'kr', enable_publishing: false, allow_symbol_change: true, container_id: 'tv', backgroundColor: '#1b1b1f' });
-  } catch (e) { box.innerHTML = '<div class="empty">차트를 표시할 수 없습니다.</div>'; }
+  const seq = S.tvSeq = (S.tvSeq || 0) + 1;
+  syncInterval(() => {
+    if (seq !== S.tvSeq) return;  // 그사이 다른 종목을 또 눌렀으면 마지막 것만 그린다
+    const u = byTicker()[S.sel];
+    const symbol = u ? `${EX[u.ex] || 'NASDAQ'}:${u.s}` : S.sel;
+    box.innerHTML = ''; S.tvW = null;
+    if (typeof TradingView === 'undefined' || !TradingView.widget) { box.innerHTML = '<div class="empty">차트 스크립트를 불러오지 못했습니다.</div>'; return; }
+    try {
+      S.tvW = new TradingView.widget({ autosize: true, symbol, interval: tvInterval(), timezone: 'Asia/Seoul', theme: 'dark', style: '1', locale: 'kr', enable_publishing: false, allow_symbol_change: true, container_id: 'tv', backgroundColor: '#1b1b1f' });
+      if (S.tvW.ready) S.tvW.ready(function () { this.tvOk = true; });
+    } catch (e) { box.innerHTML = '<div class="empty">차트를 표시할 수 없습니다.</div>'; }
+  });
 }
 
 /* ---------------------------------------------------------------- AI 시황 요약 */
