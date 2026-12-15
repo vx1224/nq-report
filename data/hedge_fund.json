@@ -1,5 +1,5 @@
 {
- "updated_at_utc": "2026-12-15 00:24:17 UTC",
+ "updated_at_utc": "2026-12-15 23:55:09 UTC",
  "status": "ok",
  "last_error": null,
  "engine": "yfinance + Gemini (virattt/ai-hedge-fund 방식)",
@@ -60,7 +60,7 @@
  "created": "2026-12-05",
  "halted": null,
  "llm_model": "gemini-3.6-flash",
- "sessions": 7,
+ "sessions": 8,
  "nav_history": [
   {
    "d": "2026-12-04",
@@ -96,6 +96,11 @@
    "d": "2026-12-14",
    "nav": 99558.32,
    "bench": 631.8
+  },
+  {
+   "d": "2026-12-15",
+   "nav": 99026.14,
+   "bench": 626.53
   }
  ],
  "decision": {
@@ -2365,31 +2370,148 @@
    }
   ]
  },
- "pending": {
-  "as_of": "2026-12-14",
-  "final_weights": {
-   "TSM": 0.1158,
-   "AVGO": 0.0824,
-   "GEV": 0.077,
-   "NVDA": 0.0693,
-   "NFLX": 0.0656,
-   "META": 0.0525,
-   "CRM": 0.0492,
-   "VRT": 0.0426,
-   "SPCX": 0.0361,
-   "MU": 0.0349,
-   "MSFT": 0.0281,
-   "GOOGL": -0.0215,
-   "QCOM": 0.0181,
-   "PLTR": 0.0123,
-   "INTC": 0.0113,
-   "TSLA": 0.0106,
-   "AMZN": -0.0092,
-   "AAPL": 0.0087,
-   "ETN": -0.0072
-  }
- },
+ "pending": null,
  "trades": [
+  {
+   "d": "2026-12-15",
+   "t": "VRT",
+   "side": "buy",
+   "qty": 4,
+   "price": 168.3
+  },
+  {
+   "d": "2026-12-15",
+   "t": "TSM",
+   "side": "buy",
+   "qty": 10,
+   "price": 317.57
+  },
+  {
+   "d": "2026-12-15",
+   "t": "TSLA",
+   "side": "sell",
+   "qty": 1,
+   "price": 366.0
+  },
+  {
+   "d": "2026-12-15",
+   "t": "SPCX",
+   "side": "buy",
+   "qty": 9,
+   "price": 149.32
+  },
+  {
+   "d": "2026-12-15",
+   "t": "QCOM",
+   "side": "sell",
+   "qty": 3,
+   "price": 145.91
+  },
+  {
+   "d": "2026-12-15",
+   "t": "NVDA",
+   "side": "sell",
+   "qty": 4,
+   "price": 119.16
+  },
+  {
+   "d": "2026-12-15",
+   "t": "NFLX",
+   "side": "buy",
+   "qty": 19,
+   "price": 58.6
+  },
+  {
+   "d": "2026-12-15",
+   "t": "MU",
+   "side": "sell",
+   "qty": 7,
+   "price": 742.89
+  },
+  {
+   "d": "2026-12-15",
+   "t": "MSFT",
+   "side": "buy",
+   "qty": 3,
+   "price": 422.49
+  },
+  {
+   "d": "2026-12-15",
+   "t": "META",
+   "side": "sell",
+   "qty": 2,
+   "price": 657.39
+  },
+  {
+   "d": "2026-12-15",
+   "t": "INTC",
+   "side": "buy",
+   "qty": 2,
+   "price": 51.35
+  },
+  {
+   "d": "2026-12-15",
+   "t": "GOOGL",
+   "side": "buy",
+   "qty": 6,
+   "price": 262.7
+  },
+  {
+   "d": "2026-12-15",
+   "t": "GEV",
+   "side": "buy",
+   "qty": 2,
+   "price": 706.51
+  },
+  {
+   "d": "2026-12-15",
+   "t": "ETN",
+   "side": "sell",
+   "qty": 2,
+   "price": 306.19
+  },
+  {
+   "d": "2026-12-15",
+   "t": "CRM",
+   "side": "buy",
+   "qty": 4,
+   "price": 161.18
+  },
+  {
+   "d": "2026-12-15",
+   "t": "BAC",
+   "side": "sell",
+   "qty": 17,
+   "price": 44.19
+  },
+  {
+   "d": "2026-12-15",
+   "t": "AVGO",
+   "side": "buy",
+   "qty": 6,
+   "price": 350.12
+  },
+  {
+   "d": "2026-12-15",
+   "t": "AMZN",
+   "side": "sell",
+   "qty": 3,
+   "price": 250.74
+  },
+  {
+   "d": "2026-12-15",
+   "t": "AMD",
+   "side": "sell",
+   "qty": 1,
+   "price": 415.58
+  },
+  {
+   "d": "2026-12-15",
+   "t": "AAPL",
+   "side": "sell",
+   "qty": 2,
+   "price": 327.52
+  },
   {
    "d": "2026-12-08",
    "t": "VRT",
@@ -2525,147 +2647,147 @@
   }
  ],
  "summary": {
-  "session": "2026-12-14",
-  "nav": 99558.32,
-  "cash": 37278.87,
-  "return_pct": -0.442,
-  "bench_return_pct": -3.455,
+  "session": "2026-12-15",
+  "nav": 99026.14,
+  "cash": 34849.57,
+  "return_pct": -0.974,
+  "bench_return_pct": -4.26,
   "since": "2026-12-04"
  },
  "positions": [
   {
    "t": "TSM",
-   "shares": 26,
-   "mark": 323.2,
-   "value": 8403.2,
-   "weight_pct": 8.44
-  },
-  {
-   "t": "MU",
-   "shares": 11,
-   "mark": 739.65,
-   "value": 8136.15,
-   "weight_pct": 8.17
-  },
-  {
-   "t": "NVDA",
-   "shares": 61,
-   "mark": 123.62,
-   "value": 7540.82,
-   "weight_pct": 7.57
-  },
-  {
-   "t": "META",
-   "shares": 9,
-   "mark": 659.14,
-   "value": 5932.26,
-   "weight_pct": 5.96
+   "shares": 36,
+   "mark": 317.41,
+   "value": 11426.76,
+   "weight_pct": 11.54
   },
   {
    "t": "AVGO",
-   "shares": 17,
-   "mark": 348.12,
-   "value": 5918.04,
-   "weight_pct": 5.94
+   "shares": 23,
+   "mark": 349.95,
+   "value": 8048.85,
+   "weight_pct": 8.13
   },
   {
    "t": "GEV",
-   "shares": 8,
-   "mark": 703.58,
-   "value": 5628.64,
-   "weight_pct": 5.65
+   "shares": 10,
+   "mark": 706.16,
+   "value": 7061.6,
+   "weight_pct": 7.13
+  },
+  {
+   "t": "NVDA",
+   "shares": 57,
+   "mark": 119.22,
+   "value": 6795.54,
+   "weight_pct": 6.86
   },
   {
    "t": "NFLX",
-   "shares": 91,
-   "mark": 59.41,
-   "value": 5406.31,
-   "weight_pct": 5.43
+   "shares": 110,
+   "mark": 58.57,
+   "value": 6442.7,
+   "weight_pct": 6.51
   },
   {
    "t": "CRM",
-   "shares": 26,
-   "mark": 164.5,
-   "value": 4277.0,
-   "weight_pct": 4.3
+   "shares": 30,
+   "mark": 161.1,
+   "value": 4833.0,
+   "weight_pct": 4.88
   },
   {
-   "t": "GOOGL",
-   "shares": -14,
-   "mark": 266.59,
-   "value": -3732.26,
-   "weight_pct": -3.75
+   "t": "META",
+   "shares": 7,
+   "mark": 657.72,
+   "value": 4604.04,
+   "weight_pct": 4.65
   },
   {
    "t": "VRT",
-   "shares": 21,
-   "mark": 170.58,
-   "value": 3582.18,
-   "weight_pct": 3.6
-  },
-  {
-   "t": "QCOM",
-   "shares": 15,
-   "mark": 148.35,
-   "value": 2225.25,
-   "weight_pct": 2.24
+   "shares": 25,
+   "mark": 168.22,
+   "value": 4205.5,
+   "weight_pct": 4.25
   },
   {
    "t": "SPCX",
-   "shares": 14,
-   "mark": 146.95,
-   "value": 2057.3,
-   "weight_pct": 2.07
+   "shares": 23,
+   "mark": 149.25,
+   "value": 3432.75,
+   "weight_pct": 3.47
   },
   {
-   "t": "AAPL",
+   "t": "MU",
    "shares": 4,
-   "mark": 332.67,
-   "value": 1330.68,
-   "weight_pct": 1.34
+   "mark": 743.26,
+   "value": 2973.04,
+   "weight_pct": 3.0
   },
   {
    "t": "MSFT",
-   "shares": 3,
-   "mark": 428.19,
-   "value": 1284.57,
-   "weight_pct": 1.29
+   "shares": 6,
+   "mark": 422.28,
+   "value": 2533.68,
+   "weight_pct": 2.56
   },
   {
-   "t": "TSLA",
-   "shares": 3,
-   "mark": 362.57,
-   "value": 1087.71,
+   "t": "GOOGL",
+   "shares": -8,
+   "mark": 262.57,
+   "value": -2100.56,
+   "weight_pct": -2.12
+  },
+  {
+   "t": "QCOM",
+   "shares": 12,
+   "mark": 145.98,
+   "value": 1751.76,
+   "weight_pct": 1.77
+  },
+  {
+   "t": "INTC",
+   "shares": 21,
+   "mark": 51.32,
+   "value": 1077.72,
    "weight_pct": 1.09
   },
   {
    "t": "PLTR",
    "shares": 6,
-   "mark": 175.89,
-   "value": 1055.34,
-   "weight_pct": 1.06
+   "mark": 177.96,
+   "value": 1067.76,
+   "weight_pct": 1.08
   },
   {
-   "t": "INTC",
-   "shares": 19,
-   "mark": 51.86,
-   "value": 985.34,
-   "weight_pct": 0.99
+   "t": "AMZN",
+   "shares": -3,
+   "mark": 250.87,
+   "value": -752.61,
+   "weight_pct": -0.76
   },
   {
-   "t": "BAC",
-   "shares": 17,
-   "mark": 44.26,
-   "value": 752.42,
-   "weight_pct": 0.76
+   "t": "TSLA",
+   "shares": 2,
+   "mark": 366.18,
+   "value": 732.36,
+   "weight_pct": 0.74
   },
   {
-   "t": "AMD",
-   "shares": 1,
-   "mark": 408.5,
-   "value": 408.5,
-   "weight_pct": 0.41
+   "t": "AAPL",
+   "shares": 2,
+   "mark": 327.68,
+   "value": 655.36,
+   "weight_pct": 0.66
+  },
+  {
+   "t": "ETN",
+   "shares": -2,
+   "mark": 306.34,
+   "value": -612.68,
+   "weight_pct": -0.62
   }
  ],
- "last_success_utc": "2026-12-15 00:24:17 UTC"
+ "last_success_utc": "2026-12-15 23:55:09 UTC"
 }
