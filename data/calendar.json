@@ -1,6 +1,6 @@
 {
- "updated_at_utc": "2026-12-14 22:58 UTC",
- "today_et": "2026-12-14",
+ "updated_at_utc": "2026-12-15 22:56 UTC",
+ "today_et": "2026-12-15",
  "fomc_source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
  "sources": {
   "BLS": {
@@ -24,15 +24,6 @@
   }
  },
  "events": [
-  {
-   "d": "2026-12-14",
-   "kind": "earnings",
-   "title": "ORCL 실적 발표",
-   "ticker": "ORCL",
-   "imp": 2,
-   "tentative": false,
-   "eps_est": 1.89
-  },
   {
    "d": "2026-12-15",
    "kind": "macro",
