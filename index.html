@@ -1872,6 +1872,9 @@ function editStockTheme(ticker) {
           </div>
         </div>
 
+        <!-- 거장 에이전트 의견 (AI 펀드 스코어 데이터, 위 기술적 점수와 별개) -->
+        <div id="agent-card"></div>
+
         <!-- 인터랙티브 AI 가중치 커스터마이저 -->
         <div class="p-3.5 rounded-xl bg-blue-950/20 border border-blue-500/20 space-y-2.5">
           <div class="flex items-center justify-between">
@@ -2063,6 +2066,44 @@ function editStockTheme(ticker) {
 </div>
       `;
       renderTradingViewChart(stock.ticker);
+      renderAgentCard(stock.ticker);
+    }
+
+    // AI 펀드 스코어(dashboard.html#aihf)와 같은 데이터. 상세 패널을 처음 열 때 한 번만 받는다.
+    const AGENT_NAMES = { buffett: '워런 버핏', munger: '찰리 멍거', graham: '벤저민 그레이엄', lynch: '피터 린치', druckenmiller: '스탠리 드러켄밀러' };
+    let agentDataPromise = null;
+    function loadAgentData() {
+      const get = (u) => fetch(`./data/${u}?t=${Math.floor(Date.now() / 3600000)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      agentDataPromise = agentDataPromise || Promise.all([get('hedge_fund.json'), get('hf_checks.json')]);
+      return agentDataPromise;
+    }
+    async function renderAgentCard(ticker) {
+      const [fund, checks] = await loadAgentData();
+      const el = document.getElementById('agent-card');
+      if (!el || ticker !== (stocksData.find((s) => s.ticker === selectedTicker) || stocksData[0]).ticker) return;
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+      const dec = fund && fund.decision;
+      const t = String(ticker).replace(/\./g, '-');
+      let sigs = dec && dec.signals.filter((s) => s.t === t), basis = '';
+      if (sigs && sigs.length) basis = `${dec.as_of} 장 마감 기준 · 펀드 운용 종목`;
+      else {
+        const c = checks && checks.checks && checks.checks[t];
+        sigs = c && c.signals;
+        if (sigs && sigs.length) basis = `${c.as_of} 장 마감 기준 · 개별 점검`;
+      }
+      const head = `<div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-violet-300">거장 에이전트 의견</span><a href="dashboard.html#aihf" class="text-[11px] text-gray-400 hover:text-white underline">자세히 보기 →</a></div>`;
+      const box = (inner) => `<div class="p-3.5 rounded-xl bg-violet-950/20 border border-violet-500/20">${head}${inner}<p class="text-[10px] text-gray-500 mt-2">AI(Gemini)가 거장 5명의 투자 원칙으로 판단한 의견입니다. 위 기술적 점수와 따로 계산하며 투자권유가 아닙니다.</p></div>`;
+      if (!sigs || !sigs.length) { el.innerHTML = box('<div class="text-xs text-gray-400">아직 점검 전입니다. 시총 500억 달러 이상 종목은 평일마다 자동 점검되니 며칠 안에 나옵니다.</div>'); return; }
+      const legends = sigs.filter((s) => s.strategy === 'legends' && !s.abstained);
+      const cnt = (k) => legends.filter((s) => s.signal === k).length;
+      const avg = legends.length ? legends.reduce((a, s) => a + (s.value || 0), 0) / legends.length : null;
+      const pead = sigs.find((s) => s.agent === 'pead');
+      const tone = { bullish: ['매수', 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30'], neutral: ['중립', 'text-gray-300 bg-gray-700/40 border-gray-600'], bearish: ['매도', 'text-rose-300 bg-rose-500/15 border-rose-500/30'] };
+      const rows = legends.map((s) => `<div class="flex items-center gap-2 text-xs py-1"><span class="w-24 sm:w-28 shrink-0 text-gray-200">${AGENT_NAMES[s.agent] || esc(s.agent)}</span><span class="shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded-md border text-[10px] font-semibold ${tone[s.signal][1]}">${tone[s.signal][0]}</span><span class="text-[10px] text-gray-500 w-12 shrink-0">확신 ${s.confidence ?? '-'}</span><span class="text-gray-400 truncate">${esc(s.summary || '')}</span></div>`).join('');
+      el.innerHTML = box(`
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs mb-1.5"><span class="text-emerald-300 font-semibold">매수 ${cnt('bullish')}</span><span class="text-gray-300">중립 ${cnt('neutral')}</span><span class="text-rose-300 font-semibold">매도 ${cnt('bearish')}</span><span class="text-gray-400">평균 확신도 ${avg == null ? '-' : (avg >= 0 ? '+' : '') + avg.toFixed(2)}</span><span class="text-[10px] text-gray-500 ml-auto">${esc(basis)}</span></div>
+        ${rows}
+        ${pead ? `<div class="text-[11px] text-gray-400 mt-1.5 pt-1.5 border-t border-gray-800">실적 모멘텀(PEAD): ${esc(pead.reasoning || '신호 없음')}</div>` : ''}`);
     }
 
     // ==========================================
