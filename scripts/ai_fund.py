@@ -55,8 +55,11 @@ PEAD_WINDOW_DAYS = 60           # 실적 발표 후 이 기간 안에서만 PEAD
 API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 KEY_ENV = "GEMINI_API_KEY"
 # gemini-2.5-flash / 2.5-flash-lite 는 새 사용자에게 404(사용 중단). 3.6-flash 는 자주 503(과부하) → 기다렸다 재시도
+# 무료 한도: 3.6-flash 하루 20회·분당 5회, 3.5-flash-lite 하루 500회·분당 15회 (AI Studio 기준, 2026-12)
+# → 3.6-flash 는 실제 펀드 매매 판단(decide)에만 쓰고, 종목 점검·뉴스 번역 등 나머지는 lite 먼저
 DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite"]
-CALL_GAP_SEC = 5                # 무료 등급 분당 호출 제한 여유
+LITE_FIRST = ["gemini-3.5-flash-lite", "gemini-3.6-flash"]
+CALL_GAP_SEC = 12               # 3.6-flash 분당 5회 한도 안쪽
 # 실행 시간 예산(분). 넘기면 남은 종목은 AI 호출 없이 보류하고 그때까지의 결과를 저장한다.
 # 워크플로 timeout-minutes 보다 작게 둬야 강제 종료로 결과를 통째로 잃지 않는다.
 TIME_BUDGET_SEC = float(os.environ.get("HF_TIME_BUDGET_MIN") or 40) * 60
@@ -543,7 +546,7 @@ def run_check(tickers: list[str]) -> int:
         print("[ai_fund] 점검할 티커가 없습니다.")
         return 1
     token = os.environ.get(KEY_ENV, "").strip() or None
-    models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
+    models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or LITE_FIRST
     closes = download_closes(tickers)
     data = load_json(CHECK_PATH) or {"checks": {}}
     done = 0
