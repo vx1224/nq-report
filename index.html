@@ -1349,7 +1349,7 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
               </div>
 
               <div class="pt-2.5 border-t border-gray-800/80 text-xs">
-                <span class="text-gray-400 font-semibold">대응 전략: </span>
+                <span class="text-gray-400 font-semibold">${card.strategyLabel || '대응 전략'}: </span>
                 <span class="text-gray-200">${card.strategy}</span>
               </div>
             </div>
@@ -2334,7 +2334,7 @@ function editStockTheme(ticker) {
           const c = o[h], d = dir[c.direction] || dir.mixed;
           return {
             horizon: titles[h], directionLabel: esc(c.label), directionSub: d[2], directionArrow: d[1], badgeType: d[0],
-            catalysts: (c.catalysts || []).map(esc), strategy: esc(c.strategy)
+            catalysts: (c.catalysts || []).map(esc), strategy: esc(c.strategy), strategyLabel: '지켜볼 것'
           };
         });
         renderHorizonCards();

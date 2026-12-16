@@ -258,8 +258,13 @@ def build_outlook_facts(market: dict, env: dict, calendar: dict, summary_facts: 
     for key, label in {**INDEX_LABEL, "nasdaq_futures": "나스닥 100 선물", "sp500_futures": "S&P 500 선물"}.items():
         i = market.get("indices", {}).get(key)
         if i and i.get("price") is not None:
-            idx[label] = {"값": r2(i["price"]), "등락률%": r2(i.get("change_pct")), "20일선": r2(i.get("ma20")),
-                          "60일선": r2(i.get("ma60")), "120일선": r2(i.get("ma120")), "RSI14": r2(i.get("rsi14"))}
+            # 이동평균은 원값 대신 '몇 % 위/아래'로 넘긴다 (읽는 사람이 바로 이해하도록)
+            gap = lambda ma: r2((i["price"] / ma - 1) * 100) if ma else None
+            rsi = i.get("rsi14")
+            idx[label] = {"현재": r2(i["price"]), "하루변화%": r2(i.get("change_pct")),
+                          "1개월평균(20일선)대비%": gap(i.get("ma20")), "3개월평균(60일선)대비%": gap(i.get("ma60")),
+                          "6개월평균(120일선)대비%": gap(i.get("ma120")),
+                          "과열도": None if rsi is None else "많이 떨어진 상태(과매도)" if rsi <= 30 else "과열" if rsi >= 70 else "보통"}
     sc = env.get("score") or {}
     fg = env.get("fear_greed") or {}
     pr = env.get("policy_range") or {}
@@ -271,11 +276,14 @@ def build_outlook_facts(market: dict, env: dict, calendar: dict, summary_facts: 
         "지수(이동평균·RSI 포함)": idx,
         "테마별_등락률": [{k: t[k] for k in ("테마", "1일등락률%", "1주등락률%")}
                        for t in summary_facts.get("테마별_시총가중_등락률(1일 높은 순)", [])],
-        "시장환경점수(0~100, 높을수록 우호적)": {"현재": sc.get("now"), "판정": sc.get("label"), "방향": sc.get("direction"),
-                                     "4주변화": sc.get("d4w"),
-                                     "분야별": [{"분야": c["name"], "점수": c["score"], "4주변화": c["d4w"]} for c in env.get("categories", [])]},
-        "공포탐욕지수": {"점수": fg.get("score"), "판정": fg.get("label"), "1개월전": fg.get("m1")},
-        "기준금리(%)": {"하단": pr.get("lower"), "상단": pr.get("upper"), "변경일": pr.get("since")},
+        # 내부 점수 숫자는 빼고 말로만 준다 (점수 이름을 그대로 옮겨 쓰면 독자가 모른다)
+        "경제·금융_여건": {"종합": sc.get("label"), "최근_한달_흐름": sc.get("direction"),
+                       "분야별": [{"분야": c["name"],
+                                "상태": "주식에 부담" if c["score"] < 35 else "주식에 우호적" if c["score"] > 65 else "중립",
+                                "최근_한달": "좋아짐" if c["d4w"] > 2 else "나빠짐" if c["d4w"] < -2 else "비슷"}
+                               for c in env.get("categories", [])]},
+        "공포탐욕지수(0~100)": {"현재": fg.get("score"), "판정": fg.get("label"), "1개월전": fg.get("m1")},
+        "미국_기준금리(%)": {"범위_아래": pr.get("lower"), "범위_위": pr.get("upper"), "최근변경일": pr.get("since")},
         "국채금리(%)": [{"이름": m["name"], "현재": m["cur"], "1주전": m["prev"]} for m in env.get("macro", []) if m.get("kind") == "rate"],
         "다가오는_주요일정": events,
     }
@@ -285,12 +293,22 @@ OUTLOOK_PROMPT = """너는 한국 개인투자자를 위한 미국 증시(나스
 규칙:
 1. 사용자가 준 JSON 데이터에 있는 숫자만 쓴다. 값 그대로 복사한다. 계산·반올림·새 숫자 금지.
 2. 목표 지수, 목표가, 기대수익률, 확률·확신도 같은 예측 숫자는 절대 쓰지 않는다.
-3. 근거는 데이터에 있는 사실만 쓴다 (이동평균 대비 위치, RSI, VIX, 금리, 시장환경점수, 공포탐욕지수, 테마 흐름, 다가오는 일정). 뉴스나 실적 내용을 지어내지 않는다.
-4. short=1주~1개월(가격·변동성·일정 위주), mid=3개월~1년(금리·시장환경 분야별 점수 위주), long=1년 이상(구조적 흐름, 숫자는 최소한).
-5. direction 은 up, mixed, down 중 하나. 데이터가 엇갈리면 mixed.
-6. 매수·매도 권유 대신 "확인할 조건"을 strategy 에 쓴다. 한국어, 짧게.
-7. 아래 JSON 형식으로만 답한다.
+3. 근거는 데이터에 있는 사실만 쓴다. 뉴스나 실적 내용을 지어내지 않는다.
+4. 주식을 막 시작한 사람도 한 번에 알아듣게 쓴다.
+   - 데이터의 항목 이름(하루변화%, 대비%, 경제·금융_여건, 과열도 등)을 그대로 옮기지 말고 일상어로 풀어 쓴다.
+   - 근거 하나는 "사실 → 그래서 무슨 뜻" 한 문장, 30자 안팎. 숫자는 근거당 최대 1개.
+   - 지수 원래 값(예: 6984.58)보다 "1개월 평균보다 3.5% 아래"처럼 % 거리를 쓴다.
+   - 좋은 예: "VIX 24.4, 불안 구간(20 이상) → 흔들림 큼", "나스닥 100, 1개월 평균보다 2.7% 아래 → 단기 약세", "물가 부담 큼 → 금리 인하 기대 낮음"
+   - 나쁜 예: "시장환경점수 방향 개선 중", "등락률% 2.22", "기준금리 하단 4.0 및 상단 4.25"
+5. short=1주~1개월(가격·변동성·다가오는 일정), mid=3개월~1년(금리·물가·성장 여건), long=1년 이상(큰 흐름, 숫자는 최소한).
+6. direction 은 up, mixed, down 중 하나. 데이터가 엇갈리면 mixed.
+7. 매수·매도 권유 대신 "앞으로 지켜볼 것"을 strategy 에 쉬운 말로 쓴다 (예: "VIX가 20 아래로 내려오는지").
+8. 아래 JSON 형식으로만 답한다.
 {"short": {"direction": "mixed", "label": "한 줄 판단(20자 안팎)", "catalysts": ["근거1", "근거2", "근거3"], "strategy": "확인할 조건 한 줄"}, "mid": {...같은 형식}, "long": {...같은 형식}}"""
+
+
+# 데이터 키 이름이 그대로 새어 나온 흔적 (독자가 모르는 말)
+JARGON = ["등락률", "변화%", "대비%", "시장환경점수", "경제·금융_여건", "과열도", "하단", "상단", "_"]
 
 
 def verify_outlook(o: dict, facts: dict) -> list[str]:
@@ -310,6 +328,10 @@ def verify_outlook(o: dict, facts: dict) -> list[str]:
             if not isinstance(c.get(k), str) or not c[k].strip():
                 problems.append(f"{h}.{k} 가 비어 있음")
         texts += [c.get("label") or "", c.get("strategy") or ""] + cats
+    text = " ".join(t for t in texts if isinstance(t, str))
+    for w in JARGON:
+        if w in text:
+            problems.append(f"데이터 항목 이름 '{w}' 을 그대로 씀 → 쉬운 말로 풀어 쓸 것")
     return check_text(" ".join(t for t in texts if isinstance(t, str)), facts, problems)
 
 
