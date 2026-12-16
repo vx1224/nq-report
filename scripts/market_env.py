@@ -30,7 +30,7 @@ START = "1990-01-01"
 FRED_IDS = ["DFF", "DGS2", "DGS6MO", "DGS10", "DGS30", "CPILFESL", "PCEPILFE", "UNRATE", "ICSA", "CFNAI",
             "BAA10Y", "NFCI", "VIXCLS", "T10Y2Y", "DFII10", "T10YIE", "BAMLH0A0HYM2", "SOFR", "IORB",
             "RRPONTSYD", "WRESBAL", "WTREGEN"]
-YF_IDS = {"^GSPC": "spx", "^VIX": "vix", "^MOVE": "move", "BZ=F": "brent", "CL=F": "wti", "GC=F": "gold", "HG=F": "copper"}
+YF_IDS = {"^GSPC": "spx", "^VIX": "vix", "^MOVE": "move", "BZ=F": "brent", "CL=F": "wti", "GC=F": "gold", "HG=F": "copper", "TLT": "tlt"}
 
 CATS = [("policy", "통화정책·금리"), ("inflation", "물가"), ("growth", "성장·고용"), ("credit", "신용·금융여건"), ("equity", "주가·변동성")]
 
@@ -55,18 +55,38 @@ def fred(series_id: str) -> pd.Series:
 FG_LABELS = [(25, "극단적 공포"), (45, "공포"), (55, "중립"), (75, "탐욕"), (101, "극단적 탐욕")]
 
 
+def breadth_parts(c: pd.DataFrame | None):
+    """대형주 100개 종가로 CNN 의 '주가 강도'(52주 신고가 − 신저가)와 '주가 폭'(맥클렐런 합산지수) 근사.
+    shortcut: CNN 은 NYSE 전 종목·거래량 기준, 여기는 시가총액 상위 100개·종목 수 기준."""
+    if c is None or c.shape[1] < 30:
+        return None
+    c = c.dropna(axis=1, thresh=int(len(c) * 0.8))
+    n = c.notna().sum(axis=1).replace(0, np.nan)
+    hi = (c >= c.rolling(252, min_periods=200).max()).sum(axis=1)
+    lo = (c <= c.rolling(252, min_periods=200).min()).sum(axis=1)
+    strength = ((hi - lo) / n).rolling(5).mean().iloc[200:]  # 처음 200일은 52주 고저를 아직 못 셈
+    ch = c.diff()
+    net = ((ch > 0).sum(axis=1) - (ch < 0).sum(axis=1)) / n
+    breadth = (net.ewm(span=19).mean() - net.ewm(span=39).mean()).cumsum()
+    return strength, breadth
+
+
 def fear_greed(d: dict[str, pd.Series]):
-    """공포·탐욕 지수(자체 계산, CNN 방식 참고). 5개 지표를 최근 1년(252거래일) 안 순위(0~100)로 매겨 평균한다.
-    50 = 최근 1년 평소. (정크본드 스프레드는 FRED 가 최근 3년치만 줘서 2년 창은 1년 전 값을 못 만든다) 실패하면 None → 화면에서 카드만 빠진다."""
+    """공포·탐욕 지수(자체 계산, CNN 7개 지표 중 6개를 공개 데이터로 근사). 각 지표를 최근 1년(252거래일) 안 순위(0~100)로 매겨 평균한다.
+    50 = 최근 1년 평소. CNN 의 풋/콜 비율은 무료로 받을 곳이 없어 뺐다. 실패하면 None → 화면에서 카드만 빠진다."""
     try:
         spx = d["spx"]
         on = lambda s: s.reindex(spx.index.union(s.index)).ffill().reindex(spx.index)
-        vix, gold, hy = on(d["vix"]), on(d["gold"]), on(d["BAMLH0A0HYM2"])
+        vix, hy = on(d["vix"]), on(d["BAMLH0A0HYM2"])
+        safe = on(d["tlt"]) if not d.get("tlt", pd.Series(dtype=float)).empty else on(d["gold"])  # CNN: 주식 vs 국채
+        bp = breadth_parts(d.get("breadth"))
+        strength = ("주가 강도(신고가−신저가)", on(bp[0]), True) if bp else ("52주 고점 거리", spx / spx.rolling(252).max() - 1, True)
         parts = [("주가 모멘텀", spx / spx.rolling(125).mean() - 1, True),        # S&P 500 vs 125일 평균
-                 ("52주 고점 거리", spx / spx.rolling(252).max() - 1, True),
+                 strength,
+                 *([("주가 폭(맥클렐런)", on(bp[1]), True)] if bp else []),
                  ("변동성(VIX)", vix / vix.rolling(50).mean(), False),           # VIX vs 50일 평균
                  ("정크본드 스프레드", hy, False),
-                 ("안전자산 수요", spx.pct_change(20, fill_method=None) - gold.pct_change(20, fill_method=None), True)]  # 주식 − 금 20일 수익률
+                 ("안전자산 수요", spx.pct_change(20, fill_method=None) - safe.pct_change(20, fill_method=None), True)]  # 주식 − 국채 20일 수익률
         ranks = []
         for _, s, good in parts:
             r = s.dropna().rolling(252).rank(pct=True) * 100
@@ -85,6 +105,19 @@ def fear_greed(d: dict[str, pd.Series]):
         return None
 
 
+def load_breadth() -> pd.DataFrame | None:
+    """시가총액 상위 100개 종목 4년치 종가 (주가 강도·폭 계산용). 실패하면 None → 그 두 지표만 빠진다."""
+    try:
+        u = json.loads((ROOT / "data" / "universe.json").read_text(encoding="utf-8"))["stocks"]
+        syms = [x["s"].replace(".", "-") for x in sorted(u, key=lambda x: -x["mc"])[:100]]
+        c = yf.download(syms, period="4y", interval="1d", auto_adjust=True, progress=False, threads=True)["Close"]
+        c.index = pd.DatetimeIndex(c.index).tz_localize(None)
+        return c
+    except Exception as exc:
+        print(f"[market_env] 대형주 종가 실패: {exc}")
+        return None
+
+
 def load_all() -> dict[str, pd.Series]:
     with ThreadPoolExecutor(6) as ex:
         data = dict(zip(FRED_IDS, ex.map(fred, FRED_IDS)))
@@ -95,6 +128,7 @@ def load_all() -> dict[str, pd.Series]:
         data[key] = s
     if data["spx"].empty:
         raise RuntimeError("S&P 500 주가를 받지 못했습니다.")
+    data["breadth"] = load_breadth()
     return data
 
 
