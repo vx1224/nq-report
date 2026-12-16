@@ -1172,7 +1172,6 @@ function viewStock(arg) {
   const q = S.quotes[t] || {}, stat = (k, v) => `<div><div class="mute" style="font-size:11px">${k}</div><div>${v}</div></div>`;
   const holders = (S.f13?.managers || []).map((m) => ({ m, h: m.top.find((x) => x.t === t), mv: (m.moves || []).find((x) => x.t === t) })).filter((x) => x.h || x.mv)
     .sort((a, b) => (b.h?.w || 0) - (a.h?.w || 0));
-  const MV = { new: '신규', add: '추가', cut: '축소', exit: '전량 매도' };
   const news = (S.news?.tickers?.[t] || []).slice(0, 8);
   $('#view').innerHTML = `<div class="card"><div class="card-h"><span>${esc(pretty(u.n))} <span class="mute" style="font-weight:400">${esc(t)} · ${esc(u.th || '')} · ${esc(SECTOR_KO[u.sec] || '')}</span></span><span style="font-weight:400">${fmtPrice(q.p)} ${fmtPct(q.chg)}</span></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;padding:0 14px 12px;font-size:13px">
@@ -1186,7 +1185,7 @@ function viewStock(arg) {
           ${news.length ? `<div class="nw" style="display:block">${news.map((x) => `<div class="it"><div>${x.k === 'sec' ? '<span class="sec8k">SEC 8-K</span>' : ''}<a href="${esc(/^https?:\/\//.test(x.url) ? x.url : '#')}" target="_blank" rel="noopener noreferrer">${esc(x.k === 'sec' ? x.t.replace(/^8-K: /, '') : x.t)}</a></div>${x.ko ? `<div class="mute" style="font-size:12px;margin-top:3px">${esc(x.ko)}</div>` : ''}<div class="mute" style="font-size:11.5px;margin-top:3px">${esc(x.src)} · ${agoKo(x.at)}</div></div>`).join('')}</div>`
             : `<div class="empty" style="padding:18px">${S.news?.tickers?.[t] ? '최근 2주 기사가 없습니다.' : '뉴스는 대시보드 상단 종목만 모읍니다.'}</div>`}</div>
         <div class="card"><div class="card-h"><span>이 종목을 가진 투자 거장 ${holders.filter((x) => x.h).length}명</span><span class="mute" style="font-weight:400;font-size:11.5px">13F 상위 보유 기준 · 최근 분기 변동</span></div>
-          ${holders.length ? `<div class="tbl-wrap"><table><tbody>${holders.slice(0, 12).map(({ m, h, mv }) => `<tr data-c="${m.cik}" style="cursor:pointer"><td>${esc(m.person)}<div class="mute" style="font-size:11px">${esc(pretty(m.firm))}</div></td><td class="num">${h ? h.w.toFixed(2) + '%' : '-'}</td><td class="num">${mv ? `<span class="${mv.up ? 'up' : 'down'}">${MV[mv.a] || esc(mv.a)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+          ${holders.length ? `<div class="tbl-wrap"><table><tbody>${holders.slice(0, 12).map(({ m, h, mv }) => `<tr data-c="${m.cik}" style="cursor:pointer"><td>${esc(m.person)}<div class="mute" style="font-size:11px">${esc(pretty(m.firm))}</div></td><td class="num">${h ? h.w.toFixed(2) + '%' : '-'}</td><td class="num">${mv ? `<span class="${mv.a === 'new' || mv.a === 'add' ? 'up' : 'down'}">${ACTION_KO[mv.a] || esc(mv.a)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
             : '<div class="empty" style="padding:18px">상위 보유 종목에 넣은 거장이 없습니다.</div>'}</div>
       </div></div>`;
   drawChart();
