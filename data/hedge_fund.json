@@ -1,5 +1,5 @@
 {
- "updated_at_utc": "2026-12-15 23:55:09 UTC",
+ "updated_at_utc": "2026-12-16 23:13:56 UTC",
  "status": "ok",
  "last_error": null,
  "engine": "yfinance + Gemini (virattt/ai-hedge-fund 방식)",
@@ -60,7 +60,7 @@
  "created": "2026-12-05",
  "halted": null,
  "llm_model": "gemini-3.6-flash",
- "sessions": 8,
+ "sessions": 9,
  "nav_history": [
   {
    "d": "2026-12-04",
@@ -101,6 +101,11 @@
    "d": "2026-12-15",
    "nav": 99026.14,
    "bench": 626.53
+  },
+  {
+   "d": "2026-12-16",
+   "nav": 101486.56,
+   "bench": 638.94
   }
  ],
  "decision": {
@@ -2647,147 +2652,147 @@
   }
  ],
  "summary": {
-  "session": "2026-12-15",
-  "nav": 99026.14,
+  "session": "2026-12-16",
+  "nav": 101486.56,
   "cash": 34849.57,
-  "return_pct": -0.974,
-  "bench_return_pct": -4.26,
+  "return_pct": 1.487,
+  "bench_return_pct": -2.364,
   "since": "2026-12-04"
  },
  "positions": [
   {
    "t": "TSM",
    "shares": 36,
-   "mark": 317.41,
-   "value": 11426.76,
-   "weight_pct": 11.54
+   "mark": 333.4,
+   "value": 12002.4,
+   "weight_pct": 11.83
   },
   {
    "t": "AVGO",
    "shares": 23,
-   "mark": 349.95,
-   "value": 8048.85,
-   "weight_pct": 8.13
+   "mark": 360.68,
+   "value": 8295.64,
+   "weight_pct": 8.17
   },
   {
    "t": "GEV",
    "shares": 10,
-   "mark": 706.16,
-   "value": 7061.6,
-   "weight_pct": 7.13
+   "mark": 767.07,
+   "value": 7670.7,
+   "weight_pct": 7.56
   },
   {
    "t": "NVDA",
    "shares": 57,
-   "mark": 119.22,
-   "value": 6795.54,
-   "weight_pct": 6.86
+   "mark": 123.28,
+   "value": 7026.96,
+   "weight_pct": 6.92
   },
   {
    "t": "NFLX",
    "shares": 110,
-   "mark": 58.57,
-   "value": 6442.7,
-   "weight_pct": 6.51
-  },
-  {
-   "t": "CRM",
-   "shares": 30,
-   "mark": 161.1,
-   "value": 4833.0,
-   "weight_pct": 4.88
+   "mark": 59.6,
+   "value": 6556.0,
+   "weight_pct": 6.46
   },
   {
    "t": "META",
    "shares": 7,
-   "mark": 657.72,
-   "value": 4604.04,
-   "weight_pct": 4.65
+   "mark": 677.91,
+   "value": 4745.37,
+   "weight_pct": 4.68
+  },
+  {
+   "t": "CRM",
+   "shares": 30,
+   "mark": 156.77,
+   "value": 4703.1,
+   "weight_pct": 4.63
   },
   {
    "t": "VRT",
    "shares": 25,
-   "mark": 168.22,
-   "value": 4205.5,
-   "weight_pct": 4.25
+   "mark": 181.13,
+   "value": 4528.25,
+   "weight_pct": 4.46
   },
   {
    "t": "SPCX",
    "shares": 23,
-   "mark": 149.25,
-   "value": 3432.75,
-   "weight_pct": 3.47
+   "mark": 147.21,
+   "value": 3385.83,
+   "weight_pct": 3.34
   },
   {
    "t": "MU",
    "shares": 4,
-   "mark": 743.26,
-   "value": 2973.04,
-   "weight_pct": 3.0
+   "mark": 801.79,
+   "value": 3207.16,
+   "weight_pct": 3.16
   },
   {
    "t": "MSFT",
    "shares": 6,
-   "mark": 422.28,
-   "value": 2533.68,
-   "weight_pct": 2.56
+   "mark": 422.29,
+   "value": 2533.74,
+   "weight_pct": 2.5
   },
   {
    "t": "GOOGL",
    "shares": -8,
-   "mark": 262.57,
-   "value": -2100.56,
-   "weight_pct": -2.12
+   "mark": 266.0,
+   "value": -2128.0,
+   "weight_pct": -2.1
   },
   {
    "t": "QCOM",
    "shares": 12,
-   "mark": 145.98,
-   "value": 1751.76,
-   "weight_pct": 1.77
+   "mark": 157.21,
+   "value": 1886.52,
+   "weight_pct": 1.86
   },
   {
    "t": "INTC",
    "shares": 21,
-   "mark": 51.32,
-   "value": 1077.72,
-   "weight_pct": 1.09
+   "mark": 53.65,
+   "value": 1126.65,
+   "weight_pct": 1.11
   },
   {
    "t": "PLTR",
    "shares": 6,
-   "mark": 177.96,
-   "value": 1067.76,
+   "mark": 182.96,
+   "value": 1097.76,
    "weight_pct": 1.08
   },
   {
    "t": "AMZN",
    "shares": -3,
-   "mark": 250.87,
-   "value": -752.61,
-   "weight_pct": -0.76
+   "mark": 250.29,
+   "value": -750.87,
+   "weight_pct": -0.74
   },
   {
    "t": "TSLA",
    "shares": 2,
-   "mark": 366.18,
-   "value": 732.36,
-   "weight_pct": 0.74
+   "mark": 363.56,
+   "value": 727.12,
+   "weight_pct": 0.72
   },
   {
    "t": "AAPL",
    "shares": 2,
-   "mark": 327.68,
-   "value": 655.36,
-   "weight_pct": 0.66
+   "mark": 326.57,
+   "value": 653.14,
+   "weight_pct": 0.64
   },
   {
    "t": "ETN",
    "shares": -2,
-   "mark": 306.34,
-   "value": -612.68,
+   "mark": 315.24,
+   "value": -630.48,
    "weight_pct": -0.62
   }
  ],
- "last_success_utc": "2026-12-15 23:55:09 UTC"
+ "last_success_utc": "2026-12-16 23:13:56 UTC"
 }
