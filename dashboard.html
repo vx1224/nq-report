@@ -121,6 +121,13 @@
   .rk { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 50%; background: var(--panel2); font-size: 11px; font-weight: 700; }
   .rk.r1 { background: #d9a520; color: #000; } .rk.r2 { background: #9aa1ad; color: #000; } .rk.r3 { background: #b4713a; color: #fff; }
   .back { margin-bottom: 12px; }
+  .nw { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; }
+  .nw .tk { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 12.5px; }
+  .nw .tk:hover { background: var(--panel2); } .nw .tk.on { background: var(--panel2); outline: 1px solid var(--line); }
+  .nw .it { padding: 10px 14px; border-top: 1px solid var(--line); font-size: 13px; }
+  .nw .it a { color: var(--text); text-decoration: none; font-weight: 600; } .nw .it a:hover { text-decoration: underline; }
+  .nw .sec8k { font-size: 11px; padding: 1px 6px; border-radius: 4px; margin-right: 6px; background: rgba(245,179,47,.18); color: #f5c45e; }
+  @media (max-width: 760px) { .nw { grid-template-columns: 1fr; } }
   .pill { display: inline-block; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; margin: 1px 3px 1px 0; font-size: 11.5px; }
 
   /* AI 헤지펀드 */
@@ -193,6 +200,7 @@
     <h4>금융시장 현황</h4>
     <a href="#macro" data-v="macro">경제지표</a>
     <a href="#market" data-v="market">금융시장 동향</a>
+    <a href="#news" data-v="news">종목 뉴스</a>
     <a href="#heatmap" data-v="heatmap">섹터 히트맵</a>
     <a href="#calendar" data-v="calendar">경제 일정</a>
     <hr />
@@ -274,6 +282,7 @@ async function loadHf() { S.hf = await getJson('data/hedge_fund.json', true); S.
 async function loadBt() { S.bt = await getJson('data/backtest.json', true); }
 async function loadMacro() { S.me = await getJson('data/market_env.json', true); }
 async function loadCal() { S.cal = await getJson('data/calendar.json', true); }
+async function loadNews() { S.news = await getJson('data/news.json', true); }
 
 /* ---------------------------------------------------------------- 차트 */
 // 차트 봉 간격: TradingView 차트 안쪽 버튼은 바깥에서 알 수 없어서, 위 버튼으로 고른 값을 브라우저에 저장해 종목을 바꿔도 유지한다
@@ -1127,6 +1136,23 @@ async function viewStatus() {
   } catch (e) { draw(false); }
 }
 
+/* ---------------------------------------------------------------- 종목 뉴스 (scripts/update_news.py) */
+function agoKo(iso) {
+  const m = (Date.now() - Date.parse(iso)) / 60000;
+  return m < 60 ? `${Math.max(1, Math.round(m))}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`;
+}
+function viewNews(arg) {
+  const tk = S.news?.tickers || {}, list = Object.keys(tk);
+  if (!list.length) { $('#view').innerHTML = '<div class="card"><div class="card-h">종목 뉴스</div><div class="empty">아직 데이터가 없습니다.<br />Actions → <b>Stock News</b> 워크플로가 3시간마다 만듭니다.</div></div>'; return; }
+  const sel = list.includes(arg) ? arg : list.find((t) => tk[t].length) || list[0], u = byTicker(), q = (t) => S.quotes[t]?.chg;
+  const items = tk[sel];
+  $('#view').innerHTML = `<div class="note" style="padding-top:0">대시보드에서 따로 보는 ${list.length}종목의 최근 ${S.news.days || 14}일 기사(Yahoo Finance 제공 제목·링크)와 SEC 8-K 공시입니다. 한국어 한 줄은 Gemini가 제목만 보고 만든 것이라 틀릴 수 있습니다. 갱신 ${esc(S.news.updated_at_utc || '')}.</div>
+    <div class="nw"><div class="card" style="padding:6px">${list.map((t) => `<div class="tk${t === sel ? ' on' : ''}" data-nt="${esc(t)}"><div><b>${esc(t)}</b><div class="mute" style="font-size:11px">기사 ${tk[t].length}건</div></div>${fmtPct(q(t))}</div>`).join('')}</div>
+    <div class="card"><div class="card-h"><span>${esc(sel)} <span class="mute" style="font-weight:400;font-size:12px">${esc(pretty(u[sel]?.n || ''))}</span></span><span style="font-weight:400;font-size:12px">${isNum(q(sel)) ? '오늘 ' + fmtPct(q(sel)) : ''}</span></div>
+      ${items.length ? items.map((x) => `<div class="it"><div>${x.k === 'sec' ? '<span class="sec8k">SEC 8-K</span>' : ''}<a href="${esc(/^https?:\/\//.test(x.url) ? x.url : '#')}" target="_blank" rel="noopener noreferrer">${esc(x.k === 'sec' ? x.t.replace(/^8-K: /, '') : x.t)}</a> <span class="mute">↗</span></div>${x.ko ? `<div class="mute" style="font-size:12px;margin-top:3px">${esc(x.ko)}</div>` : ''}<div class="mute" style="font-size:11.5px;margin-top:3px">${esc(x.src)} · ${agoKo(x.at)}</div></div>`).join('') : '<div class="empty">최근 기사가 없습니다.</div>'}</div></div>`;
+  $('#view').onclick = (e) => { const el = e.target.closest('[data-nt]'); if (el) location.hash = '#news/' + el.dataset.nt; };
+}
+
 /* ---------------------------------------------------------------- 라우터 */
 function route() {
   const [v, arg] = (location.hash || '#market').slice(1).split('/');
@@ -1135,7 +1161,7 @@ function route() {
   $('#view').onclick = null;
   window.scrollTo(0, 0);
   FIT.length = 0;
-  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, aihf: viewHf, backtest: viewBacktest, macro: viewMacro, calendar: viewCalendar, status: viewStatus }[v] || viewMarket)();
+  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, news: () => viewNews(arg), aihf: viewHf, backtest: viewBacktest, macro: viewMacro, calendar: viewCalendar, status: viewStatus }[v] || viewMarket)();
   drawFits();
 }
 window.addEventListener('hashchange', route);
@@ -1143,7 +1169,7 @@ $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
 
 (async function init() {
   setupSearch();
-  await Promise.all([loadMarket(), load13f(), loadHf(), loadBt(), loadMacro(), loadCal()]);
+  await Promise.all([loadMarket(), load13f(), loadHf(), loadBt(), loadMacro(), loadCal(), loadNews()]);
   route();
   renderStatusBadge();
   setInterval(async () => { await loadMarket(); renderStatusBadge(); if ((location.hash || '#market').startsWith('#market') && !document.activeElement?.closest?.('.search')) { renderTable(); renderTop(); renderThemeHeat(); } }, 5 * 60 * 1000);
