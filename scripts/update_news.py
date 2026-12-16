@@ -18,7 +18,7 @@ from pathlib import Path
 import yfinance as yf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ai_fund import KEY_ENV, LITE_FIRST, call_model  # noqa: E402  (Gemini 호출은 ai_fund 와 같은 방식)
+from ai_fund import DEFAULT_MODELS, KEY_ENV, call_model  # noqa: E402  (Gemini 호출은 ai_fund 와 같은 방식)
 from update_13f import sec_json  # noqa: E402  (SEC User-Agent·속도 제한 포함)
 from update_market import STOCK_TICKERS  # noqa: E402
 
@@ -85,7 +85,7 @@ def korean_lines(titles: list[str]) -> dict[str, str]:
         return {}
     prompt = ("다음 미국 주식 뉴스 제목들을 한국어 한 줄(30자 이내, 핵심만, 종목명은 한글 통용 표기)로 옮겨라. "
               'JSON 객체 {"0": "...", "1": "..."} 형식으로만 답하라.\n' + json.dumps(dict(enumerate(titles)), ensure_ascii=False))
-    for model in LITE_FIRST:
+    for model in DEFAULT_MODELS:
         try:
             data = json.loads(call_model(model, [{"role": "user", "content": prompt}], token))
             return {titles[int(k)]: str(v).strip()[:60] for k, v in data.items() if str(k).isdigit() and int(k) < len(titles) and str(v).strip()}

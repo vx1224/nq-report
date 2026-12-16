@@ -33,7 +33,7 @@ API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completi
 KEY_ENV = "GEMINI_API_KEY"
 # 앞의 모델이 안 되면 다음 모델로 넘어간다 (모두 무료 등급 대상). MODELS 환경변수로 바꿀 수 있다.
 # gemini-2.5-flash / 2.5-flash-lite 는 새 사용자에게 404(사용 중단). 3.6-flash 는 자주 503(과부하) → 기다렸다 재시도
-DEFAULT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash"]  # 3.6-flash 하루 20회는 AI 펀드 매매 판단에 남긴다
+DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite"]
 MAX_ATTEMPTS = 3  # 검증 실패 시 다시 요청하는 횟수
 
 INDEX_LABEL = {
