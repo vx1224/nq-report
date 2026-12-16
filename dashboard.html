@@ -221,9 +221,10 @@
   <main id="view"><div class="empty">불러오는 중…</div></main>
 </div>
 
-<script src="https://s3.tradingview.com/tv.js"></script>
 <script>
 /* ---------------------------------------------------------------- 상태 */
+// TradingView 스크립트는 따로 받는다: 느려도 나머지 화면은 먼저 뜨고, 차트만 늦게 그린다
+const TV = new Promise((res) => { const s = document.createElement('script'); s.src = 'https://s3.tradingview.com/tv.js'; s.async = true; s.onload = s.onerror = res; document.head.appendChild(s); });
 const S = {
   uni: [], quotes: {}, idx: {}, updated: '', f13: null,
   ai: null, hf: null, hfTicker: null, sel: null, theme: '전체', sortKey: 'mc', sortDir: -1, page: 1, topTab: 'down_gain',
@@ -278,7 +279,9 @@ async function loadMarket() {
   if (!S.sel && S.uni.length) S.sel = [...S.uni].sort((a, b) => b.mc - a.mc)[0].s;
 }
 async function load13f() { S.f13 = await getJson('data/13f.json', true); }
-async function loadHf() { S.hf = await getJson('data/hedge_fund.json', true); S.hfChecks = await getJson('data/hf_checks.json', true); }
+async function loadHf() { S.hf = await getJson('data/hedge_fund.json', true); }
+// 종목 점검 기록은 크고(수백 KB) AI 펀드 탭에서만 쓰므로 첫 화면이 뜬 뒤 받는다. undefined = 아직, null = 실패
+function loadHfChecks() { return (S.hfChecksP ||= getJson('data/hf_checks.json', true).then((d) => { S.hfChecks = d; renderStatusBadge(); })); }
 async function loadBt() { S.bt = await getJson('data/backtest.json', true); }
 async function loadMacro() { S.me = await getJson('data/market_env.json', true); }
 async function loadCal() { S.cal = await getJson('data/calendar.json', true); }
@@ -319,8 +322,8 @@ addEventListener('pagehide', () => syncInterval(null));
 function drawChart() {
   const box = $('#tv'); if (!box || !S.sel) return;
   const seq = S.tvSeq = (S.tvSeq || 0) + 1;
-  syncInterval(() => {
-    if (seq !== S.tvSeq) return;  // 그사이 다른 종목을 또 눌렀으면 마지막 것만 그린다
+  TV.then(() => syncInterval(() => {
+    if (seq !== S.tvSeq || !box.isConnected) return;  // 그사이 다른 종목을 또 눌렀으면 마지막 것만 그린다
     const u = byTicker()[S.sel];
     const symbol = u ? `${EX[u.ex] || 'NASDAQ'}:${u.s}` : S.sel;
     box.innerHTML = ''; S.tvW = null;
@@ -329,7 +332,7 @@ function drawChart() {
       S.tvW = new TradingView.widget({ autosize: true, symbol, interval: tvInterval(), timezone: 'Asia/Seoul', theme: 'dark', style: '1', locale: 'kr', enable_publishing: false, allow_symbol_change: true, container_id: 'tv', backgroundColor: '#1b1b1f' });
       if (S.tvW.ready) S.tvW.ready(function () { this.tvOk = true; });
     } catch (e) { box.innerHTML = '<div class="empty">차트를 표시할 수 없습니다.</div>'; }
-  });
+  }));
 }
 
 /* ---------------------------------------------------------------- AI 시황 요약 */
@@ -743,6 +746,7 @@ function bindHfCheck() {
   if (f) f.onsubmit = (e) => { e.preventDefault(); setHfCheck($('#hfCheckInput').value); };
 }
 function viewHf() {
+  if (S.hfChecks === undefined) loadHfChecks().then(() => { const el = $('#hfCheck'); if (el) { el.outerHTML = hfCheckCard(); bindHfCheck(); } });
   const h = S.hf;
   if (!h || !h.fund) {
     const why = h && h.last_error ? `<br /><span class="down">마지막 실행 오류: ${esc(h.last_error)}</span>` : '';
@@ -1082,7 +1086,7 @@ function statusSources() {
     { name: '시세 (지수·종목)', wf: 'update-market.yml', sched: '30분마다', maxH: 2, has: !!S.updated, t: S.updated },
     { name: 'AI 시장 요약', wf: 'ai-summary.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.ai, t: S.ai?.generated_at_utc, err: S.ai && S.ai.status !== 'ok' ? `${S.ai.status === 'stale' ? '최근 시도 실패, 이전 요약 표시 중' : '실패'}: ${S.ai.last_error || ''}` : null },
     { name: 'AI 펀드 스코어', wf: 'ai-hedge-fund.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.hf, t: S.hf?.last_success_utc || S.hf?.updated_at_utc, err: S.hf && S.hf.status !== 'ok' ? S.hf.last_error : null },
-    { name: 'AI 종목 개별 점검', wf: 'ai-fund-check.yml', sched: '화~토 오전', maxH: 80, has: !!S.hfChecks, t: S.hfChecks?.updated_at_utc },
+    { name: 'AI 종목 개별 점검', wf: 'ai-fund-check.yml', sched: '화~토 오전', maxH: 80, has: S.hfChecks !== null, t: S.hfChecks?.updated_at_utc },
     { name: '시장환경점수·경제지표', wf: 'market-env.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.me, t: S.me?.updated_at_utc, err: S.me && 'policy_range' in S.me && !S.me.policy_range ? '기준금리 목표 범위를 받지 못함' : null },
     { name: '경제 일정', wf: 'calendar.yml', sched: '매일', maxH: 30, has: !!S.cal, t: S.cal?.updated_at_utc, err: calBad.length ? calBad.join(' / ') : null, warn: calWarn.join(' ') || null },
     { name: '거장 13F', wf: 'update-13f.yml', sched: '매일 (분기마다 새 공시)', maxH: 30, has: !!S.f13, t: S.f13?.generated_at_utc, warn: S.f13?.errors?.length ? `일부 기관 ${S.f13.errors.length}곳 수집 오류` : null },
@@ -1106,6 +1110,7 @@ function renderStatusBadge() {
   el.title = bad ? `데이터 ${bad}개가 늦거나 실패했습니다. 눌러서 확인` : '모든 데이터가 제때 갱신되고 있습니다';
 }
 async function viewStatus() {
+  await loadHfChecks();
   const srcs = statusSources(), now = Date.now();
   const rows = (runs) => srcs.map((s) => {
     const j = judge(s, now), r = runs?.[s.wf];
@@ -1172,6 +1177,7 @@ $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
   await Promise.all([loadMarket(), load13f(), loadHf(), loadBt(), loadMacro(), loadCal(), loadNews()]);
   route();
   renderStatusBadge();
+  loadHfChecks();
   setInterval(async () => { await loadMarket(); renderStatusBadge(); if ((location.hash || '#market').startsWith('#market') && !document.activeElement?.closest?.('.search')) { renderTable(); renderTop(); renderThemeHeat(); } }, 5 * 60 * 1000);
 })();
 </script>
