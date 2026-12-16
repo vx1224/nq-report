@@ -56,8 +56,8 @@ FG_LABELS = [(25, "극단적 공포"), (45, "공포"), (55, "중립"), (75, "탐
 
 
 def fear_greed(d: dict[str, pd.Series]):
-    """공포·탐욕 지수(자체 계산, CNN 방식 참고). 5개 지표를 최근 2년(504거래일) 안 순위(0~100)로 매겨 평균한다.
-    50 = 최근 2년 평소. 실패하면 None → 화면에서 카드만 빠진다."""
+    """공포·탐욕 지수(자체 계산, CNN 방식 참고). 5개 지표를 최근 1년(252거래일) 안 순위(0~100)로 매겨 평균한다.
+    50 = 최근 1년 평소. (정크본드 스프레드는 FRED 가 최근 3년치만 줘서 2년 창은 1년 전 값을 못 만든다) 실패하면 None → 화면에서 카드만 빠진다."""
     try:
         spx = d["spx"]
         on = lambda s: s.reindex(spx.index.union(s.index)).ffill().reindex(spx.index)
@@ -69,14 +69,14 @@ def fear_greed(d: dict[str, pd.Series]):
                  ("안전자산 수요", spx.pct_change(20, fill_method=None) - gold.pct_change(20, fill_method=None), True)]  # 주식 − 금 20일 수익률
         ranks = []
         for _, s, good in parts:
-            r = s.dropna().rolling(504).rank(pct=True) * 100
+            r = s.dropna().rolling(252).rank(pct=True) * 100
             ranks.append(r if good else 100 - r)
         df = pd.concat(ranks, axis=1).dropna()
         total = df.mean(axis=1)
-        if len(total) < 253:
+        if len(total) < 2:
             raise ValueError("데이터 부족")
         now = float(total.iloc[-1])
-        at = lambda n: round(float(total.iloc[-1 - n]), 1)
+        at = lambda n: round(float(total.iloc[-1 - n]), 1) if len(total) > n else None
         return {"score": round(now, 1), "label": next(t for lim, t in FG_LABELS if now < lim), "as_of": str(total.index[-1].date()),
                 "prev_close": at(1), "w1": at(5), "m1": at(21), "y1": at(252),
                 "parts": [{"name": n, "score": round(float(df.iloc[-1, i]))} for i, (n, _, _) in enumerate(parts)]}
