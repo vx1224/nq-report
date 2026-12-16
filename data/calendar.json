@@ -1,6 +1,6 @@
 {
- "updated_at_utc": "2026-12-15 22:56 UTC",
- "today_et": "2026-12-15",
+ "updated_at_utc": "2026-12-16 22:22 UTC",
+ "today_et": "2026-12-16",
  "fomc_source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
  "sources": {
   "BLS": {
@@ -109,7 +109,7 @@
    "ticker": "BAC",
    "imp": 2,
    "tentative": false,
-   "eps_est": 1.12
+   "eps_est": 1.11
   },
   {
    "d": "2027-01-21",
@@ -164,7 +164,7 @@
    "ticker": "TSLA",
    "imp": 2,
    "tentative": false,
-   "eps_est": 0.5
+   "eps_est": 0.51
   },
   {
    "d": "2027-01-28",
