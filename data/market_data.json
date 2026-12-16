@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-16 05:07:56 UTC",
+  "updated_at_utc": "2026-12-16 06:03:26 UTC",
   "session": "closed",
   "indices": {
     "sp500_spot": {
@@ -15,12 +15,12 @@
     "sp500_futures": {
       "symbol": "ES=F",
       "session": "closed",
-      "price": 6899.0,
-      "change_pct": -1.33,
-      "ma20": 7223.94,
-      "ma60": 7548.48,
-      "ma120": 7587.63,
-      "rsi14": 31.41
+      "price": 6997.5,
+      "change_pct": 1.43,
+      "ma20": 7205.86,
+      "ma60": 7534.58,
+      "ma120": 7584.26,
+      "rsi14": 39.38
     },
     "nasdaq_spot": {
       "symbol": "^IXIC",
@@ -35,12 +35,12 @@
     "nasdaq_futures": {
       "symbol": "NQ=F",
       "session": "closed",
-      "price": 25748.5,
-      "change_pct": -0.92,
-      "ma20": 26638.61,
-      "ma60": 28657.74,
-      "ma120": 29019.88,
-      "rsi14": 45.06
+      "price": 26264.5,
+      "change_pct": 2.0,
+      "ma20": 26598.06,
+      "ma60": 28578.34,
+      "ma120": 28994.01,
+      "rsi14": 51.45
     },
     "qqq": {
       "symbol": "QQQ",
@@ -65,32 +65,32 @@
     "vix": {
       "symbol": "^VIX",
       "session": "closed",
-      "price": 25.4,
-      "change_pct": 3.21,
+      "price": 24.61,
+      "change_pct": 5.85,
       "ma20": 24.29,
-      "ma60": 20.12,
-      "ma120": 18.11,
-      "rsi14": 44.83
+      "ma60": 19.94,
+      "ma120": 18.05,
+      "rsi14": 46.99
     },
     "us10y": {
       "symbol": "^TNX",
       "session": "closed",
-      "price": 4.84,
-      "change_pct": -0.39,
-      "ma20": 4.97,
-      "ma60": 5.05,
+      "price": 4.86,
+      "change_pct": -0.47,
+      "ma20": 4.98,
+      "ma60": 5.06,
       "ma120": 4.87,
-      "rsi14": 44.06
+      "rsi14": 44.55
     },
     "usdkrw": {
       "symbol": "KRW=X",
       "session": "closed",
-      "price": 1348.74,
-      "change_pct": 1.93,
-      "ma20": 1329.39,
-      "ma60": 1337.07,
-      "ma120": 1379.93,
-      "rsi14": 53.52
+      "price": 1349.67,
+      "change_pct": 2.0,
+      "ma20": 1329.43,
+      "ma60": 1337.08,
+      "ma120": 1379.94,
+      "rsi14": 54.04
     }
   },
   "stocks": [
