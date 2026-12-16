@@ -1,0 +1,64 @@
+name: Discord Alerts
+
+# 다른 작업이 끝날 때마다 돌아서 새 공시·펀드 매매·공포탐욕 극단·작업 실패를 디스코드로 보낸다 (scripts/notify.py).
+# DISCORD_WEBHOOK_URL 시크릿이 없으면 아무것도 보내지 않는다.
+on:
+  workflow_run:
+    workflows:
+      - Stock News
+      - AI Fund Score
+      - AI Fund Check
+      - AI Market Summary
+      - Market Environment Score
+      - Update Market Data Every 30 Mins
+      - Update 13F Holdings
+      - Economic Calendar
+      - Update Stock Universe
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Alert on failed run
+        if: github.event.workflow_run.conclusion == 'failure'
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RUN_NAME: ${{ github.event.workflow_run.name }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: python scripts/notify.py --fail "$RUN_NAME" "$RUN_URL"
+
+      - name: Alert on new data
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python scripts/notify.py
+
+      - name: Commit and push state
+        run: |
+          [ -f data/notify_state.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/notify_state.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update notify state"
+            for i in 1 2 3; do git pull --rebase origin main && git push && break || sleep 5; done
+          fi

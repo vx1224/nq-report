@@ -374,7 +374,7 @@ function viewMarket() {
     <div class="strip">${strip || '<div class="card idx mute">지수 데이터 없음</div>'}</div>
     <div class="grid-home">
       <div class="stack">
-        <div class="card"><div class="card-h"><span id="chartTitle"></span><span class="mute" style="font-weight:400;font-size:11.5px">${S.updated ? '시세 기준 ' + esc(S.updated) : ''}</span></div><div id="tv"></div></div>
+        <div class="card"><div class="card-h"><span><span id="chartTitle"></span> <a id="chartMore" class="mute" style="font-weight:400;font-size:12px;margin-left:6px">종목 상세 →</a></span><span class="mute" style="font-weight:400;font-size:11.5px">${S.updated ? '시세 기준 ' + esc(S.updated) : ''}</span></div><div id="tv"></div></div>
         <div class="card">
           <div class="card-h"><span>주식 (시총 $50B 이상)</span><span class="mute" id="cnt" style="font-weight:400"></span></div>
           <div class="chips" id="themeChips"></div>
@@ -393,7 +393,7 @@ function viewMarket() {
   renderTable(); renderTop(); renderThemeHeat(); drawChart(); setChartTitle();
 }
 function renderThemeChips() { document.querySelectorAll('#themeChips .chip').forEach((b) => b.classList.toggle('on', b.dataset.theme === S.theme)); }
-function setChartTitle() { const u = byTicker()[S.sel]; const el = $('#chartTitle'); if (el && u) el.textContent = `${u.n} (${u.s}) · ${u.th}`; }
+function setChartTitle() { const u = byTicker()[S.sel]; const el = $('#chartTitle'); if (el && u) el.textContent = `${u.n} (${u.s}) · ${u.th}`; const a = $('#chartMore'); if (a && u) a.href = '#stock/' + u.s; }
 
 const COLS = [['s', '종목명/티커'], ['p', '가격'], ['mc', '시가총액'], ['chg', '1D'], ['w1', '1W'], ['m1', '1M'], ['m6', '6M'], ['ytd', 'YTD'], ['y1', '1Y']];
 function sortVal(r, k) { if (k === 's') return r.s; if (k === 'mc') return r.mc; if (k === 'p') return r.q?.p; return r.q ? r.q[k] : null; }
@@ -1033,7 +1033,7 @@ function setupSearch() {
     box.innerHTML = hit.map((s) => `<button data-s="${esc(s.s)}"><span>${esc(s.n)}</span><span class="mute">${esc(s.s)}</span></button>`).join('') || '<button disabled class="mute">검색 결과 없음</button>';
     box.style.display = 'block';
   });
-  box.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; S.sel = b.dataset.s; input.value = ''; box.style.display = 'none'; if (location.hash.replace('#', '') === 'market' || !location.hash) { viewMarket(); } else location.hash = '#market'; });
+  box.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; input.value = ''; box.style.display = 'none'; location.hash = '#stock/' + b.dataset.s; });
   document.addEventListener('click', (e) => { if (!e.target.closest('.search')) box.style.display = 'none'; });
 }
 
@@ -1158,9 +1158,42 @@ function viewNews(arg) {
   const items = tk[sel];
   $('#view').innerHTML = `<div class="note" style="padding-top:0">대시보드에서 따로 보는 ${list.length}종목의 최근 ${S.news.days || 14}일 기사(Yahoo Finance 제공 제목·링크)와 SEC 8-K 공시입니다. 한국어 한 줄은 Gemini가 제목만 보고 만든 것이라 틀릴 수 있습니다. 갱신 ${esc(S.news.updated_at_utc || '')}.</div>
     <div class="nw"><div class="card" style="padding:6px">${list.map((t) => `<div class="tk${t === sel ? ' on' : ''}" data-nt="${esc(t)}"><div><b>${esc(t)}</b><div class="mute" style="font-size:11px">기사 ${tk[t].length}건</div></div>${fmtPct(q(t))}</div>`).join('')}</div>
-    <div class="card"><div class="card-h"><span>${esc(sel)} <span class="mute" style="font-weight:400;font-size:12px">${esc(pretty(u[sel]?.n || ''))}</span></span><span style="font-weight:400;font-size:12px">${isNum(q(sel)) ? '오늘 ' + fmtPct(q(sel)) : ''}</span></div>
+    <div class="card"><div class="card-h"><span><a href="#stock/${esc(sel)}">${esc(sel)}</a> <span class="mute" style="font-weight:400;font-size:12px">${esc(pretty(u[sel]?.n || ''))} · <a href="#stock/${esc(sel)}">종목 상세 →</a></span></span><span style="font-weight:400;font-size:12px">${isNum(q(sel)) ? '오늘 ' + fmtPct(q(sel)) : ''}</span></div>
       ${items.length ? items.map((x) => `<div class="it"><div>${x.k === 'sec' ? '<span class="sec8k">SEC 8-K</span>' : ''}<a href="${esc(/^https?:\/\//.test(x.url) ? x.url : '#')}" target="_blank" rel="noopener noreferrer">${esc(x.k === 'sec' ? x.t.replace(/^8-K: /, '') : x.t)}</a> <span class="mute">↗</span></div>${x.ko ? `<div class="mute" style="font-size:12px;margin-top:3px">${esc(x.ko)}</div>` : ''}<div class="mute" style="font-size:11.5px;margin-top:3px">${esc(x.src)} · ${agoKo(x.at)}</div></div>`).join('') : '<div class="empty">최근 기사가 없습니다.</div>'}</div></div>`;
   $('#view').onclick = (e) => { const el = e.target.closest('[data-nt]'); if (el) location.hash = '#news/' + el.dataset.nt; };
+}
+
+/* ---------------------------------------------------------------- 종목 상세 (#stock/TICKER): 흩어진 정보를 한 화면에 */
+function viewStock(arg) {
+  const t = String(arg || S.sel || '').toUpperCase(), u = byTicker()[t];
+  if (!u) { $('#view').innerHTML = `<div class="card"><div class="card-h">종목 상세</div><div class="empty">${esc(t || '종목')}을(를) 찾지 못했습니다. 위 검색창에서 종목을 고르세요.</div></div>`; return; }
+  S.sel = t;
+  const q = S.quotes[t] || {}, stat = (k, v) => `<div><div class="mute" style="font-size:11px">${k}</div><div>${v}</div></div>`;
+  const holders = (S.f13?.managers || []).map((m) => ({ m, h: m.top.find((x) => x.t === t), mv: (m.moves || []).find((x) => x.t === t) })).filter((x) => x.h || x.mv)
+    .sort((a, b) => (b.h?.w || 0) - (a.h?.w || 0));
+  const MV = { new: '신규', add: '추가', cut: '축소', exit: '전량 매도' };
+  const news = (S.news?.tickers?.[t] || []).slice(0, 8);
+  $('#view').innerHTML = `<div class="card"><div class="card-h"><span>${esc(pretty(u.n))} <span class="mute" style="font-weight:400">${esc(t)} · ${esc(u.th || '')} · ${esc(SECTOR_KO[u.sec] || '')}</span></span><span style="font-weight:400">${fmtPrice(q.p)} ${fmtPct(q.chg)}</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;padding:0 14px 12px;font-size:13px">
+        ${stat('1주', fmtPct(q.w1))}${stat('1달', fmtPct(q.m1))}${stat('6달', fmtPct(q.m6))}${stat('올해', fmtPct(q.ytd))}${stat('1년', fmtPct(q.y1))}${stat('RSI(14)', isNum(q.rsi) ? Number(q.rsi).toFixed(0) : '-')}${stat('52주 고가', fmtPrice(q.hi))}${stat('52주 저가', fmtPrice(q.lo))}${stat('시가총액', fmtUsd(u.mc))}
+      </div></div>
+    <div class="card" style="margin-top:14px"><div id="tv"></div></div>
+    <div class="two" style="margin-top:14px">
+      <div class="card" id="stAi"><div class="card-h">AI 거장 판단</div><div style="padding:0 0 4px">${hfCheckResult(t)}</div></div>
+      <div class="stack">
+        <div class="card"><div class="card-h"><span>최근 뉴스·공시</span>${S.news?.tickers?.[t] ? `<a class="mute" style="font-weight:400;font-size:12px" href="#news/${esc(t)}">전체 보기 →</a>` : ''}</div>
+          ${news.length ? `<div class="nw" style="display:block">${news.map((x) => `<div class="it"><div>${x.k === 'sec' ? '<span class="sec8k">SEC 8-K</span>' : ''}<a href="${esc(/^https?:\/\//.test(x.url) ? x.url : '#')}" target="_blank" rel="noopener noreferrer">${esc(x.k === 'sec' ? x.t.replace(/^8-K: /, '') : x.t)}</a></div>${x.ko ? `<div class="mute" style="font-size:12px;margin-top:3px">${esc(x.ko)}</div>` : ''}<div class="mute" style="font-size:11.5px;margin-top:3px">${esc(x.src)} · ${agoKo(x.at)}</div></div>`).join('')}</div>`
+            : `<div class="empty" style="padding:18px">${S.news?.tickers?.[t] ? '최근 2주 기사가 없습니다.' : '뉴스는 대시보드 상단 종목만 모읍니다.'}</div>`}</div>
+        <div class="card"><div class="card-h"><span>이 종목을 가진 투자 거장 ${holders.filter((x) => x.h).length}명</span><span class="mute" style="font-weight:400;font-size:11.5px">13F 상위 보유 기준 · 최근 분기 변동</span></div>
+          ${holders.length ? `<div class="tbl-wrap"><table><tbody>${holders.slice(0, 12).map(({ m, h, mv }) => `<tr data-c="${m.cik}" style="cursor:pointer"><td>${esc(m.person)}<div class="mute" style="font-size:11px">${esc(pretty(m.firm))}</div></td><td class="num">${h ? h.w.toFixed(2) + '%' : '-'}</td><td class="num">${mv ? `<span class="${mv.up ? 'up' : 'down'}">${MV[mv.a] || esc(mv.a)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+            : '<div class="empty" style="padding:18px">상위 보유 종목에 넣은 거장이 없습니다.</div>'}</div>
+      </div></div>`;
+  drawChart();
+  if (S.hfChecks === undefined) loadHfChecks().then(() => { const el = $('#stAi'); if (el && S.sel === t) el.lastElementChild.innerHTML = hfCheckResult(t); });
+  $('#view').onclick = (e) => {
+    const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; }
+    const g = e.target.closest('[data-c]'); if (g) location.hash = '#gurus/' + g.dataset.c;
+  };
 }
 
 /* ---------------------------------------------------------------- 라우터 */
@@ -1171,7 +1204,7 @@ function route() {
   $('#view').onclick = null;
   window.scrollTo(0, 0);
   FIT.length = 0;
-  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, news: () => viewNews(arg), aihf: viewHf, backtest: viewBacktest, macro: viewMacro, calendar: viewCalendar, status: viewStatus }[v] || viewMarket)();
+  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, news: () => viewNews(arg), stock: () => viewStock(arg), aihf: viewHf, backtest: viewBacktest, macro: viewMacro, calendar: viewCalendar, status: viewStatus }[v] || viewMarket)();
   drawFits();
 }
 window.addEventListener('hashchange', route);
