@@ -4,6 +4,7 @@ DISCORD_WEBHOOK_URL 시크릿이 없으면 아무것도 하지 않는다. 이미
 처음 실행 때는 기존 공시를 '이미 본 것'으로만 적고 보내지 않는다 (옛 공시 수십 개가 한꺼번에 오는 것 방지).
 사용: python scripts/notify.py            → 데이터 변화 알림
       python scripts/notify.py --fail 이름 주소 → 워크플로 실패 알림
+      python scripts/notify.py --test         → 연결 확인 메시지 + 데이터 변화 알림
 """
 
 from __future__ import annotations
@@ -100,6 +101,8 @@ def main():
     if not url:
         print("DISCORD_WEBHOOK_URL 없음 → 알림 생략")
         return
+    if "--test" in sys.argv:  # Actions 에서 수동 실행(Run workflow) 하면 연결 확인용 한 줄
+        post(url, f"✅ **NQ 대시보드 알림 연결됨** — 공시·펀드 매매·공포탐욕 극단·작업 실패를 여기로 보내요.\n<{SITE}>")
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
     msgs, new = messages(state)
     for m in msgs:

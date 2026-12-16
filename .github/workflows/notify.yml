@@ -48,7 +48,7 @@ jobs:
       - name: Alert on new data
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: python scripts/notify.py
+        run: python scripts/notify.py ${{ github.event_name == 'workflow_dispatch' && '--test' || '' }}
 
       - name: Commit and push state
         run: |
