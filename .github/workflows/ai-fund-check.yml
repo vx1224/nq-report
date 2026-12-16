@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  models: read # GitHub Models (무료 LLM 예비, scripts/llm.py)
 
 concurrency:
   group: ai-fund-check
@@ -43,6 +44,12 @@ jobs:
         env:
           PYTHONUTF8: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # 3.6 Flash 한도 초과 시 성능 순으로 넘어갈 무료 LLM (키가 없으면 건너뜀, scripts/llm.py)
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_CHAIN: ${{ vars.LLM_CHAIN }}
           HF_CHECK: ${{ inputs.tickers }} # 셸에 직접 넣지 않고 환경변수로 넘긴다
           HF_CHECK_BATCH: ${{ github.event_name == 'schedule' && '40' || (inputs.tickers == '' && inputs.batch || '') }}
           HF_TIME_BUDGET_MIN: "30" # timeout-minutes(45)보다 작게: 넘기면 멈추고 그때까지 결과를 저장

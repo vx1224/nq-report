@@ -2,14 +2,14 @@
 
 기사: yfinance Ticker.news (제목·언론사·링크만 저장, 본문은 원문 링크로)
 공시: SEC EDGAR submissions (8-K)
-한국어 한 줄: Gemini 무료 키(GEMINI_API_KEY)가 있으면 새 기사 제목만 번역·요약. 없거나 실패해도 기사는 저장된다.
+한국어 한 줄: 무료 LLM(llm.py 순서)이 있으면 새 기사 제목만 번역·요약. 없거나 실패해도 기사는 저장된다.
 결과: data/news.json (종목별 최근 KEEP_DAYS일, 최대 MAX_PER개). 실행: python scripts/update_news.py
 """
 
 from __future__ import annotations
 
 import json
-import os
+import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -18,7 +18,7 @@ from pathlib import Path
 import yfinance as yf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ai_fund import DEFAULT_MODELS, KEY_ENV, call_model  # noqa: E402  (Gemini 호출은 ai_fund 와 같은 방식)
+import llm  # noqa: E402  (여러 무료 LLM 을 성능 순으로)
 from update_13f import sec_json  # noqa: E402  (SEC User-Agent·속도 제한 포함)
 from update_market import STOCK_TICKERS  # noqa: E402
 
@@ -80,18 +80,18 @@ def sec_8k(t: str, ciks: dict) -> list[dict]:
 
 def korean_lines(titles: list[str]) -> dict[str, str]:
     """영어 제목 -> 한국어 한 줄. 키가 없거나 실패하면 빈 dict."""
-    token = os.environ.get(KEY_ENV, "").strip()
-    if not token or not titles:
+    models = llm.chain()
+    if not models or not titles:
         return {}
     prompt = ("다음 미국 주식 뉴스 제목들을 한국어 한 줄(30자 이내, 핵심만, 종목명은 한글 통용 표기)로 옮겨라. "
               'JSON 객체 {"0": "...", "1": "..."} 형식으로만 답하라.\n' + json.dumps(dict(enumerate(titles)), ensure_ascii=False))
-    for model in DEFAULT_MODELS:
+    for model in models:
         try:
-            data = json.loads(call_model(model, [{"role": "user", "content": prompt}], token))
+            text = llm.call(model, [{"role": "user", "content": prompt}], temperature=0.2, json_mode=True)
+            data = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
             return {titles[int(k)]: str(v).strip()[:60] for k, v in data.items() if str(k).isdigit() and int(k) < len(titles) and str(v).strip()}
         except Exception as exc:
-            print(f"[news] Gemini {model} 실패: {exc}")
-            time.sleep(5)
+            print(f"[news] {model} 실패: {str(exc)[:150]}")
     return {}
 
 

@@ -13,7 +13,7 @@ github.com/virattt/ai-hedge-fund 의 구조(거장 페르소나 LLM 에이전트
    판단은 다음 거래일 종가에 체결된다.
 3. 상태는 ai_fund/state.json, 대시보드용 결과는 data/hedge_fund.json 에 쓴다.
 
-선택 환경변수: HF_UNIVERSE (예: "AAPL,MSFT,NVDA"; 처음 시작할 때만 적용), MODELS (Gemini 모델 순서)
+선택 환경변수: HF_UNIVERSE (예: "AAPL,MSFT,NVDA"; 처음 시작할 때만 적용), LLM_CHAIN (모델 순서, llm.py 참고)
 무료 등급에서는 보낸 데이터(공개 재무·주가 수치)가 Google 제품 개선에 쓰일 수 있다.
 """
 
@@ -23,9 +23,7 @@ import json
 import math
 import os
 import re
-import subprocess
 import sys
-import tempfile
 import time
 import traceback
 from datetime import date, datetime, timezone
@@ -34,6 +32,9 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 import yfinance as yf
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import llm  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE_PATH = ROOT / "ai_fund" / "state.json"
@@ -52,10 +53,7 @@ MAX_GROSS = 1.0                 # 레버리지 없음
 COST_BPS = 5                    # 매매 비용 (편도)
 PEAD_WINDOW_DAYS = 60           # 실적 발표 후 이 기간 안에서만 PEAD 신호를 낸다
 
-API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-KEY_ENV = "GEMINI_API_KEY"
 # gemini-2.5-flash / 2.5-flash-lite 는 새 사용자에게 404(사용 중단). 3.6-flash 는 자주 503(과부하) → 기다렸다 재시도
-DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite"]
 CALL_GAP_SEC = 5                # 무료 등급 분당 호출 제한 여유
 # 실행 시간 예산(분). 넘기면 남은 종목은 AI 호출 없이 보류하고 그때까지의 결과를 저장한다.
 # 워크플로 timeout-minutes 보다 작게 둬야 강제 종료로 결과를 통째로 잃지 않는다.
@@ -240,27 +238,9 @@ def pead_signal(t: str, closes: pd.DataFrame, as_of: date) -> dict:
         return {**base, "value": 0.0, "signal": "neutral", "abstained": True, "reasoning": f"실적 데이터 없음: {exc}"[:200]}
 
 
-# ---------------------------------------------------------------- LLM (Gemini, OpenAI 호환)
-def call_model(model: str, messages: list, token: str) -> str:
-    """키가 명령줄에 보이지 않게 헤더는 임시 파일로 curl 에 넘긴다 (ai_summary.py 와 같은 방식)."""
-    payload = json.dumps({"model": model, "messages": messages, "temperature": 0.3, "max_tokens": 3000,
-                          "response_format": {"type": "json_object"}})
-    with tempfile.NamedTemporaryFile("w", suffix=".hdr", delete=False) as h:
-        h.write(f"Authorization: Bearer {token}\nContent-Type: application/json\n")
-        hdr = h.name
-    try:
-        p = subprocess.run(["curl", "-sS", "--max-time", "120", "-X", "POST", API_URL, "-H", f"@{hdr}",
-                            "--data-binary", "@-", "-w", "\n__HTTP__%{http_code}"],
-                           input=payload, capture_output=True, text=True, encoding="utf-8")
-    finally:
-        os.unlink(hdr)
-    if p.returncode != 0:
-        raise RuntimeError(f"curl 오류 {p.returncode}: {p.stderr.strip()[:150]}")
-    raw, _, code = p.stdout.rpartition("\n__HTTP__")
-    if code != "200":
-        raise RuntimeError(f"HTTP {code}: {raw[:200]}")
-    return json.loads(raw)["choices"][0]["message"]["content"]
-
+# ---------------------------------------------------------------- LLM (llm.py: Gemini → Cerebras → Groq → GitHub → OpenRouter → Lite)
+def call_model(model: str, messages: list, token=None) -> str:
+    return llm.call(model, messages, temperature=0.3, max_tokens=3000, json_mode=True)
 
 def parse_views(text: str) -> dict:
     m = re.search(r"\{.*\}", text, re.S)
@@ -286,23 +266,20 @@ def parse_views(text: str) -> dict:
 def agent_views(snap: dict, token: str | None, models: list[str]):
     """(에이전트별 의견, 쓴 모델, 오류)"""
     if not token:
-        return None, None, f"{KEY_ENV} 시크릿이 없습니다."
+        return None, None, "AI 키가 하나도 없습니다 (GEMINI_API_KEY 등 Secrets 확인)."
     messages = [{"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": "Data as of the latest close:\n" + json.dumps(snap, ensure_ascii=False, indent=1)}]
     errors = []
     for model in models:
         for attempt in range(3):
             try:
-                return parse_views(call_model(model, messages, token)), model, None
+                return parse_views(call_model(model, messages)), model, None
             except Exception as exc:
-                msg = str(exc)
-                errors.append(f"{model}: {msg[:120]}")
-                if "HTTP 404" in msg or "HTTP 400" in msg or "HTTP 401" in msg or "HTTP 403" in msg:
-                    break  # 없는 모델·키 문제: 재시도해도 소용없으니 다음 모델로
-                if attempt == 2:
-                    break
-                busy = "HTTP 503" in msg or "HTTP 429" in msg
-                time.sleep((20 if busy else CALL_GAP_SEC) * (attempt + 1))  # 과부하면 20·40초 기다린다
+                code = getattr(exc, "code", None)
+                errors.append(f"{model}: {str(exc)[:120]}")
+                if code in llm.SKIP_CODES or attempt == 2:
+                    break  # 한도 초과·없는 모델·키 문제: 기다리지 말고 다음 모델로
+                time.sleep((20 if code == 503 else CALL_GAP_SEC) * (attempt + 1))  # 과부하(503)면 20·40초 기다린다
     return None, None, " / ".join(errors)[-300:]
 
 
@@ -327,8 +304,8 @@ def ticker_signals(t: str, closes: pd.DataFrame, as_of: date, token: str | None,
 
 def decide(universe: list[str], closes: pd.DataFrame, as_of: date, reuse: dict | None = None):
     """reuse: {티커: 신호 목록} - 같은 장 마감일 판단을 이어서 할 때 이미 의견을 받은 종목은 다시 묻지 않는다."""
-    token = os.environ.get(KEY_ENV, "").strip() or None
-    models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
+    models = llm.chain()
+    token = "llm" if models else None  # 쓸 수 있는 모델이 하나라도 있으면 AI 판단
     signals, used, errors, skipped = [], None, [], []
     reuse = reuse or {}
     for i, t in enumerate(universe):
@@ -542,8 +519,8 @@ def run_check(tickers: list[str]) -> int:
     if not tickers:
         print("[ai_fund] 점검할 티커가 없습니다.")
         return 1
-    token = os.environ.get(KEY_ENV, "").strip() or None
-    models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
+    models = llm.chain()
+    token = "llm" if models else None  # 쓸 수 있는 모델이 하나라도 있으면 AI 판단
     closes = download_closes(tickers)
     data = load_json(CHECK_PATH) or {"checks": {}}
     done = 0

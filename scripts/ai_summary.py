@@ -9,31 +9,27 @@
 
 필요한 것: GitHub 저장소 시크릿 GEMINI_API_KEY (Google AI Studio 에서 무료 발급).
 무료 등급에서는 보낸 데이터가 Google 제품 개선에 쓰일 수 있다 (공개 시세 데이터만 보냄).
-AI 회사를 바꾸려면 API_URL, 키 이름, DEFAULT_MODELS 만 바꾸면 된다 (OpenAI 호환 형식).
+AI 회사·모델 순서는 scripts/llm.py 에서 바꾼다 (OpenAI 호환 형식).
 외부 패키지 없이 표준 라이브러리와 curl 만 쓴다.
 """
 
 import time
 import json
-import os
 import re
-import subprocess
 import sys
-import tempfile
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import llm  # noqa: E402  (여러 무료 LLM 을 성능 순으로)
+
 MARKET_PATH = Path("data/market_data.json")
 UNIVERSE_PATH = Path("data/universe.json")
 OUTPUT_PATH = Path("data/ai_summary.json")
 
-API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-KEY_ENV = "GEMINI_API_KEY"
-# 앞의 모델이 안 되면 다음 모델로 넘어간다 (모두 무료 등급 대상). MODELS 환경변수로 바꿀 수 있다.
-# gemini-2.5-flash / 2.5-flash-lite 는 새 사용자에게 404(사용 중단). 3.6-flash 는 자주 503(과부하) → 기다렸다 재시도
-DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite"]
+# 모델 순서는 llm.py (Gemini 3.6 Flash → Cerebras → Groq → GitHub Models → OpenRouter → Gemini Lite)
 MAX_ATTEMPTS = 3  # 검증 실패 시 다시 요청하는 횟수
 
 INDEX_LABEL = {
@@ -205,29 +201,8 @@ SYSTEM_PROMPT = """너는 한국 개인투자자를 위한 미국 증시 시황 
 {"headline": "오늘 시장을 한 문장으로", "points": ["지수 흐름", "강한 테마", "약한 테마", "눈에 띄는 종목", "...(3~5개)"]}"""
 
 
-def call_model(model: str, messages: list, token: str) -> str:
-    """OpenAI 호환 chat/completions 호출. 키가 명령줄에 보이지 않게 헤더는 표준입력으로 넘긴다."""
-    payload = json.dumps({"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 4000})
-    with tempfile.NamedTemporaryFile("w", suffix=".hdr", delete=False) as h:
-        h.write(f"Authorization: Bearer {token}\nContent-Type: application/json\n")
-        hdr = h.name
-    try:
-        p = subprocess.run(
-            ["curl", "-sS", "--max-time", "120", "-X", "POST", API_URL, "-H", f"@{hdr}",
-             "--data-binary", "@-", "-w", "\n__HTTP__%{http_code}"],
-            input=payload, capture_output=True, text=True)
-    finally:
-        os.unlink(hdr)
-    if p.returncode != 0:
-        raise RuntimeError(f"curl 오류 {p.returncode}: {p.stderr.strip()[:150]}")
-    raw, _, code = p.stdout.rpartition("\n__HTTP__")
-    if code != "200":
-        raise urllib.error.HTTPError(API_URL, int(code or 0), raw[:300], None, None)
-    try:
-        return json.loads(raw)["choices"][0]["message"]["content"]
-    except Exception:
-        raise RuntimeError(f"예상과 다른 응답: {raw[:200]!r}")
-
+def call_model(model: str, messages: list, token=None) -> str:
+    return llm.call(model, messages, temperature=0.2, max_tokens=4000)
 
 def parse_json(text: str) -> dict:
     m = re.search(r"\{.*\}", text, re.S)
@@ -249,7 +224,7 @@ def summarize(facts: dict, token: str, models: list[str], system: str = SYSTEM_P
                 detail = str(e.msg)[:300]
                 errors.append(f"{model} HTTP {e.code}: {detail}")
                 print("  ", errors[-1])
-                if e.code in (429, 503) and attempt < MAX_ATTEMPTS:  # 과부하: 잠시 기다렸다 같은 모델로 다시
+                if e.code == 503 and attempt < MAX_ATTEMPTS:  # 과부하: 잠시 기다렸다 같은 모델로 다시 (429 한도 초과는 바로 다음 모델)
                     time.sleep(30 * attempt)
                     continue
                 break  # 이 모델은 포기하고 다음 모델로
@@ -347,8 +322,8 @@ def read_json(path: Path) -> dict:
 
 # ------------------------------------------------------------------ 5. 실행
 def main() -> int:
-    token = os.environ.get(KEY_ENV, "").strip()
-    models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
+    models = llm.chain()
+    token = "llm" if models else ""
 
     market = json.loads(MARKET_PATH.read_text(encoding="utf-8"))
     universe = json.loads(UNIVERSE_PATH.read_text(encoding="utf-8"))
@@ -363,7 +338,7 @@ def main() -> int:
     out, failed = dict(prev), False
     try:
         if not token:
-            raise RuntimeError(f"{KEY_ENV} 시크릿이 아직 없음 (Settings → Secrets and variables → Actions 에 추가 필요)")
+            raise RuntimeError("AI 키가 하나도 없음 (Settings → Secrets and variables → Actions 에 GEMINI_API_KEY 등 추가 필요)")
         summary, model, attempts = summarize(facts, token, models)
         out.update({
             "status": "ok",
@@ -388,7 +363,7 @@ def main() -> int:
     prev_o = prev.get("outlook") or {}
     try:
         if not token:
-            raise RuntimeError(f"{KEY_ENV} 시크릿이 없음")
+            raise RuntimeError("AI 키가 하나도 없음")
         o, model, attempts = summarize(ofacts, token, models, OUTLOOK_PROMPT, verify_outlook)
         out["outlook"] = {"status": "ok", "generated_at_utc": now_utc(), "data_as_of_utc": ofacts["데이터기준시각"],
                           "model": model, "attempts": attempts, "verified": True,
