@@ -180,14 +180,15 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-base sm:text-lg font-bold text-white">나스닥(NQ/QQQ) · S&P 500(ES) 핵심 이슈 & 기간별 방향성 예측</h2>
+              <span id="horizon-basis" class="text-[10px] px-2 py-0.5 rounded-full border border-gray-700 text-gray-400">아래 전망은 수동 작성 시나리오 · 2026-11-23 기준</span>
             </div>
             <p class="text-xs sm:text-sm text-gray-400 mt-1" id="market-headline-summary">
-              AI 섹터 단기 조정 이후 선물 시장(NQ +2.81%, ES +1.96%) 중심의 강한 반발 매수세 유입 · 비AI 가치주 방어력 및 2027년 실적 성장 모멘텀 주목
+              시세 데이터를 불러오는 중입니다.
             </p>
           </div>
           <div class="flex items-center gap-2 text-xs text-gray-300 bg-gray-900/90 px-3 py-1.5 rounded-xl border border-gray-800 self-start lg:self-center shrink-0">
             <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-            <span>선물 베이시스: <strong class="text-emerald-400 font-mono">선물 반등 우위 (Contango)</strong></span>
+            <span>NQ 현·선물 괴리: <strong id="basis-badge" class="text-gray-300 font-mono">-</strong></span>
           </div>
         </div>
 
@@ -499,9 +500,8 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
         targetBand: 'NQ 24,500 – 26,500  |  ES 6,800 – 7,200',
         expectedReturn: '예상 밴드 등락: -2.0% ~ +4.5%',
         badgeType: 'amber',
-        confidence: 76,
         catalysts: [
-          '11월 AI 섹터 단기 급락 이후 선물(NQ +2.81%, ES +1.96%) 중심 저가 매수세 유입',
+          '11월 AI 섹터 단기 급락 이후 선물 중심 저가 매수세 유입',
           '헬스케어·산업재·금융 등 비AI 가치주의 견고한 하방 경직성 확보',
           '단기 반등 시 기존 고점 부근 대기 매물 소화 과정 및 변동성 관리 필요'
         ],
@@ -515,7 +515,6 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
         targetBand: 'S&P500 7,500 – 8,500  |  NQ 27,800+',
         expectedReturn: '예상 상승 여력: +8.5% ~ +16.0%',
         badgeType: 'emerald',
-        confidence: 87,
         catalysts: [
           '2027년 S&P500 및 빅테크 기업 이익(EPS) 성장률 컨센서스 +11%~18% 견인',
           'AI 하드웨어에서 엔터프라이즈 AI 소프트웨어·전력 인프라로 섹터 순환매 확산',
@@ -531,7 +530,6 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
         targetBand: 'S&P500 9,000 – 10,000 목표',
         expectedReturn: '연평균 기대수익률(CAGR): +12% ~ +15%',
         badgeType: 'blue',
-        confidence: 93,
         catalysts: [
           'AI 데이터센터 인프라 구축 완료 후 전 산업 에이전트 AI·로보틱스 수익화 본격화',
           '빅테크 최상위 기업들의 압도적 잉여현금흐름(FCF) 및 자사주 소각 지속',
@@ -1299,6 +1297,12 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
           bar: 'bg-emerald-400',
           border: 'hover:border-emerald-500/40'
         },
+        rose: {
+          badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+          dirBox: 'bg-rose-950/30 border-rose-500/25 text-rose-300',
+          bar: 'bg-rose-400',
+          border: 'hover:border-rose-500/40'
+        },
         blue: {
           badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
           dirBox: 'bg-blue-950/30 border-blue-500/25 text-blue-300',
@@ -1326,19 +1330,8 @@ def analyze_market(tickers: str = "QQQ,NVDA,AVGO,AMD,TSM,MSFT,GOOGL,AMZN,META,AA
                     <span class="text-sm font-semibold text-white">${card.directionLabel}</span>
                     <span class="text-base font-mono font-semibold">${card.directionArrow}</span>
                   </div>
-                  <div class="text-xs font-mono font-semibold mt-1 text-gray-100">${card.targetBand}</div>
-                  <div class="text-[11px] opacity-85 mt-0.5">${card.expectedReturn}</div>
-                </div>
-
-                <!-- 신뢰도 게이지 -->
-                <div class="mb-3">
-                  <div class="flex justify-between text-[11px] text-gray-400 mb-1">
-                    <span>AI 방향성 시나리오 확신도</span>
-                    <span class="font-mono font-semibold text-gray-200">${card.confidence}%</span>
-                  </div>
-                  <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div class="h-full ${style.bar} rounded-full transition-all duration-500" style="width: ${card.confidence}%"></div>
-                  </div>
+                  ${card.targetBand ? `<div class="text-xs font-mono font-semibold mt-1 text-gray-100">${card.targetBand}</div>` : ''}
+                  ${card.expectedReturn ? `<div class="text-[11px] opacity-85 mt-0.5">${card.expectedReturn}</div>` : ''}
                 </div>
 
                 <ul class="space-y-1.5 text-xs text-gray-300 mb-3">
@@ -2327,10 +2320,37 @@ function editStockTheme(ticker) {
       }, 3200);
     }
 
+    // AI 기간별 시나리오 (data/ai_summary.json 의 outlook, 매일 장 마감 후 Gemini 작성·숫자 검증)
+    // 없거나 못 받으면 위의 수동 시나리오를 그대로 둔다
+    async function loadAiOutlook() {
+      try {
+        const r = await fetch(`./data/ai_summary.json?t=${Math.floor(Date.now() / 3600000)}`);
+        const o = r.ok ? (await r.json()).outlook : null;
+        if (!o || !o.short) return;
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+        const dir = { up: ['emerald', '▲', '상승 우위'], mixed: ['amber', '↔', '혼조'], down: ['rose', '▼', '하락 우위'] };
+        const titles = { short: '단기 전망 (1주 – 1개월)', mid: '중기 전망 (3개월 – 1년)', long: '장기 전망 (1년 이상)' };
+        horizonOutlooks = ['short', 'mid', 'long'].map((h) => {
+          const c = o[h], d = dir[c.direction] || dir.mixed;
+          return {
+            horizon: titles[h], directionLabel: esc(c.label), directionSub: d[2], directionArrow: d[1], badgeType: d[0],
+            catalysts: (c.catalysts || []).map(esc), strategy: esc(c.strategy)
+          };
+        });
+        renderHorizonCards();
+        const asOf = String(o.data_as_of_utc || o.generated_at_utc || '').slice(0, 10);
+        const basis = document.getElementById('horizon-basis');
+        if (basis) basis.textContent = `AI(Gemini) 작성 · ${asOf} 데이터 기준 · 숫자 검증됨${o.status === 'ok' ? '' : ' · 최신 갱신 실패, 이전 판단'}`;
+      } catch (e) {
+        console.warn('AI 시나리오 불러오기 실패:', e);
+      }
+    }
+
     // 초기 렌더링 실행
     window.addEventListener('DOMContentLoaded', () => {
       renderIndexFuturesAndMacro();
       renderHorizonCards();
+      loadAiOutlook();
       renderActiveListView();
       renderDeepDivePanel();
 
@@ -2519,8 +2539,25 @@ function applyIndicesFromData(ind) {
       mb.change = `NQ ${idxPct(nqChg)}`;
       mb.isPositive = nqChg >= 0;
       mb.sub = `현물 대비 ${idxSigned(diff, 2)}%p · ${diff > 0.1 ? '갭상승 출발 시사' : diff < -0.1 ? '갭하락 출발 시사' : '보합권 출발 예상'}`;
+      const badge = document.getElementById('basis-badge');
+      if (badge) {
+        badge.textContent = `${mb.value} (${idxSigned(diff, 2)}%p)`;
+        badge.className = `font-mono ${diff > 0.1 ? 'text-emerald-400' : diff < -0.1 ? 'text-rose-400' : 'text-gray-300'}`;
+      }
       changed = true;
     }
+  }
+
+  // 상단 요약 한 줄: 실제 지수 등락만 나열 (해석 문구 없음)
+  const head = document.getElementById('market-headline-summary');
+  if (head) {
+    const parts = [
+      ['NQ 선물', ind.nasdaq_futures], ['ES 선물', ind.sp500_futures],
+      ['NDX', ind.ndx_spot], ['S&P500', ind.sp500_spot]
+    ].filter(([, q]) => valid(q) && Number.isFinite(Number(q.change_pct)))
+      .map(([n, q]) => `${n} ${idxPct(Number(q.change_pct))}`);
+    if (valid(ind.vix)) parts.push(`VIX ${idxNum(Number(ind.vix.price), 2)}${Number(ind.vix.price) >= 20 ? ' (경계)' : ''}`);
+    if (parts.length) head.textContent = `최신 시세: ${parts.join(' · ')}`;
   }
   return changed;
 }

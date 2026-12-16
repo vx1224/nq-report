@@ -46,9 +46,10 @@ INDEX_LABEL = {
 }
 
 # 요약문에 숫자 없이 들어가도 되는 대문자 단어 (티커 검사에서 제외)
-ALLOWED_UPPER = {"AI", "VIX", "S", "P", "SW", "ETF", "USD", "KRW", "TOP", "IT", "EV", "IPO", "PER", "GDP", "CPI", "FOMC", "Fed", "US"}
+ALLOWED_UPPER = {"AI", "VIX", "S", "P", "SW", "ETF", "USD", "KRW", "TOP", "IT", "EV", "IPO", "PER", "GDP", "CPI", "FOMC", "Fed", "US",
+                 "RSI", "PCE", "PPI", "EPS", "NQ", "ES", "NDX", "QQQ"}
 # 이름에 들어 있는 숫자 (S&P 500, 나스닥 100, 10년물 등)
-ALLOWED_NUMBERS = {"500", "100", "10"}
+ALLOWED_NUMBERS = {"500", "100", "10", "14", "20", "60", "120"}  # + 이동평균·RSI 기간
 
 
 def now_utc() -> str:
@@ -144,6 +145,8 @@ def collect_allowed(facts) -> tuple[set, set]:
             nums.update(fmt_variants(x))
         elif isinstance(x, str) and key == "티커":
             tickers.add(x)
+        elif isinstance(x, str) and key == "날짜":  # 2026-12-23 → 2026, 12, 23 (앞자리 0 제거)
+            nums.update(str(int(n)) for n in re.findall(r"\d+", x))
     walk(facts)
     return nums, tickers
 
@@ -154,7 +157,6 @@ TICKER_RE = re.compile(r"(?<![A-Za-z])[A-Z][A-Z.]{1,5}(?![A-Za-z])")
 
 def verify(summary: dict, facts: dict) -> list[str]:
     """요약문에서 입력 데이터에 없는 숫자·티커를 찾아 문제 목록을 돌려준다."""
-    nums, tickers = collect_allowed(facts)
     problems = []
     if not isinstance(summary.get("headline"), str) or not summary["headline"].strip():
         problems.append("headline 이 비어 있음")
@@ -162,7 +164,12 @@ def verify(summary: dict, facts: dict) -> list[str]:
     if not isinstance(points, list) or not (3 <= len(points) <= 6) or not all(isinstance(p, str) and p.strip() for p in points):
         problems.append("points 는 문자열 3~6개여야 함")
         points = [p for p in points or [] if isinstance(p, str)]
-    text = " ".join([summary.get("headline") or ""] + points)
+    return check_text(" ".join([summary.get("headline") or ""] + points), facts, problems)
+
+
+def check_text(text: str, facts: dict, problems: list) -> list[str]:
+    """글에 나온 숫자·티커가 facts 에 있는지 검사해 problems 에 더한다."""
+    nums, tickers = collect_allowed(facts)
     for m in NUM_RE.finditer(text):
         sign = m.group(1).replace("−", "-")
         n = m.group(2).rstrip(",")
@@ -229,8 +236,8 @@ def parse_json(text: str) -> dict:
     return json.loads(m.group(0))
 
 
-def summarize(facts: dict, token: str, models: list[str]) -> tuple[dict, str, int]:
-    base = [{"role": "system", "content": SYSTEM_PROMPT},
+def summarize(facts: dict, token: str, models: list[str], system: str = SYSTEM_PROMPT, check=verify) -> tuple[dict, str, int]:
+    base = [{"role": "system", "content": system},
             {"role": "user", "content": "오늘 데이터:\n" + json.dumps(facts, ensure_ascii=False, indent=1)}]
     errors = []
     for model in models:
@@ -255,10 +262,10 @@ def summarize(facts: dict, token: str, models: list[str]) -> tuple[dict, str, in
             except Exception as e:
                 problems = [f"JSON 형식 오류: {e}"]
             else:
-                problems = verify(summary, facts)
+                problems = check(summary, facts)
                 if not problems:
                     print(f"   {model} {attempt}번째 시도에서 검증 통과")
-                    return {"headline": summary["headline"].strip(), "points": [p.strip() for p in summary["points"]]}, model, attempt
+                    return summary, model, attempt
             errors.append(f"{model} 검증 실패: " + "; ".join(problems))
             print(f"   {attempt}번째 시도 검증 실패 → {problems}")
             messages = base + [{"role": "assistant", "content": raw},
@@ -266,7 +273,79 @@ def summarize(facts: dict, token: str, models: list[str]) -> tuple[dict, str, in
     raise RuntimeError(" | ".join(errors[-4:]) or "알 수 없는 오류")
 
 
-# ------------------------------------------------------------------ 4. 실행
+# ------------------------------------------------------------------ 4. 기간별 시나리오 (index.html 방향성 카드)
+HORIZONS = ["short", "mid", "long"]
+DIRECTIONS = {"up", "mixed", "down"}
+
+
+def build_outlook_facts(market: dict, env: dict, calendar: dict, summary_facts: dict) -> dict:
+    idx = {}
+    for key, label in {**INDEX_LABEL, "nasdaq_futures": "나스닥 100 선물", "sp500_futures": "S&P 500 선물"}.items():
+        i = market.get("indices", {}).get(key)
+        if i and i.get("price") is not None:
+            idx[label] = {"값": r2(i["price"]), "등락률%": r2(i.get("change_pct")), "20일선": r2(i.get("ma20")),
+                          "60일선": r2(i.get("ma60")), "120일선": r2(i.get("ma120")), "RSI14": r2(i.get("rsi14"))}
+    sc = env.get("score") or {}
+    fg = env.get("fear_greed") or {}
+    pr = env.get("policy_range") or {}
+    today = calendar.get("today_et") or ""
+    events = [{"날짜": e["d"], "일정": e["title"], **({"티커": e["ticker"]} if e.get("ticker") else {})}
+              for e in calendar.get("events", []) if e.get("d", "") >= today and (e.get("imp") or 0) >= 2][:12]
+    return {
+        "데이터기준시각": market.get("updated_at_utc", ""),
+        "지수(이동평균·RSI 포함)": idx,
+        "테마별_등락률": [{k: t[k] for k in ("테마", "1일등락률%", "1주등락률%")}
+                       for t in summary_facts.get("테마별_시총가중_등락률(1일 높은 순)", [])],
+        "시장환경점수(0~100, 높을수록 우호적)": {"현재": sc.get("now"), "판정": sc.get("label"), "방향": sc.get("direction"),
+                                     "4주변화": sc.get("d4w"),
+                                     "분야별": [{"분야": c["name"], "점수": c["score"], "4주변화": c["d4w"]} for c in env.get("categories", [])]},
+        "공포탐욕지수": {"점수": fg.get("score"), "판정": fg.get("label"), "1개월전": fg.get("m1")},
+        "기준금리(%)": {"하단": pr.get("lower"), "상단": pr.get("upper"), "변경일": pr.get("since")},
+        "국채금리(%)": [{"이름": m["name"], "현재": m["cur"], "1주전": m["prev"]} for m in env.get("macro", []) if m.get("kind") == "rate"],
+        "다가오는_주요일정": events,
+    }
+
+
+OUTLOOK_PROMPT = """너는 한국 개인투자자를 위한 미국 증시(나스닥·S&P 500) 기간별 시나리오 작성자다.
+규칙:
+1. 사용자가 준 JSON 데이터에 있는 숫자만 쓴다. 값 그대로 복사한다. 계산·반올림·새 숫자 금지.
+2. 목표 지수, 목표가, 기대수익률, 확률·확신도 같은 예측 숫자는 절대 쓰지 않는다.
+3. 근거는 데이터에 있는 사실만 쓴다 (이동평균 대비 위치, RSI, VIX, 금리, 시장환경점수, 공포탐욕지수, 테마 흐름, 다가오는 일정). 뉴스나 실적 내용을 지어내지 않는다.
+4. short=1주~1개월(가격·변동성·일정 위주), mid=3개월~1년(금리·시장환경 분야별 점수 위주), long=1년 이상(구조적 흐름, 숫자는 최소한).
+5. direction 은 up, mixed, down 중 하나. 데이터가 엇갈리면 mixed.
+6. 매수·매도 권유 대신 "확인할 조건"을 strategy 에 쓴다. 한국어, 짧게.
+7. 아래 JSON 형식으로만 답한다.
+{"short": {"direction": "mixed", "label": "한 줄 판단(20자 안팎)", "catalysts": ["근거1", "근거2", "근거3"], "strategy": "확인할 조건 한 줄"}, "mid": {...같은 형식}, "long": {...같은 형식}}"""
+
+
+def verify_outlook(o: dict, facts: dict) -> list[str]:
+    problems, texts = [], []
+    for h in HORIZONS:
+        c = o.get(h)
+        if not isinstance(c, dict):
+            problems.append(f"{h} 가 없음")
+            continue
+        if c.get("direction") not in DIRECTIONS:
+            problems.append(f"{h}.direction 은 up/mixed/down 중 하나여야 함")
+        cats = c.get("catalysts")
+        if not isinstance(cats, list) or not (2 <= len(cats) <= 4) or not all(isinstance(x, str) and x.strip() for x in cats):
+            problems.append(f"{h}.catalysts 는 문자열 2~4개여야 함")
+            cats = []
+        for k in ("label", "strategy"):
+            if not isinstance(c.get(k), str) or not c[k].strip():
+                problems.append(f"{h}.{k} 가 비어 있음")
+        texts += [c.get("label") or "", c.get("strategy") or ""] + cats
+    return check_text(" ".join(t for t in texts if isinstance(t, str)), facts, problems)
+
+
+def read_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+# ------------------------------------------------------------------ 5. 실행
 def main() -> int:
     token = os.environ.get(KEY_ENV, "").strip()
     models = [m.strip() for m in os.environ.get("MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
@@ -274,38 +353,57 @@ def main() -> int:
     market = json.loads(MARKET_PATH.read_text(encoding="utf-8"))
     universe = json.loads(UNIVERSE_PATH.read_text(encoding="utf-8"))
     facts = build_facts(market, universe)
-    prev = json.loads(OUTPUT_PATH.read_text(encoding="utf-8")) if OUTPUT_PATH.exists() else {}
+    ofacts = build_outlook_facts(market, read_json(Path("data/market_env.json")), read_json(Path("data/calendar.json")), facts)
+    prev = read_json(OUTPUT_PATH)
 
     if "--facts" in sys.argv:  # 디버그: AI 에 보낼 재료만 출력
-        print(json.dumps(facts, ensure_ascii=False, indent=1))
+        print(json.dumps({"summary": facts, "outlook": ofacts}, ensure_ascii=False, indent=1))
         return 0
 
+    out, failed = dict(prev), False
     try:
         if not token:
             raise RuntimeError(f"{KEY_ENV} 시크릿이 아직 없음 (Settings → Secrets and variables → Actions 에 추가 필요)")
         summary, model, attempts = summarize(facts, token, models)
+        out.update({
+            "status": "ok",
+            "generated_at_utc": now_utc(),
+            "data_as_of_utc": facts["데이터기준시각"],
+            "model": model,
+            "attempts": attempts,
+            "verified": True,
+            "headline": summary["headline"].strip(),
+            "points": [p.strip() for p in summary["points"]],
+            "facts": facts,  # 요약에 쓴 원본 숫자 (대조용)
+        })
+        out.pop("last_error", None)
+        print("저장:", OUTPUT_PATH, "|", out["headline"])
     except Exception as e:
-        out = dict(prev)
         out.update({"status": "stale" if prev.get("headline") else "failed",
                     "last_attempt_utc": now_utc(), "last_error": str(e)[:500]})
-        OUTPUT_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
         print("요약 실패:", e)
-        return 1
+        failed = True
 
-    out = {
-        "status": "ok",
-        "generated_at_utc": now_utc(),
-        "data_as_of_utc": facts["데이터기준시각"],
-        "model": model,
-        "attempts": attempts,
-        "verified": True,
-        "headline": summary["headline"],
-        "points": summary["points"],
-        "facts": facts,  # 요약에 쓴 원본 숫자 (대조용)
-    }
+    # 시나리오는 요약과 따로: 실패해도 요약은 살리고, 이전 시나리오를 stale 로 남긴다
+    prev_o = prev.get("outlook") or {}
+    try:
+        if not token:
+            raise RuntimeError(f"{KEY_ENV} 시크릿이 없음")
+        o, model, attempts = summarize(ofacts, token, models, OUTLOOK_PROMPT, verify_outlook)
+        out["outlook"] = {"status": "ok", "generated_at_utc": now_utc(), "data_as_of_utc": ofacts["데이터기준시각"],
+                          "model": model, "attempts": attempts, "verified": True,
+                          **{h: {k: (o[h][k].strip() if isinstance(o[h][k], str) else [x.strip() for x in o[h][k]])
+                                 for k in ("direction", "label", "catalysts", "strategy")} for h in HORIZONS},
+                          "facts": ofacts}
+        print("시나리오 저장:", {h: o[h]["label"] for h in HORIZONS})
+    except Exception as e:
+        out["outlook"] = {**prev_o, "status": "stale" if prev_o.get("short") else "failed",
+                          "last_attempt_utc": now_utc(), "last_error": str(e)[:500]}
+        print("시나리오 실패:", e)
+        failed = True
+
     OUTPUT_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("저장:", OUTPUT_PATH, "|", summary["headline"])
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
