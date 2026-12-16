@@ -117,6 +117,7 @@
 
   /* trades */
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .two.three { grid-template-columns: 1fr minmax(200px, .55fr) 1fr; }
   .rk { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 50%; background: var(--panel2); font-size: 11px; font-weight: 700; }
   .rk.r1 { background: #d9a520; color: #000; } .rk.r2 { background: #9aa1ad; color: #000; } .rk.r3 { background: #b4713a; color: #fff; }
   .back { margin-bottom: 12px; }
@@ -160,7 +161,7 @@
   .ag.quant .who, .ag.quant .one { color: var(--mute); font-weight: 400; }
   .ai-card .badge.err { color: var(--down); border-color: #6b2a2a; }
 
-  @media (max-width: 1100px) { .grid-home { grid-template-columns: minmax(0, 1fr); } .two { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) { .grid-home { grid-template-columns: minmax(0, 1fr); } .two, .two.three { grid-template-columns: 1fr; } }
   @media (max-width: 800px) {
     .ag { grid-template-columns: 1fr auto; gap: 6px 10px; }
     .ag .cb { display: none; }
@@ -867,6 +868,20 @@ function meIndVal(i) {
   const v = i.value, dp = Math.abs(v) >= 10 ? 1 : 2;
   return (signed ? meSign(v, dp) : v.toFixed(dp)) + i.unit;
 }
+const FG_BANDS = [[0, 25, '#ef4d4d'], [25, 45, '#f08a4c'], [45, 55, '#6b6b75'], [55, 75, '#7fcf8f'], [75, 100, '#2fbf71']];
+function fgCard(fg) {
+  if (!fg || !isNum(fg.score)) return '';
+  const cx = 90, cy = 86, r = 70, pt = (v, rr = r) => { const a = Math.PI * (1 - v / 100); return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+  const arc = ([a, b, c]) => { const [x0, y0] = pt(a + 0.6), [x1, y1] = pt(b - 0.6); return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" stroke="${c}" stroke-width="12" fill="none" />`; };
+  const [nx, ny] = pt(fg.score, r - 18), col = FG_BANDS.find(([a, b]) => fg.score < b || b === 100)[2];
+  const ago = [['전일', fg.prev_close], ['1주 전', fg.w1], ['1달 전', fg.m1], ['1년 전', fg.y1]].filter(([, v]) => isNum(v));
+  const tip = (fg.parts || []).map((x) => `${x.name} ${x.score}`).join(' · ');
+  return `<div class="card"><div class="card-h"><span class="mute" style="font-weight:400" title="${esc(tip)}">공포·탐욕 지수</span><span class="mute" style="font-weight:400;font-size:11px">${esc(meMd(fg.as_of))} 기준</span></div><div style="padding:0 14px 12px;text-align:center">
+    <svg viewBox="0 0 180 96" style="width:100%;max-width:200px" role="img" aria-label="공포·탐욕 지수 ${fg.score.toFixed(0)} ${esc(fg.label)}">${FG_BANDS.map(arc).join('')}<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" /><circle cx="${cx}" cy="${cy}" r="4" fill="#fff" /></svg>
+    <div style="margin-top:-4px"><span style="font-size:26px;font-weight:700">${fg.score.toFixed(0)}</span> <span style="color:${col};font-weight:600">${esc(fg.label)}</span></div>
+    <div class="mute" style="display:grid;grid-template-columns:repeat(${ago.length},1fr);font-size:11px;margin-top:6px">${ago.map(([k, v]) => `<span>${k}<br /><b style="color:var(--text)">${Math.round(v)}</b></span>`).join('')}</div>
+    <div class="mute" style="font-size:10.5px;margin-top:6px">0 극단적 공포 · 50 평소 · 100 극단적 탐욕</div></div></div>`;
+}
 function viewMacro() {
   const m = S.me;
   if (!m || !m.score) {
@@ -931,9 +946,9 @@ function viewMacro() {
       <div class="mute" style="display:flex;justify-content:space-between;font-size:11px;margin:2px 0"><span>1년 전 ${meLiqVal(l, l.year_ago)}</span><span>${esc(l.cur_d)} 기준</span></div>
       <div class="mute" style="font-size:11px;margin-bottom:4px">1년 평균 ${meLiqVal(l, avg)} · 1년 중 위치 ${l.pos_1y}%</div>${meSpark(l)}</div>`; }).join('')}</div></div>`;
 
-  $('#view').innerHTML = `<div class="note" style="padding-top:0">시장환경점수는 금리·물가·성장·신용·주가 5개 부문 13개 지표를 1990년 이후 분포와 비교해 0~100점으로 요약한 참고 지표입니다(50 = 평소). FRED·Yahoo 공개 데이터로 매일 미국장 마감 후 갱신됩니다(기준 ${esc(m.as_of)} 주, 계산 ${esc(m.updated_at_utc)}). 월간 지표는 발표 시차가 있습니다. 투자 권유가 아닙니다.</div>
+  $('#view').innerHTML = `<div class="note" style="padding-top:0">시장환경점수는 금리·물가·성장·신용·주가 5개 부문 13개 지표를 1990년 이후 분포와 비교해 0~100점으로 요약한 참고 지표입니다(50 = 평소). FRED·Yahoo 공개 데이터로 매일 미국장 마감 후 갱신됩니다(기준 ${esc(m.as_of)} 주, 계산 ${esc(m.updated_at_utc)}). 월간 지표는 발표 시차가 있습니다. 공포·탐욕 지수는 S&amp;P 500 모멘텀·52주 고점 거리·VIX·정크본드 스프레드·주식 대비 금 수익률을 최근 2년과 비교해 자체 계산한 값으로, CNN 지수와 다를 수 있습니다. 투자 권유가 아닙니다.</div>
     <div class="card ai-card"><div class="card-h"><span>4주 변화 ${meSign(sc.d4w)}점 가운데 ${esc(top.name)} 몫 ${meSign(top.contrib)}점</span><span class="mute" style="font-weight:400;font-size:11.5px">왼쪽은 지금 수준(0~100점, 50 = 1990년 이후 평소), 오른쪽은 4주 변화를 만든 부문별 몫(점)</span></div>
-      <div class="two" style="padding:0 14px 14px">${level}${dir}</div></div>
+      <div class="two${m.fear_greed ? ' three' : ''}" style="padding:0 14px 14px">${level}${fgCard(m.fear_greed)}${dir}</div></div>
     ${policyCard(m)}${catCard}${indCard}${chart1}${chart5}${sumCard}${macroCard}${liqCard}`;
 }
 

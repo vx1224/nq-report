@@ -52,6 +52,39 @@ def fred(series_id: str) -> pd.Series:
     raise RuntimeError(f"FRED {series_id} 를 받지 못했습니다.")
 
 
+FG_LABELS = [(25, "극단적 공포"), (45, "공포"), (55, "중립"), (75, "탐욕"), (101, "극단적 탐욕")]
+
+
+def fear_greed(d: dict[str, pd.Series]):
+    """공포·탐욕 지수(자체 계산, CNN 방식 참고). 5개 지표를 최근 2년(504거래일) 안 순위(0~100)로 매겨 평균한다.
+    50 = 최근 2년 평소. 실패하면 None → 화면에서 카드만 빠진다."""
+    try:
+        spx = d["spx"]
+        on = lambda s: s.reindex(spx.index.union(s.index)).ffill().reindex(spx.index)
+        vix, gold, hy = on(d["vix"]), on(d["gold"]), on(d["BAMLH0A0HYM2"])
+        parts = [("주가 모멘텀", spx / spx.rolling(125).mean() - 1, True),        # S&P 500 vs 125일 평균
+                 ("52주 고점 거리", spx / spx.rolling(252).max() - 1, True),
+                 ("변동성(VIX)", vix / vix.rolling(50).mean(), False),           # VIX vs 50일 평균
+                 ("정크본드 스프레드", hy, False),
+                 ("안전자산 수요", spx.pct_change(20, fill_method=None) - gold.pct_change(20, fill_method=None), True)]  # 주식 − 금 20일 수익률
+        ranks = []
+        for _, s, good in parts:
+            r = s.dropna().rolling(504).rank(pct=True) * 100
+            ranks.append(r if good else 100 - r)
+        df = pd.concat(ranks, axis=1).dropna()
+        total = df.mean(axis=1)
+        if len(total) < 253:
+            raise ValueError("데이터 부족")
+        now = float(total.iloc[-1])
+        at = lambda n: round(float(total.iloc[-1 - n]), 1)
+        return {"score": round(now, 1), "label": next(t for lim, t in FG_LABELS if now < lim), "as_of": str(total.index[-1].date()),
+                "prev_close": at(1), "w1": at(5), "m1": at(21), "y1": at(252),
+                "parts": [{"name": n, "score": round(float(df.iloc[-1, i]))} for i, (n, _, _) in enumerate(parts)]}
+    except Exception as exc:
+        print(f"[market_env] 공포·탐욕 지수 실패: {exc}")
+        return None
+
+
 def load_all() -> dict[str, pd.Series]:
     with ThreadPoolExecutor(6) as ex:
         data = dict(zip(FRED_IDS, ex.map(fred, FRED_IDS)))
@@ -244,6 +277,7 @@ def build() -> dict:
         "macro": macro_rows(d),
         "liquidity": liquidity(d),
         "policy_range": policy_range(),
+        "fear_greed": fear_greed(d),
     }
     return out
 
