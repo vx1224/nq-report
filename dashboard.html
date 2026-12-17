@@ -1229,12 +1229,12 @@ function viewStock(arg) {
   const t = String(arg || S.sel || '').toUpperCase(), u = byTicker()[t];
   if (!u) { $('#view').innerHTML = `<div class="card"><div class="card-h">종목 상세</div><div class="empty">${esc(t || '종목')}을(를) 찾지 못했습니다. 위 검색창에서 종목을 고르세요.</div></div>`; return; }
   S.sel = t;
-  const q = S.quotes[t] || {}, stat = (k, v) => `<div><div class="mute" style="font-size:11px">${k}</div><div>${v}</div></div>`;
+  const q = S.quotes[t] || {}, stat = (k, v) => `<div><div class="mute" style="font-size:11px;font-weight:400;margin-bottom:2px">${k}</div><div>${v}</div></div>`;
   const holders = (S.f13?.managers || []).map((m) => ({ m, h: m.top.find((x) => x.t === t), mv: (m.moves || []).find((x) => x.t === t) })).filter((x) => x.h || x.mv)
     .sort((a, b) => (b.h?.w || 0) - (a.h?.w || 0));
   const news = (S.news?.tickers?.[t] || []).slice(0, 8);
   $('#view').innerHTML = `<div class="card"><div class="card-h"><span>${esc(pretty(u.n))} <span class="mute" style="font-weight:400">${esc(t)} · ${esc(u.th || '')} · ${esc(SECTOR_KO[u.sec] || '')}</span></span><span style="font-weight:400">${fmtPrice(q.p)} ${fmtPct(q.chg)}</span></div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;padding:0 14px 12px;font-size:13px">
+      <div style="display:flex;flex-wrap:wrap;gap:10px 36px;padding:2px 14px 14px;font-size:14px;font-weight:600">
         ${stat('1주', fmtPct(q.w1))}${stat('1달', fmtPct(q.m1))}${stat('6달', fmtPct(q.m6))}${stat('올해', fmtPct(q.ytd))}${stat('1년', fmtPct(q.y1))}${stat('RSI(14)', isNum(q.rsi) ? Number(q.rsi).toFixed(0) : '-')}${stat('52주 고가', fmtPrice(q.hi))}${stat('52주 저가', fmtPrice(q.lo))}${stat('시가총액', fmtUsd(u.mc))}
       </div></div>
     <div class="card" style="margin-top:14px"><div id="tv"></div></div>
