@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-17 22:28:13 UTC",
+  "updated_at_utc": "2026-12-17 22:58:07 UTC",
   "session": "afterhours",
   "indices": {
     "sp500_spot": {
@@ -85,12 +85,12 @@
     "usdkrw": {
       "symbol": "KRW=X",
       "session": "afterhours",
-      "price": 1339.9,
-      "change_pct": -0.07,
+      "price": 1339.88,
+      "change_pct": -0.08,
       "ma20": 1329.47,
       "ma60": 1336.56,
       "ma120": 1378.1,
-      "rsi14": 47.57
+      "rsi14": 47.56
     }
   },
   "stocks": [
