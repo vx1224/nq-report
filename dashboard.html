@@ -173,7 +173,9 @@
   .ag.quant .who, .ag.quant .one { color: var(--mute); font-weight: 400; }
   .ai-card .badge.err { color: var(--down); border-color: #6b2a2a; }
 
-  @media (max-width: 1100px) { .grid-home { grid-template-columns: minmax(0, 1fr); } .two, .two.three { grid-template-columns: 1fr; } }
+  /* 종목 상세: 오른쪽 카드는 왼쪽 카드 높이에 딱 맞추고 넘치면 안에서 스크롤 (contain:size → 높이를 왼쪽이 정함) */
+  .fill { display: flex; flex-direction: column; } .fill > .fill-b { flex: 1 1 auto; min-height: 0; overflow-y: auto; contain: size; }
+  @media (max-width: 1100px) { .grid-home { grid-template-columns: minmax(0, 1fr); } .two, .two.three { grid-template-columns: 1fr; } .fill > .fill-b { contain: none; max-height: 560px; } }
   @media (max-width: 800px) {
     .ag { grid-template-columns: 1fr auto; gap: 6px 10px; }
     .ag .cb { display: none; }
@@ -1262,23 +1264,23 @@ function viewStock(arg) {
   const q = S.quotes[t] || {}, stat = (k, v) => `<div><div class="mute" style="font-size:11px;font-weight:400;margin-bottom:2px">${k}</div><div>${v}</div></div>`;
   const holders = (S.f13?.managers || []).map((m) => ({ m, h: m.top.find((x) => x.t === t), mv: (m.moves || []).find((x) => x.t === t) })).filter((x) => x.h || x.mv)
     .sort((a, b) => (b.h?.w || 0) - (a.h?.w || 0));
-  const news = (S.news?.tickers?.[t] || []).slice(0, 5);  // 옆 장중 거래량 카드 높이에 맞춤 (나머지는 '전체 보기')
+  const news = (S.news?.tickers?.[t] || []).slice(0, 12);
   $('#view').innerHTML = `<div class="card"><div class="card-h"><span>${esc(pretty(u.n))} <span class="mute" style="font-weight:400">${esc(t)} · ${esc(u.th || '')} · ${esc(SECTOR_KO[u.sec] || '')}</span></span><span style="font-weight:400">${fmtPrice(q.p)} ${fmtPct(q.chg)}</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px 36px;padding:2px 14px 14px;font-size:14px;font-weight:600">
         ${stat('1주', fmtPct(q.w1))}${stat('1달', fmtPct(q.m1))}${stat('6달', fmtPct(q.m6))}${stat('올해', fmtPct(q.ytd))}${stat('1년', fmtPct(q.y1))}${stat('RSI(14)', isNum(q.rsi) ? Number(q.rsi).toFixed(0) : '-')}${stat('52주 고가', fmtPrice(q.hi))}${stat('52주 저가', fmtPrice(q.lo))}${stat('시가총액', fmtUsd(u.mc))}
       </div></div>
     <div class="card" style="margin-top:14px"><div id="tv"></div></div>
-    <div class="two" style="margin-top:14px;align-items:start">
+    <div class="two" style="margin-top:14px">
       <div class="card" id="stVol">${volCard(t)}</div>
-        <div class="card"><div class="card-h"><span>최근 뉴스·공시</span>${S.news?.tickers?.[t] ? `<a class="mute" style="font-weight:400;font-size:12px" href="#news/${esc(t)}">전체 보기 →</a>` : ''}</div>
-          ${news.length ? `<div class="nw" style="display:block">${news.map((x) => `<div class="it"><div>${x.k === 'sec' ? '<span class="sec8k">SEC 8-K</span>' : ''}<a href="${esc(/^https?:\/\//.test(x.url) ? x.url : '#')}" target="_blank" rel="noopener noreferrer">${esc(x.k === 'sec' ? x.t.replace(/^8-K: /, '') : x.t)}</a></div>${x.ko ? `<div class="mute" style="font-size:12px;margin-top:3px">${esc(x.ko)}</div>` : ''}<div class="mute" style="font-size:11.5px;margin-top:3px">${esc(x.src)} · ${agoKo(x.at)}</div></div>`).join('')}</div>`
-            : `<div class="empty" style="padding:18px">${S.news?.tickers?.[t] ? '최근 2주 기사가 없습니다.' : '뉴스는 대시보드 상단 종목만 모읍니다.'}</div>`}</div>
+        <div class="card fill"><div class="card-h"><span>최근 뉴스·공시</span>${S.news?.tickers?.[t] ? `<a class="mute" style="font-weight:400;font-size:12px" href="#news/${esc(t)}">전체 보기 →</a>` : ''}</div>
+          ${news.length ? `<div class="nw fill-b" style="display:block">${news.map((x) => `<div class="it"><div>${x.k === 'sec' ? '<span class="sec8k">SEC 8-K</span>' : ''}<a href="${esc(/^https?:\/\//.test(x.url) ? x.url : '#')}" target="_blank" rel="noopener noreferrer">${esc(x.k === 'sec' ? x.t.replace(/^8-K: /, '') : x.t)}</a></div>${x.ko ? `<div class="mute" style="font-size:12px;margin-top:3px">${esc(x.ko)}</div>` : ''}<div class="mute" style="font-size:11.5px;margin-top:3px">${esc(x.src)} · ${agoKo(x.at)}</div></div>`).join('')}</div>`
+            : `<div class="empty fill-b" style="padding:18px">${S.news?.tickers?.[t] ? '최근 2주 기사가 없습니다.' : '뉴스는 대시보드 상단 종목만 모읍니다.'}</div>`}</div>
     </div>
     <div class="two" style="margin-top:14px">
       <div class="card" id="stAi"><div class="card-h">AI 거장 판단</div><div style="padding:0 0 4px">${hfCheckResult(t)}</div></div>
-        <div class="card"><div class="card-h"><span>이 종목을 가진 투자 거장 ${holders.filter((x) => x.h).length}명</span><span class="mute" style="font-weight:400;font-size:11.5px">13F 상위 보유 기준 · 최근 분기 변동</span></div>
-          ${holders.length ? `<div class="tbl-wrap"><table><tbody>${holders.slice(0, 12).map(({ m, h, mv }) => `<tr data-c="${m.cik}" style="cursor:pointer"><td>${esc(m.person)}<div class="mute" style="font-size:11px">${esc(pretty(m.firm))}</div></td><td class="num">${h ? h.w.toFixed(2) + '%' : '-'}</td><td class="num">${mv ? `<span class="${mv.a === 'new' || mv.a === 'add' ? 'up' : 'down'}">${ACTION_KO[mv.a] || esc(mv.a)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
-            : '<div class="empty" style="padding:18px">상위 보유 종목에 넣은 거장이 없습니다.</div>'}</div>
+        <div class="card fill"><div class="card-h"><span>이 종목을 가진 투자 거장 ${holders.filter((x) => x.h).length}명</span><span class="mute" style="font-weight:400;font-size:11.5px">13F 상위 보유 기준 · 최근 분기 변동</span></div>
+          ${holders.length ? `<div class="tbl-wrap fill-b"><table><tbody>${holders.map(({ m, h, mv }) => `<tr data-c="${m.cik}" style="cursor:pointer"><td>${esc(m.person)}<div class="mute" style="font-size:11px">${esc(pretty(m.firm))}</div></td><td class="num">${h ? h.w.toFixed(2) + '%' : '-'}</td><td class="num">${mv ? `<span class="${mv.a === 'new' || mv.a === 'add' ? 'up' : 'down'}">${ACTION_KO[mv.a] || esc(mv.a)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+            : '<div class="empty fill-b" style="padding:18px">상위 보유 종목에 넣은 거장이 없습니다.</div>'}</div>
     </div>`;
   drawChart(); drawFits(); bindVolTip();
   if (S.intra === undefined) loadIntra().then(() => { const el = $('#stVol'); if (el && S.sel === t) { el.innerHTML = volCard(t); drawFits(); } });
