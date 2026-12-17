@@ -1164,6 +1164,56 @@ function viewNews(arg) {
   $('#view').onclick = (e) => { const el = e.target.closest('[data-nt]'); if (el) location.hash = '#news/' + el.dataset.nt; };
 }
 
+/* ---------------------------------------------------------------- 장중 거래량 (종목 상세): 오늘 누적 vs 20거래일 같은 시각 평균 */
+const fmtVol = (v) => (v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(0) + 'K' : String(v));
+const volSign = (x) => `<b class="${x >= 0 ? 'up' : 'down'}">${x >= 0 ? '+' : ''}${x.toFixed(0)}%</b>`;
+function loadIntra() { return (S.intraP ||= getJson('data/intraday.json', true).then((d) => { S.intra = d; })); }
+function volCard(t) {
+  const v = S.intra?.tickers?.[t];
+  const head = (sub) => `<div class="card-h"><span>장중 거래량 <span class="mute" style="font-weight:400;font-size:12px">${sub}</span></span></div>`;
+  if (!v) return head('') + `<div class="empty" style="padding:18px">${S.intra === undefined ? '불러오는 중…' : S.intra ? '장중 거래량은 대시보드 상단 종목만 모읍니다.' : '아직 데이터가 없습니다. 시세 갱신 작업이 30분마다 만듭니다.'}</div>`;
+  const i = v.cum.length - 1, d = v.avg[i] ? (v.cum[i] / v.avg[i] - 1) * 100 : 0;
+  return head(`${esc(meMd(v.d))} 기준 · ${v.days}거래일 같은 시각 평균 대비`)
+    + `<div style="padding:0 14px 6px;font-size:12.5px"><span style="color:#f08a4c">━</span> 주식 거래량 ${volSign(d)} <span class="mute">누적 ${fmtVol(v.cum[i])} · 평균 ${fmtVol(v.avg[i])} · 하루 평균 ${fmtVol(v.avg[v.avg.length - 1])}</span></div>
+      <div id="volBox" style="position:relative;padding:0 4px">${fitSvg(250, (W) => volSvg(v, W))}
+        <div id="volLine" style="display:none;position:absolute;top:8px;bottom:24px;border-left:1px solid #6b6b75;pointer-events:none"></div>
+        <div id="volTip" style="display:none;position:absolute;top:6px;background:#17171c;border:1px solid #33333b;border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.6;pointer-events:none;white-space:nowrap;z-index:2"></div></div>
+      <div class="mute" style="display:flex;flex-wrap:wrap;gap:14px;padding:4px 14px 12px;font-size:11.5px"><span><span style="color:#f08a4c">━</span> 주식 누적</span><span><span style="color:#f08a4c">┅</span> 20일 평균</span><span><span style="color:#a89cd8">━</span> 주가(우축)</span><span>┄ 전일 종가</span><span>세로축: 하루 평균 거래량 대비 %</span></div>`;
+}
+function volSvg(v, W) {
+  const H = 250, L = 38, R = 54, T = 8, B = 24, N = v.avg.length, step = (W - L - R) / (N - 1), day = v.avg[N - 1] || 1;
+  const pct = (x) => (x / day) * 100, top = Math.max(100, ...v.cum.map(pct)) * 1.08;
+  const lo = Math.min(v.prev, ...v.px), hi = Math.max(v.prev, ...v.px), pad = (hi - lo) * 0.08 || hi * 0.005;
+  const X = (k) => L + k * step, Y = (p) => T + (1 - p / top) * (H - T - B), P = (x) => T + (1 - (x - lo + pad) / (hi - lo + 2 * pad)) * (H - T - B);
+  const path = (arr, f) => arr.map((x, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)},${f(x).toFixed(1)}`).join('');
+  S.volGeo = { L, step, v };
+  let g = '';
+  for (let p = 0; p <= top; p += 30) g += `<line x1="${L}" x2="${W - R}" y1="${Y(p)}" y2="${Y(p)}" stroke="#26262d" /><text x="${L - 6}" y="${Y(p) + 4}" text-anchor="end" fill="#8a8a94" font-size="10.5">${p}%</text>`;
+  for (const x of [lo - pad * 0.5, (lo + hi) / 2, hi + pad * 0.5]) g += `<text x="${W - R + 6}" y="${P(x) + 4}" fill="#a89cd8" font-size="10.5">$${x.toFixed(2)}</text>`;
+  [['09:30', 0], ['12:30', 36], ['16:00', N - 1]].forEach(([s, k], j) => { g += `<text x="${X(k)}" y="${H - 6}" text-anchor="${['start', 'middle', 'end'][j]}" fill="#8a8a94" font-size="10.5">${s}</text>`; });
+  return g + `<line x1="${L}" x2="${W - R}" y1="${P(v.prev)}" y2="${P(v.prev)}" stroke="#6b6b75" stroke-dasharray="3 4" />
+    <path d="${path(v.avg, (x) => Y(pct(x)))}" fill="none" stroke="#f08a4c" stroke-width="1.4" stroke-dasharray="2 3" opacity=".8" />
+    <path d="${path(v.px, P)}" fill="none" stroke="#a89cd8" stroke-width="1.5" />
+    <path d="${path(v.cum, (x) => Y(pct(x)))}" fill="none" stroke="#f08a4c" stroke-width="2.2" />`;
+}
+function bindVolTip() {
+  const box = $('#stVol');
+  if (!box) return;
+  const hide = () => { const t = $('#volTip'), l = $('#volLine'); if (t) t.style.display = l.style.display = 'none'; };
+  box.onmouseleave = hide;
+  box.onmousemove = (e) => {
+    const g = S.volGeo, svg = box.querySelector('#volBox svg'), tip = $('#volTip'), ln = $('#volLine');
+    if (!g || !svg || !tip) return;
+    const r = svg.getBoundingClientRect(), b = $('#volBox').getBoundingClientRect(), k = Math.round((e.clientX - r.left - g.L) / g.step);
+    if (k < 0 || k >= g.v.cum.length || e.clientY < r.top || e.clientY > r.bottom) { hide(); return; }
+    const x = r.left - b.left + g.L + k * g.step, d = g.v.avg[k] ? (g.v.cum[k] / g.v.avg[k] - 1) * 100 : 0;
+    ln.style.display = tip.style.display = 'block';
+    ln.style.left = `${x}px`;
+    tip.innerHTML = `<b>${esc(S.intra.slots[k])}</b><div><span style="color:#a89cd8">━</span> 주가 <b>$${g.v.px[k].toFixed(2)}</b></div><div><span style="color:#f08a4c">━</span> 주식 거래량 20일 ${volSign(d)} <span class="mute">${fmtVol(g.v.cum[k])} / ${fmtVol(g.v.avg[k])}</span></div>`;
+    tip.style.left = `${Math.min(x + 10, b.width - tip.offsetWidth - 4)}px`;
+  };
+}
+
 /* ---------------------------------------------------------------- 종목 상세 (#stock/TICKER): 흩어진 정보를 한 화면에 */
 function viewStock(arg) {
   const t = String(arg || S.sel || '').toUpperCase(), u = byTicker()[t];
@@ -1179,16 +1229,19 @@ function viewStock(arg) {
       </div></div>
     <div class="card" style="margin-top:14px"><div id="tv"></div></div>
     <div class="two" style="margin-top:14px">
-      <div class="card" id="stAi"><div class="card-h">AI 거장 판단</div><div style="padding:0 0 4px">${hfCheckResult(t)}</div></div>
-      <div class="stack">
+      <div class="card" id="stVol">${volCard(t)}</div>
         <div class="card"><div class="card-h"><span>최근 뉴스·공시</span>${S.news?.tickers?.[t] ? `<a class="mute" style="font-weight:400;font-size:12px" href="#news/${esc(t)}">전체 보기 →</a>` : ''}</div>
           ${news.length ? `<div class="nw" style="display:block">${news.map((x) => `<div class="it"><div>${x.k === 'sec' ? '<span class="sec8k">SEC 8-K</span>' : ''}<a href="${esc(/^https?:\/\//.test(x.url) ? x.url : '#')}" target="_blank" rel="noopener noreferrer">${esc(x.k === 'sec' ? x.t.replace(/^8-K: /, '') : x.t)}</a></div>${x.ko ? `<div class="mute" style="font-size:12px;margin-top:3px">${esc(x.ko)}</div>` : ''}<div class="mute" style="font-size:11.5px;margin-top:3px">${esc(x.src)} · ${agoKo(x.at)}</div></div>`).join('')}</div>`
             : `<div class="empty" style="padding:18px">${S.news?.tickers?.[t] ? '최근 2주 기사가 없습니다.' : '뉴스는 대시보드 상단 종목만 모읍니다.'}</div>`}</div>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div class="card" id="stAi"><div class="card-h">AI 거장 판단</div><div style="padding:0 0 4px">${hfCheckResult(t)}</div></div>
         <div class="card"><div class="card-h"><span>이 종목을 가진 투자 거장 ${holders.filter((x) => x.h).length}명</span><span class="mute" style="font-weight:400;font-size:11.5px">13F 상위 보유 기준 · 최근 분기 변동</span></div>
           ${holders.length ? `<div class="tbl-wrap"><table><tbody>${holders.slice(0, 12).map(({ m, h, mv }) => `<tr data-c="${m.cik}" style="cursor:pointer"><td>${esc(m.person)}<div class="mute" style="font-size:11px">${esc(pretty(m.firm))}</div></td><td class="num">${h ? h.w.toFixed(2) + '%' : '-'}</td><td class="num">${mv ? `<span class="${mv.a === 'new' || mv.a === 'add' ? 'up' : 'down'}">${ACTION_KO[mv.a] || esc(mv.a)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
             : '<div class="empty" style="padding:18px">상위 보유 종목에 넣은 거장이 없습니다.</div>'}</div>
-      </div></div>`;
-  drawChart();
+    </div>`;
+  drawChart(); drawFits(); bindVolTip();
+  if (S.intra === undefined) loadIntra().then(() => { const el = $('#stVol'); if (el && S.sel === t) { el.innerHTML = volCard(t); drawFits(); } });
   if (S.hfChecks === undefined) loadHfChecks().then(() => { const el = $('#stAi'); if (el && S.sel === t) el.lastElementChild.innerHTML = hfCheckResult(t); });
   $('#view').onclick = (e) => {
     const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; }
