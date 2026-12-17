@@ -230,12 +230,19 @@ def fomc() -> list[dict]:
 def earnings(today: date) -> tuple[list[dict], list[str]]:
     import yfinance as yf
 
-    out, errors = [], []
+    out, errors, empty = [], [], []
     for t in EARNINGS_TICKERS:
         try:
-            cal = yf.Ticker(t).calendar or {}
+            tk = yf.Ticker(t)
+            cal = tk.calendar or {}
             dates = cal.get("Earnings Date") or []
+            if not dates:  # calendar 가 비면 다른 경로로 한 번 더 (2026-12-17 calendar 가 전 종목 빈 값을 준 적 있음)
+                ed = tk.get_earnings_dates(limit=8)
+                dates = sorted({x.date() for x in ed.index}) if ed is not None else []
+                dates = [d for d in dates if d >= today][:1]
             dates = [d.date() if isinstance(d, datetime) else d for d in dates]
+            if not dates:
+                empty.append(t)
             future = sorted(d for d in dates if isinstance(d, date) and d >= today - timedelta(days=PAST_DAYS))
             if future:
                 d = future[0]
@@ -246,6 +253,8 @@ def earnings(today: date) -> tuple[list[dict], list[str]]:
         except Exception as exc:
             errors.append(f"{t}: {str(exc)[:60]}")
         time.sleep(0.5)
+    if empty:
+        errors.append(f"날짜 없음 {len(empty)}종목 ({', '.join(empty[:5])}…)")
     return out, errors
 
 
@@ -269,10 +278,15 @@ def main() -> int:
             sources[name] = {"ok": False, "error": str(exc)[:300], "kept": len(kept)}
     try:
         evs, errs = earnings(today)
-        events += evs
-        sources["실적(yfinance)"] = {"ok": bool(evs), "n": len(evs), **({"error": "; ".join(errs)[:300]} if errs else {})}
     except Exception as exc:
-        sources["실적(yfinance)"] = {"ok": False, "error": str(exc)[:300]}
+        evs, errs = [], [str(exc)]
+    src = {"ok": bool(evs), "n": len(evs), **({"error": "; ".join(errs)[:300]} if errs else {})}
+    if not evs:  # 하나도 못 받으면 지난번 실적 일정을 유지 (다른 출처와 같은 방식)
+        evs = [e for e in prev.get("events", []) if e.get("kind") == "earnings" and e["d"] >= lo.isoformat()]
+        src["kept"] = len(evs)
+        print(f"[calendar] 실적 0건 → 지난번 {len(evs)}건 유지: {src.get('error', '')}")
+    events += evs
+    sources["실적(yfinance)"] = src
     future_fomc = [m for m in FOMC_MEETINGS if m[1] >= today.isoformat()]
     if len(future_fomc) <= 2:
         sources["FOMC"]["warning"] = "코드에 넣어 둔 FOMC 일정이 거의 끝났습니다. 연준의 다음 해 일정으로 FOMC_MEETINGS 를 갱신하세요."
