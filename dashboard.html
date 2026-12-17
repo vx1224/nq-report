@@ -1172,29 +1172,39 @@ function volCard(t) {
   const v = S.intra?.tickers?.[t];
   const head = (sub) => `<div class="card-h"><span>장중 거래량 <span class="mute" style="font-weight:400;font-size:12px">${sub}</span></span></div>`;
   if (!v) return head('') + `<div class="empty" style="padding:18px">${S.intra === undefined ? '불러오는 중…' : S.intra ? '장중 거래량은 대시보드 상단 종목만 모읍니다.' : '아직 데이터가 없습니다. 시세 갱신 작업이 30분마다 만듭니다.'}</div>`;
-  const i = v.cum.length - 1, d = v.avg[i] ? (v.cum[i] / v.avg[i] - 1) * 100 : 0;
+  const i = v.cum.length - 1, d = v.avg[i] ? (v.cum[i] / v.avg[i] - 1) * 100 : 0, cum = volSeries(v).m === 'cum';
   return head(`${esc(meMd(v.d))} 기준 · ${v.days}거래일 같은 시각 평균 대비`)
-    + `<div style="padding:0 14px 6px;font-size:12.5px"><span style="color:#f08a4c">━</span> 주식 거래량 ${volSign(d)} <span class="mute">누적 ${fmtVol(v.cum[i])} · 평균 ${fmtVol(v.avg[i])} · 하루 평균 ${fmtVol(v.avg[v.avg.length - 1])}</span></div>
+    + `<div style="display:flex;gap:6px;padding:0 14px 8px">${VOL_MODES.map(([k, l]) => `<button class="chip${(S.volMode || 'cum') === k ? ' on' : ''}" data-vm="${k}">${l}</button>`).join('')}</div>
+      <div style="padding:0 14px 6px;font-size:12.5px"><span style="color:#f08a4c">━</span> 주식 거래량 ${volSign(d)} <span class="mute">누적 ${fmtVol(v.cum[i])} · 평균 ${fmtVol(v.avg[i])} · 하루 평균 ${fmtVol(v.avg[v.avg.length - 1])}</span></div>
       <div id="volBox" style="position:relative;padding:0 4px">${fitSvg(250, (W) => volSvg(v, W))}
         <div id="volLine" style="display:none;position:absolute;top:8px;bottom:24px;border-left:1px solid #6b6b75;pointer-events:none"></div>
         <div id="volTip" style="display:none;position:absolute;top:6px;background:#17171c;border:1px solid #33333b;border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.6;pointer-events:none;white-space:nowrap;z-index:2"></div></div>
-      <div class="mute" style="display:flex;flex-wrap:wrap;gap:14px;padding:4px 14px 12px;font-size:11.5px"><span><span style="color:#f08a4c">━</span> 주식 누적</span><span><span style="color:#f08a4c">┅</span> 20일 평균</span><span><span style="color:#a89cd8">━</span> 주가(우축)</span><span>┄ 전일 종가</span><span>세로축: 하루 평균 거래량 대비 %</span></div>`;
+      <div class="mute" style="display:flex;flex-wrap:wrap;gap:14px;padding:4px 14px 12px;font-size:11.5px"><span><span style="color:#f08a4c">━</span> ${cum ? '주식 누적' : '주식 5분 거래량'}</span><span><span style="color:#f08a4c">┅</span> 20일 평균</span><span><span style="color:#a89cd8">━</span> 주가(우축)</span><span>┄ 전일 종가</span><span>세로축: ${cum ? '하루 평균 거래량 대비 %' : '5분마다 거래량'}</span></div>`;
 }
+const VOL_MODES = [['cum', '누적'], ['line', '시계열 라인'], ['bar', '시계열 막대']];
+const perSlot = (a) => a.map((x, k) => x - (k ? a[k - 1] : 0));
+function volSeries(v) { const m = S.volMode || 'cum'; return m === 'cum' ? { m, now: v.cum, avg: v.avg } : { m, now: perSlot(v.cum), avg: perSlot(v.avg) }; }
+const niceStep = (x) => { const e = 10 ** Math.floor(Math.log10(x || 1)); return [1, 2, 5, 10].map((m) => m * e).find((s) => s >= x); };
 function volSvg(v, W) {
-  const H = 250, L = 38, R = 54, T = 8, B = 24, N = v.avg.length, step = (W - L - R) / (N - 1), day = v.avg[N - 1] || 1;
-  const pct = (x) => (x / day) * 100, top = Math.max(100, ...v.cum.map(pct)) * 1.08;
+  const H = 250, L = 46, R = 54, T = 8, B = 24, N = v.avg.length, step = (W - L - R) / (N - 1), day = v.avg[N - 1] || 1, s = volSeries(v), cum = s.m === 'cum';
+  const pct = cum ? (x) => (x / day) * 100 : (x) => x, top = cum ? Math.max(100, ...s.now.map(pct)) * 1.08 : Math.max(1, ...s.now, ...s.avg) * 1.1;
+  const tick = cum ? 30 : niceStep(top / 4);
   const lo = Math.min(v.prev, ...v.px), hi = Math.max(v.prev, ...v.px), pad = (hi - lo) * 0.08 || hi * 0.005;
   const X = (k) => L + k * step, Y = (p) => T + (1 - p / top) * (H - T - B), P = (x) => T + (1 - (x - lo + pad) / (hi - lo + 2 * pad)) * (H - T - B);
   const path = (arr, f) => arr.map((x, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)},${f(x).toFixed(1)}`).join('');
-  S.volGeo = { L, step, v };
+  S.volGeo = { L, step, v, s };
   let g = '';
-  for (let p = 0; p <= top; p += 30) g += `<line x1="${L}" x2="${W - R}" y1="${Y(p)}" y2="${Y(p)}" stroke="#26262d" /><text x="${L - 6}" y="${Y(p) + 4}" text-anchor="end" fill="#8a8a94" font-size="10.5">${p}%</text>`;
+  for (let p = 0; p <= top; p += tick) g += `<line x1="${L}" x2="${W - R}" y1="${Y(p)}" y2="${Y(p)}" stroke="#26262d" /><text x="${L - 6}" y="${Y(p) + 4}" text-anchor="end" fill="#8a8a94" font-size="10.5">${cum ? p + '%' : fmtVol(p)}</text>`;
+  const bw = Math.max(1, step * 0.7);
+  const now = s.m === 'bar' ? s.now.map((x, k) => `<rect x="${(X(k) - bw / 2).toFixed(1)}" y="${Y(pct(x)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, Y(0) - Y(pct(x))).toFixed(1)}" fill="#f08a4c" opacity=".85" />`).join('')
+    : `<path d="${path(s.now, (x) => Y(pct(x)))}" fill="none" stroke="#f08a4c" stroke-width="${cum ? 2.2 : 1.6}" />`;
   for (const x of [lo - pad * 0.5, (lo + hi) / 2, hi + pad * 0.5]) g += `<text x="${W - R + 6}" y="${P(x) + 4}" fill="#a89cd8" font-size="10.5">$${x.toFixed(2)}</text>`;
   [['09:30', 0], ['12:30', 36], ['16:00', N - 1]].forEach(([s, k], j) => { g += `<text x="${X(k)}" y="${H - 6}" text-anchor="${['start', 'middle', 'end'][j]}" fill="#8a8a94" font-size="10.5">${s}</text>`; });
   return g + `<line x1="${L}" x2="${W - R}" y1="${P(v.prev)}" y2="${P(v.prev)}" stroke="#6b6b75" stroke-dasharray="3 4" />
-    <path d="${path(v.avg, (x) => Y(pct(x)))}" fill="none" stroke="#f08a4c" stroke-width="1.4" stroke-dasharray="2 3" opacity=".8" />
+    ${s.m === 'bar' ? now : ''}
+    <path d="${path(s.avg, (x) => Y(pct(x)))}" fill="none" stroke="#f08a4c" stroke-width="1.4" stroke-dasharray="2 3" opacity=".8" />
     <path d="${path(v.px, P)}" fill="none" stroke="#a89cd8" stroke-width="1.5" />
-    <path d="${path(v.cum, (x) => Y(pct(x)))}" fill="none" stroke="#f08a4c" stroke-width="2.2" />`;
+    ${s.m === 'bar' ? '' : now}`;
 }
 function bindVolTip() {
   const box = $('#stVol');
@@ -1206,10 +1216,10 @@ function bindVolTip() {
     if (!g || !svg || !tip) return;
     const r = svg.getBoundingClientRect(), b = $('#volBox').getBoundingClientRect(), k = Math.round((e.clientX - r.left - g.L) / g.step);
     if (k < 0 || k >= g.v.cum.length || e.clientY < r.top || e.clientY > r.bottom) { hide(); return; }
-    const x = r.left - b.left + g.L + k * g.step, d = g.v.avg[k] ? (g.v.cum[k] / g.v.avg[k] - 1) * 100 : 0;
+    const x = r.left - b.left + g.L + k * g.step, d = g.s.avg[k] ? (g.s.now[k] / g.s.avg[k] - 1) * 100 : 0;
     ln.style.display = tip.style.display = 'block';
     ln.style.left = `${x}px`;
-    tip.innerHTML = `<b>${esc(S.intra.slots[k])}</b><div><span style="color:#a89cd8">━</span> 주가 <b>$${g.v.px[k].toFixed(2)}</b></div><div><span style="color:#f08a4c">━</span> 주식 거래량 20일 ${volSign(d)} <span class="mute">${fmtVol(g.v.cum[k])} / ${fmtVol(g.v.avg[k])}</span></div>`;
+    tip.innerHTML = `<b>${esc(S.intra.slots[k])}</b><div><span style="color:#a89cd8">━</span> 주가 <b>$${g.v.px[k].toFixed(2)}</b></div><div><span style="color:#f08a4c">━</span> ${g.s.m === 'cum' ? '주식 거래량' : '5분 거래량'} 20일 ${volSign(d)} <span class="mute">${fmtVol(g.s.now[k])} / ${fmtVol(g.s.avg[k])}</span></div>`;
     tip.style.left = `${Math.min(x + 10, b.width - tip.offsetWidth - 4)}px`;
   };
 }
@@ -1245,6 +1255,7 @@ function viewStock(arg) {
   if (S.hfChecks === undefined) loadHfChecks().then(() => { const el = $('#stAi'); if (el && S.sel === t) el.lastElementChild.innerHTML = hfCheckResult(t); });
   $('#view').onclick = (e) => {
     const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; }
+    const vm = e.target.closest('[data-vm]'); if (vm) { S.volMode = vm.dataset.vm; $('#stVol').innerHTML = volCard(t); drawFits(); return; }
     const g = e.target.closest('[data-c]'); if (g) location.hash = '#gurus/' + g.dataset.c;
   };
 }
