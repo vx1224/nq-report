@@ -384,7 +384,8 @@ def execute(state: dict, weights: dict, prices: dict, day: str) -> None:
         state["positions"][t] = want
         state["trades"].insert(0, {"d": day, "t": t, "side": "buy" if qty > 0 else "sell", "qty": abs(qty), "price": round(fill, 2)})
     state["positions"] = {t: sh for t, sh in state["positions"].items() if sh}
-    state["trades"] = state["trades"][:200]
+    # shortcut: 주 20건 안팎이라 2년치쯤. 넘으면 백테스트 화면의 종목별 손익이 잘린 기록으로 계산됨
+    state["trades"] = state["trades"][:2000]
 
 
 # ---------------------------------------------------------------- 실행
@@ -463,7 +464,7 @@ def export(state: dict, error: str | None, previous: dict | None) -> dict:
                     "capital": state["capital"], "strategies": STRATEGIES},
         "universe": state["universe"], "created": state["created"], "halted": None,
         "llm_model": state.get("llm_model"), "sessions": len(hist), "nav_history": hist[-400:],
-        "decision": state["decision"], "pending": state["pending"], "trades": state["trades"][:60],
+        "decision": state["decision"], "pending": state["pending"], "trades": state["trades"],  # 백테스트 화면이 전체 기록으로 종목별 손익을 계산
         "summary": None, "positions": [],
     }
     if error and previous and previous.get("last_success_utc"):
