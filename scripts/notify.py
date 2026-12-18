@@ -66,6 +66,22 @@ def messages(state: dict) -> tuple[list[str], dict]:
         if label in EXTREME and state.get("fg_label") not in (None, label):
             out.append(f"{'😱' if '공포' in label else '🤑'} **공포·탐욕 지수 {fg['score']:.0f} — {label}** (전날 {fg.get('prev_close', '-')})\n<{SITE}#macro>")
         new["fg_label"] = label
+
+    # 데이터 상태 화면의 '오류'와 같은 기준. 작업은 성공했지만 안의 출처가 실패한 경우라 --fail 로는 안 잡힌다.
+    errs = {}
+    for k, v in ((load("calendar.json") or {}).get("sources") or {}).items():
+        if not v.get("ok"):
+            errs[f"경제 일정 · {k}"] = v.get("error") or "받기 실패"
+    for name, f in (("AI 시장 요약", "ai_summary.json"), ("AI 펀드 스코어", "hedge_fund.json")):
+        d = load(f)
+        if d and d.get("status") not in (None, "ok"):
+            errs[name] = d.get("last_error") or d["status"]
+    me = load("market_env.json") or {}
+    if "policy_range" in me and not me["policy_range"]:
+        errs["시장환경점수"] = "기준금리 목표 범위를 받지 못함"
+    for k in sorted(set(errs) - set(state.get("data_errs", []))):  # 새로 생긴 오류만, 고쳐졌다가 다시 나면 또 보냄
+        out.append(f"⚠️ **데이터 오류: {k}** — {str(errs[k])[:300]}\n<{SITE}#status>")
+    new["data_errs"] = sorted(errs)
     return out, new
 
 
@@ -87,6 +103,12 @@ def self_check():
         msgs, st2 = messages({**st, "fg_label": "공포"})
         assert len(msgs) == 3 and "u2" in msgs[0] and "매도 VRT" in msgs[1] and "극단적 공포" in msgs[2], msgs
         assert messages(st2)[0] == []
+        fake["calendar.json"] = {"sources": {"BLS": {"ok": True}, "실적(yfinance)": {"ok": False, "n": 0}}}
+        msgs, st3 = messages(st2)
+        assert len(msgs) == 1 and "경제 일정 · 실적(yfinance)" in msgs[0], msgs  # 새 오류 1번 알림
+        assert messages(st3)[0] == []  # 같은 오류는 다시 안 보냄
+        fake["calendar.json"]["sources"]["실적(yfinance)"]["ok"] = True
+        assert messages(st3)[1]["data_errs"] == []  # 고쳐지면 기록에서 빠짐
     finally:
         load = real
 
