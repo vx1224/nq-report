@@ -2,13 +2,11 @@ name: AI Fund Score
 
 on:
   schedule:
-    - cron: "5 16 * * 1-5" # 미국장 마감 직후 (한국 시간 화~토 오전 6시 5분, 서머타임에는 5시 5분)
+    # GitHub 예약은 30분~1시간 늦게 시작되곤 해서 마감 전에 띄우고, 아래 Wait 단계에서 종가 확정(동부 16:20)까지 기다린다
+    # 결과는 한국 시간 화~토 오전 6시 20분 이후 (서머타임에는 5시 20분 이후)
+    - cron: "17 15 * * 1-5"
       timezone: "America/New_York"
   workflow_dispatch:
-  push: # 이 파일을 고치면 바로 한 번 실행 (새 장 마감이 없으면 매매 기록은 그대로)
-    branches: [main]
-    paths:
-      - .github/workflows/ai-hedge-fund.yml
 
 permissions:
   contents: write
@@ -21,7 +19,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 130 # 마감 대기 최대 약 65분 + 실행 60분
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -38,7 +36,7 @@ jobs:
       - name: Wait for closing prices (16:20 ET)
         run: |
           left=$(( $(TZ=America/New_York date -d 16:21 +%s) - $(date +%s) ))
-          if [ "$left" -gt 0 ] && [ "$left" -le 1260 ]; then sleep "$left"; fi
+          if [ "$left" -gt 0 ] && [ "$left" -le 3900 ]; then sleep "$left"; fi
 
       - name: Run AI fund (yfinance + Gemini, free)
         env:
@@ -51,7 +49,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           LLM_CHAIN: ${{ vars.LLM_CHAIN }}
           HF_UNIVERSE: ${{ vars.HF_UNIVERSE }}
-          HF_TIME_BUDGET_MIN: "45" # timeout-minutes(60)보다 작게: 넘기면 남은 종목은 보류하고 결과를 저장
+          HF_TIME_BUDGET_MIN: "45" # 실행 몫 60분보다 작게: 넘기면 남은 종목은 보류하고 결과를 저장
         run: python scripts/ai_fund.py
 
       - name: Commit and push state + JSON
