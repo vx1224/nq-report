@@ -1418,13 +1418,25 @@ function route() {
 window.addEventListener('hashchange', route);
 $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
 
+// 열어 둔 화면 갱신: 시세는 매번, AI 펀드는 새 결과가 올라왔을 때만 다시 그린다
+async function refresh() {
+  const [hf] = await Promise.all([getJson('data/hedge_fund.json', true), loadMarket()]);
+  const fresh = hf && hf.updated_at_utc !== S.hf?.updated_at_utc;
+  if (fresh) S.hf = hf;
+  renderStatusBadge();
+  const v = (location.hash || '#market').slice(1).split('/')[0];
+  if (v === 'market' && !document.activeElement?.closest?.('.search')) { renderTable(); renderTop(); renderThemeHeat(); }
+  if (fresh && ['aihf', 'aiops', 'backtest'].includes(v)) { const y = scrollY; route(); window.scrollTo(0, y); }
+}
+
 (async function init() {
   setupSearch();
   await Promise.all([loadMarket(), load13f(), loadHf(), loadBt(), loadMacro(), loadCal(), loadNews()]);
   route();
   renderStatusBadge();
   loadHfChecks();
-  setInterval(async () => { await loadMarket(); renderStatusBadge(); if ((location.hash || '#market').startsWith('#market') && !document.activeElement?.closest?.('.search')) { renderTable(); renderTop(); renderThemeHeat(); } }, 5 * 60 * 1000);
+  setInterval(refresh, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); // 휴대폰·다른 탭에서 돌아왔을 때
 })();
 </script>
 </body>
