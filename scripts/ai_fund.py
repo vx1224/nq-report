@@ -9,7 +9,7 @@ github.com/virattt/ai-hedge-fund 의 구조(거장 페르소나 LLM 에이전트
 매일 미국장 마감 후 실행:
 1. 아직 기록하지 않은 장 마감일을 오래된 것부터 처리한다(최대 MAX_CATCHUP 일).
    전날 내린 판단이 있으면 그날 종가로 체결하고, 순자산(NAV)을 기록한다.
-2. 마지막 판단 후 REBALANCE_SESSIONS 거래일이 지났으면(주 1회) 최신 데이터로 새 판단을 내린다.
+2. 마지막 판단 후 REBALANCE_SESSIONS 거래일이 지났으면(매일) 최신 데이터로 새 판단을 내린다.
    판단은 다음 거래일 종가에 체결된다.
 3. 상태는 ai_fund/state.json, 대시보드용 결과는 data/hedge_fund.json 에 쓴다.
 
@@ -45,7 +45,7 @@ DEFAULT_UNIVERSE = ["NVDA", "AVGO", "AMD", "TSM", "MU", "INTC", "QCOM", "MSFT", 
 BENCHMARK = "QQQ"
 CAPITAL = 100_000.0
 FUND_NAME = "nq-legends"
-REBALANCE_SESSIONS = 5          # 거래일 기준 주 1회
+REBALANCE_SESSIONS = 1          # 거래일마다 (매일 판단, 다음 장 마감에 전부 체결)
 MAX_CATCHUP = 10                # 한 번에 따라잡는 최대 거래일 수
 LEGENDS_WEIGHT, PEAD_WEIGHT = 0.7, 0.3
 MAX_POSITION = 0.25             # 종목당 최대 비중
@@ -460,7 +460,7 @@ def export(state: dict, error: str | None, previous: dict | None) -> dict:
         "updated_at_utc": now_utc(), "status": "ok" if not error else "error", "last_error": error,
         "engine": "yfinance + Gemini (virattt/ai-hedge-fund 방식)",
         "fund": state["fund"],
-        "mandate": {"name": FUND_NAME, "rebalance": "weekly", "benchmark": state["benchmark"],
+        "mandate": {"name": FUND_NAME, "rebalance": "매일", "benchmark": state["benchmark"],
                     "capital": state["capital"], "strategies": STRATEGIES},
         "universe": state["universe"], "created": state["created"], "halted": None,
         "llm_model": state.get("llm_model"), "sessions": len(hist), "nav_history": hist[-400:],
