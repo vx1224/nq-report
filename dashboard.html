@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>NQ Dashboard</title>
+<title>VX NOTE</title>
 <!-- TradingView 서버와 연결을 미리 열어 둔다(차트 첫 로딩 단축) -->
 <link rel="preconnect" href="https://s3.tradingview.com" />
 <link rel="preconnect" href="https://s.tradingview.com" />
@@ -31,7 +31,6 @@
   /* layout */
   header.top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
   .brand { white-space: nowrap; font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-  .brand i { display: inline-block; width: 22px; height: 22px; border-radius: 6px; background: var(--accent); }
   #menuBtn { display: none; background: none; border: 0; font-size: 20px; }
   .search { margin-left: auto; position: relative; width: 300px; max-width: 45vw; }
   .search input { width: 100%; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 0 14px; outline: none; }
@@ -194,7 +193,7 @@
 <body>
 <header class="top">
   <button id="menuBtn" aria-label="메뉴">☰</button>
-  <a class="brand" href="#market"><i></i>NQ Dashboard</a>
+  <a class="brand" href="#market">VX NOTE</a>
   <a class="st-badge" id="stBadge" href="#status" title="데이터 수집 상태" style="display:none"></a>
   <div class="search">
     <input id="q" placeholder="종목명·티커 검색 (예: NVDA)" autocomplete="off" />
