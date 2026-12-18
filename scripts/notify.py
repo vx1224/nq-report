@@ -1,4 +1,4 @@
-"""디스코드 알림, 채널 3개: 오류(작업 실패·데이터 오류) · 매매(AI 펀드) · 공시(SEC 8-K·공포탐욕 극단·매일 경제 일정 요약).
+"""디스코드 알림, 채널 3개: 오류(작업 실패·데이터 오류) · 매매(AI 펀드 체결·스코어 업데이트) · 공시(SEC 8-K·공포탐욕 극단·매일 경제 일정 요약).
 
 DISCORD_WEBHOOK_URL 시크릿이 없으면 아무것도 하지 않는다. 이미 보낸 것은 data/notify_state.json 에 적어 다시 안 보낸다.
 처음 실행 때는 기존 공시를 '이미 본 것'으로만 적고 보내지 않는다 (옛 공시 수십 개가 한꺼번에 오는 것 방지).
@@ -38,6 +38,18 @@ def post(url: str, msg) -> None:
         urllib.request.urlopen(req, timeout=20).read()
 
 
+def perf_line(hf: dict) -> str:
+    s = hf.get("summary") or {}
+    perf = []
+    if "nav" in s:
+        perf.append(f"순자산 **${s['nav']:,.0f}**")
+    if "return_pct" in s:
+        perf.append(f"수익 **{s['return_pct']:+.2f}%** (QQQ {s.get('bench_return_pct', 0):+.2f}%)")
+    if s.get("nav") and "cash" in s:
+        perf.append(f"현금 {s['cash'] / s['nav'] * 100:.1f}%")
+    return "펀드: " + " · ".join(perf) if perf else ""
+
+
 def trade_msg(hf: dict, day: str) -> dict:
     """AI 펀드 리밸런스를 메시지 하나로(카드 아님): 제목(운용 현황 링크) · 매수 · 매도 · 펀드 성과."""
     trs = [tr for tr in hf["trades"] if tr["d"] == day]
@@ -55,19 +67,30 @@ def trade_msg(hf: dict, day: str) -> dict:
             used += len(ln) + 1
         return "\n".join(lines if xs else lines + ["없음"])
 
-    s = hf.get("summary") or {}
-    perf = []
-    if "nav" in s:
-        perf.append(f"순자산 **${s['nav']:,.0f}**")
-    if "return_pct" in s:
-        perf.append(f"수익 **{s['return_pct']:+.2f}%** (QQQ {s.get('bench_return_pct', 0):+.2f}%)")
-    if s.get("nav") and "cash" in s:
-        perf.append(f"현금 {s['cash'] / s['nav'] * 100:.1f}%")
+    perf = perf_line(hf)
     parts = [f"**[AI 펀드 리밸런스 · {day}](<{SITE}#aiops>)**\n총 {len(trs)}건 체결 (그날 장 마감 가격)",
              block("buy", "🟢 **매수"), block("sell", "🔴 **매도")]
     if perf:
-        parts.append("펀드: " + " · ".join(perf))
+        parts.append(perf)
     return {"content": "\n\n".join(parts)}
+
+
+def score_msg(hf: dict) -> str:
+    """AI 펀드 스코어가 새로 올라왔을 때: 펀드 성과 · 다음 거래일 목표 비중(지금 비중) 상위 10개."""
+    dec = hf["decision"]
+    now = {p["t"]: p.get("weight_pct") or 0 for p in hf.get("positions") or []}
+    ws = sorted((dec.get("final_weights") or {}).items(), key=lambda x: -abs(x[1]))
+    lines = [f"`{t:<5}` **{w * 100:.1f}%** (지금 {now.get(t, 0):.1f}%)" for t, w in ws[:10]]
+    if len(ws) > 10:
+        lines.append(f"…외 {len(ws) - 10}종목")
+    out = sorted(t for t in now if t not in dict(ws))
+    if out:
+        lines.append(f"전량 매도 예정: {', '.join(out)}")
+    if dec.get("skipped"):
+        lines.append(f"시간 초과로 판단 보류: {', '.join(x['t'] for x in dec['skipped'])}")
+    parts = [f"**[AI 펀드 스코어 업데이트 · {dec['as_of']}](<{SITE}#aihf>)**", perf_line(hf),
+             "**다음 거래일 목표 비중** (그날 장 마감 가격으로 체결)\n" + "\n".join(lines or ["전액 현금"])]
+    return "\n\n".join(p for p in parts if p)
 
 
 CAL_DAYS = 3  # 경제 일정 알림: 미국 날짜 기준 앞으로 며칠
@@ -127,6 +150,11 @@ def messages(state: dict) -> tuple[list[tuple[str, object]], dict]:
         if "hf_trade_day" in state:
             out.append(("trade", trade_msg(hf, day)))
         new["hf_trade_day"] = day
+    scored = (hf.get("decision") or {}).get("as_of")
+    if scored and scored != state.get("hf_score_day"):  # 같은 장 마감일을 다시 판단(재시도)한 것은 또 보내지 않음
+        if "hf_score_day" in state:
+            out.append(("trade", score_msg(hf)))
+        new["hf_score_day"] = scored
 
     fg = (load("market_env.json") or {}).get("fear_greed") or {}
     label = fg.get("label")
@@ -183,6 +211,11 @@ def self_check():
         big = {"trades": [{"d": "d", "t": f"T{i}", "side": s, "qty": 1000, "price": 1000.0} for i in range(60) for s in ("buy", "sell")]}
         assert len(trade_msg(big, "d")["content"]) < 2000  # 디스코드 2000자 제한
         assert messages(st2)[0] == []
+        fake["hedge_fund.json"].update(decision={"as_of": "2026-12-17", "final_weights": {"NVDA": 0.2}, "skipped": [{"t": "BAC"}]},
+                                       positions=[{"t": "TSM", "weight_pct": 9.5}])
+        msgs, st2 = messages({**st2, "hf_score_day": "2026-12-16"})
+        assert [c for c, _ in msgs] == ["trade"] and messages(st2)[0] == [], msgs  # 새 판단 1번만
+        assert "**20.0%** (지금 0.0%)" in msgs[0][1] and "매도 예정: TSM" in msgs[0][1] and "보류: BAC" in msgs[0][1], msgs
         fake["calendar.json"] = {"sources": {"BLS": {"ok": True}, "실적(yfinance)": {"ok": False, "n": 0}}}
         msgs, st3 = messages(st2)
         assert len(msgs) == 1 and msgs[0][0] == "alert" and "경제 일정 · 실적(yfinance)" in msgs[0][1], msgs  # 새 오류 1번 알림
