@@ -1,4 +1,4 @@
-"""디스코드 알림: 새 SEC 8-K 공시, AI 펀드 매매, 공포·탐욕 극단 진입, 워크플로 실패.
+"""디스코드 알림, 채널 3개: 오류(작업 실패·데이터 오류) · 매매(AI 펀드) · 공시(SEC 8-K·공포탐욕 극단).
 
 DISCORD_WEBHOOK_URL 시크릿이 없으면 아무것도 하지 않는다. 이미 보낸 것은 data/notify_state.json 에 적어 다시 안 보낸다.
 처음 실행 때는 기존 공시를 '이미 본 것'으로만 적고 보내지 않는다 (옛 공시 수십 개가 한꺼번에 오는 것 방지).
@@ -70,31 +70,40 @@ def trade_msg(hf: dict, day: str) -> dict:
     return {"content": "\n\n".join(parts)}
 
 
-def messages(state: dict) -> tuple[list[str], dict]:
-    """(보낼 메시지들, 새 상태). 데이터만 보고 판단하므로 네트워크 없이 시험할 수 있다."""
+def sec_msg(t: str, x: dict) -> str:
+    return f"📄 **{t} 공시(8-K)** {x.get('ko') or x['t']}\n<{x['url']}> · <{SITE}#stock/{t}>"
+
+
+def sec_items() -> list:
+    news = load("news.json") or {}
+    return [(t, x) for t, items in (news.get("tickers") or {}).items() for x in items if x.get("k") == "sec"]
+
+
+def messages(state: dict) -> tuple[list[tuple[str, object]], dict]:
+    """([(채널, 메시지)], 새 상태). 채널: news(공시·공포탐욕) · trade(AI 펀드 매매) · alert(오류).
+    데이터만 보고 판단하므로 네트워크 없이 시험할 수 있다."""
     out, new = [], dict(state)
 
-    news = load("news.json") or {}
-    secs = [(t, x) for t, items in (news.get("tickers") or {}).items() for x in items if x.get("k") == "sec"]
+    secs = sec_items()
     seen = set(state.get("sec_seen", []))
     if "sec_seen" in state:
         fresh = sorted([(t, x) for t, x in secs if x["url"] not in seen], key=lambda p: p[1].get("at", ""))
         for t, x in fresh[-MAX_SEC:]:
-            out.append(f"📄 **{t} 공시(8-K)** {x.get('ko') or x['t']}\n<{x['url']}> · <{SITE}#stock/{t}>")
+            out.append(("news", sec_msg(t, x)))
     new["sec_seen"] = sorted(seen | {x["url"] for _, x in secs})[-500:]
 
     hf = load("hedge_fund.json") or {}
     day = max((tr["d"] for tr in hf.get("trades") or []), default=None)
     if day and day != state.get("hf_trade_day"):
         if "hf_trade_day" in state:
-            out.append(trade_msg(hf, day))  # dict → 매매 전용 웹훅으로 감
+            out.append(("trade", trade_msg(hf, day)))
         new["hf_trade_day"] = day
 
     fg = (load("market_env.json") or {}).get("fear_greed") or {}
     label = fg.get("label")
     if label:
         if label in EXTREME and state.get("fg_label") not in (None, label):
-            out.append(f"{'😱' if '공포' in label else '🤑'} **공포·탐욕 지수 {fg['score']:.0f} — {label}** (전날 {fg.get('prev_close', '-')})\n<{SITE}#macro>")
+            out.append(("news", f"{'😱' if '공포' in label else '🤑'} **공포·탐욕 지수 {fg['score']:.0f} — {label}** (전날 {fg.get('prev_close', '-')})\n<{SITE}#macro>"))
         new["fg_label"] = label
 
     # 데이터 상태 화면의 '오류'와 같은 기준. 작업은 성공했지만 안의 출처가 실패한 경우라 --fail 로는 안 잡힌다.
@@ -110,7 +119,7 @@ def messages(state: dict) -> tuple[list[str], dict]:
     if "policy_range" in me and not me["policy_range"]:
         errs["시장환경점수"] = "기준금리 목표 범위를 받지 못함"
     for k in sorted(set(errs) - set(state.get("data_errs", []))):  # 새로 생긴 오류만, 고쳐졌다가 다시 나면 또 보냄
-        out.append(f"⚠️ **데이터 오류: {k}** — {str(errs[k])[:300]}\n<{SITE}#status>")
+        out.append(("alert", f"⚠️ **데이터 오류: {k}** — {str(errs[k])[:300]}\n<{SITE}#status>"))
     new["data_errs"] = sorted(errs)
     return out, new
 
@@ -131,15 +140,16 @@ def self_check():
         fake["news.json"]["tickers"]["NVDA"].append({"k": "sec", "t": "8-K: y", "url": "u2", "at": "2026-12-02"})
         fake["hedge_fund.json"]["trades"].append({"d": "2026-12-16", "t": "VRT", "side": "sell", "qty": 4, "price": 168.3})
         msgs, st2 = messages({**st, "fg_label": "공포"})
-        assert len(msgs) == 3 and "u2" in msgs[0] and "극단적 공포" in msgs[2], msgs
-        txt = msgs[1]["content"]
+        assert [c for c, _ in msgs] == ["news", "trade", "news"], msgs
+        assert "u2" in msgs[0][1] and "극단적 공포" in msgs[2][1], msgs
+        txt = msgs[1][1]["content"]
         assert "리밸런스 · 2026-12-16" in txt and "`VRT  ` 4주" in txt and "매수 0건" in txt and "없음" in txt, txt
         big = {"trades": [{"d": "d", "t": f"T{i}", "side": s, "qty": 1000, "price": 1000.0} for i in range(60) for s in ("buy", "sell")]}
         assert len(trade_msg(big, "d")["content"]) < 2000  # 디스코드 2000자 제한
         assert messages(st2)[0] == []
         fake["calendar.json"] = {"sources": {"BLS": {"ok": True}, "실적(yfinance)": {"ok": False, "n": 0}}}
         msgs, st3 = messages(st2)
-        assert len(msgs) == 1 and "경제 일정 · 실적(yfinance)" in msgs[0], msgs  # 새 오류 1번 알림
+        assert len(msgs) == 1 and msgs[0][0] == "alert" and "경제 일정 · 실적(yfinance)" in msgs[0][1], msgs  # 새 오류 1번 알림
         assert messages(st3)[0] == []  # 같은 오류는 다시 안 보냄
         fake["calendar.json"]["sources"]["실적(yfinance)"]["ok"] = True
         assert messages(st3)[1]["data_errs"] == []  # 고쳐지면 기록에서 빠짐
@@ -154,23 +164,28 @@ def main():
         if url:
             post(url, f"⚠️ **{name} 실패** — 데이터가 갱신되지 않았을 수 있어요.\n<{link}>")
         return
-    trade_url = os.environ.get("DISCORD_TRADES_WEBHOOK_URL", "").strip() or url  # 매매 전용 채널, 없으면 기본 채널
-    if not url and not trade_url:
+    # 채널별 웹훅. 전용 채널 시크릿이 없으면 기본 채널(오류 알림 채널)로 보낸다.
+    urls = {"alert": url,
+            "trade": os.environ.get("DISCORD_TRADES_WEBHOOK_URL", "").strip() or url,
+            "news": os.environ.get("DISCORD_NEWS_WEBHOOK_URL", "").strip() or url}
+    if not any(urls.values()):
         print("DISCORD_WEBHOOK_URL 없음 → 알림 생략")
         return
-    if "--test" in sys.argv:  # Actions 에서 수동 실행(Run workflow) 하면 연결 확인용 한 줄
-        if url and trade_url == url:  # 매매 채널이 따로 있으면 기본 채널엔 시험 메시지 안 보냄(이미 연결 확인됨)
+    if "--test" in sys.argv:  # Run workflow: 따로 둔 채널마다 실제 모양의 최근 알림 1건 (기본 채널은 혼자일 때만)
+        if url and urls["trade"] == url and urls["news"] == url:
             post(url, f"✅ **NQ 대시보드 알림 연결됨** — 공시·공포탐욕 극단·작업 실패를 여기로 보내요.\n<{SITE}>")
         hf = load("hedge_fund.json") or {}
         last = max((tr["d"] for tr in hf.get("trades") or []), default=None)
-        if trade_url and trade_url != url and last:  # 매매 채널엔 가장 최근 리밸런스를 실제 모양 그대로 다시 보냄
-            post(trade_url, trade_msg(hf, last))
+        if urls["trade"] != url and last:
+            post(urls["trade"], trade_msg(hf, last))
+        if urls["news"] != url:
+            secs = sorted(sec_items(), key=lambda p: p[1].get("at", ""))
+            post(urls["news"], sec_msg(*secs[-1]) if secs else "✅ **경제일정·공시 알림 연결됨** — 새 공시·공포탐욕 극단을 여기로 보내요.")
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
     msgs, new = messages(state)
-    for m in msgs:
-        target = trade_url if isinstance(m, dict) else url
-        if target:
-            post(target, m)
+    for ch, m in msgs:
+        if urls[ch]:
+            post(urls[ch], m)
     STATE.write_text(json.dumps(new, ensure_ascii=False, indent=1), encoding="utf-8")  # 다 보낸 뒤에만 기록 → 실패하면 다음에 다시
     print(f"알림 {len(msgs)}건 보냄")
 
