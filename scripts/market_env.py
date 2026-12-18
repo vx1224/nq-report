@@ -71,8 +71,14 @@ def breadth_parts(c: pd.DataFrame | None):
     return strength, breadth
 
 
+def fg_score(s: pd.Series, good: bool) -> pd.Series:
+    """최근 1년(252거래일) 평균에서 표준편차의 몇 배 벗어났는지를 0~100으로. 평균이면 50, ±3배면 0/100."""
+    z = (s - s.rolling(252).mean()) / s.rolling(252).std()
+    return (50 + (z if good else -z) * 50 / 3).clip(0, 100)
+
+
 def fear_greed(d: dict[str, pd.Series]):
-    """공포·탐욕 지수(자체 계산, CNN 7개 지표 중 6개를 공개 데이터로 근사). 각 지표를 최근 1년(252거래일) 안 순위(0~100)로 매겨 평균한다.
+    """공포·탐욕 지수(자체 계산, CNN 7개 지표 중 6개를 공개 데이터로 근사). 각 지표를 fg_score 로 0~100점으로 매겨 평균한다.
     50 = 최근 1년 평소. CNN 의 풋/콜 비율은 무료로 받을 곳이 없어 뺐다. 실패하면 None → 화면에서 카드만 빠진다."""
     try:
         spx = d["spx"]
@@ -87,11 +93,7 @@ def fear_greed(d: dict[str, pd.Series]):
                  ("변동성(VIX)", vix / vix.rolling(50).mean(), False),           # VIX vs 50일 평균
                  ("정크본드 스프레드", hy, False),
                  ("안전자산 수요", spx.pct_change(20, fill_method=None) - safe.pct_change(20, fill_method=None), True)]  # 주식 − 국채 20일 수익률
-        ranks = []
-        for _, s, good in parts:
-            r = s.dropna().rolling(252).rank(pct=True) * 100
-            ranks.append(r if good else 100 - r)
-        df = pd.concat(ranks, axis=1).dropna()
+        df = pd.concat([fg_score(s.dropna(), good) for _, s, good in parts], axis=1).dropna()
         total = df.mean(axis=1)
         if len(total) < 2:
             raise ValueError("데이터 부족")
@@ -320,6 +322,9 @@ def self_check():
     s = pd.Series([1.0, 2, 3, 4], index=pd.date_range("2000-01-07", periods=4, freq="W-FRI"))
     assert list(score_series(s, True)) == [0, 25, 50, 75]
     assert list(score_series(s, False)) == [75, 50, 25, 0]
+    f = pd.Series([1.0, -1.0] * 126 + [0.0, 1.0, 50.0])
+    up, dn = fg_score(f, True), fg_score(f, False)
+    assert abs(up.iloc[252] - 50) < 1 and 60 < up.iloc[253] < 70 and up.iloc[254] == 100 and dn.iloc[254] == 0
 
 
 def main():
