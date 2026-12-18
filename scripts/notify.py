@@ -1,4 +1,4 @@
-"""디스코드 알림, 채널 3개: 오류(작업 실패·데이터 오류) · 매매(AI 펀드) · 공시(SEC 8-K·공포탐욕 극단).
+"""디스코드 알림, 채널 3개: 오류(작업 실패·데이터 오류) · 매매(AI 펀드) · 공시(SEC 8-K·공포탐욕 극단·매일 경제 일정 요약).
 
 DISCORD_WEBHOOK_URL 시크릿이 없으면 아무것도 하지 않는다. 이미 보낸 것은 data/notify_state.json 에 적어 다시 안 보낸다.
 처음 실행 때는 기존 공시를 '이미 본 것'으로만 적고 보내지 않는다 (옛 공시 수십 개가 한꺼번에 오는 것 방지).
@@ -70,6 +70,32 @@ def trade_msg(hf: dict, day: str) -> dict:
     return {"content": "\n\n".join(parts)}
 
 
+CAL_DAYS = 3  # 경제 일정 알림: 미국 날짜 기준 앞으로 며칠
+WD = "월화수목금토일"
+
+
+def cal_msg(cal: dict) -> str | None:
+    """앞으로 CAL_DAYS일 일정을 날짜별로 한 메시지에. 일정이 없으면 None (보내지 않음)."""
+    from datetime import date, timedelta
+    today = date.fromisoformat(cal["today_et"])
+    end = (today + timedelta(days=CAL_DAYS)).isoformat()
+    evs = [e for e in cal.get("events") or [] if today.isoformat() < e["d"] <= end]
+    if not evs:
+        return None
+    lines = [f"**[경제 일정 · 앞으로 {CAL_DAYS}일](<{SITE}#calendar>)** (시간은 한국 시간)"]
+    for d in sorted({e["d"] for e in evs}):
+        dd = date.fromisoformat(d)
+        lines.append(f"\n**{dd.month}/{dd.day}({WD[dd.weekday()]})** 미국 날짜")
+        day = sorted((e for e in evs if e["d"] == d), key=lambda e: (e["kind"] == "earnings", e.get("kst") or "", e["title"]))
+        for e in day:
+            when = f"`{e['kst'][5:].replace('-', '/')}`" if e.get("kst") else "`장 전·후`"
+            star = "🔴" if e.get("imp") == 3 else "⚪"
+            extra = f" · EPS 예상 {e['eps_est']}" if isinstance(e.get("eps_est"), (int, float)) else ""
+            extra += " · 날짜 미확정" if e.get("tentative") else ""
+            lines.append(f"{star} {when} **{e['title']}**{extra}")
+    return "\n".join(lines)
+
+
 def sec_msg(t: str, x: dict) -> str:
     return f"📄 **{t} 공시(8-K)** {x.get('ko') or x['t']}\n<{x['url']}> · <{SITE}#stock/{t}>"
 
@@ -105,6 +131,13 @@ def messages(state: dict) -> tuple[list[tuple[str, object]], dict]:
         if label in EXTREME and state.get("fg_label") not in (None, label):
             out.append(("news", f"{'😱' if '공포' in label else '🤑'} **공포·탐욕 지수 {fg['score']:.0f} — {label}** (전날 {fg.get('prev_close', '-')})\n<{SITE}#macro>"))
         new["fg_label"] = label
+
+    cal = load("calendar.json") or {}
+    if cal.get("today_et") and cal["today_et"] != state.get("cal_day"):  # 경제 일정이 새로 갱신될 때(하루 1번)
+        msg = cal_msg(cal)
+        if msg:
+            out.append(("cal", msg))
+        new["cal_day"] = cal["today_et"]
 
     # 데이터 상태 화면의 '오류'와 같은 기준. 작업은 성공했지만 안의 출처가 실패한 경우라 --fail 로는 안 잡힌다.
     errs = {}
@@ -153,6 +186,19 @@ def self_check():
         assert messages(st3)[0] == []  # 같은 오류는 다시 안 보냄
         fake["calendar.json"]["sources"]["실적(yfinance)"]["ok"] = True
         assert messages(st3)[1]["data_errs"] == []  # 고쳐지면 기록에서 빠짐
+        cal = {"today_et": "2026-12-17", "events": [
+            {"d": "2026-12-17", "kind": "macro", "title": "지난 것", "imp": 3, "kst": "2026-12-17 22:30"},
+            {"d": "2026-12-18", "kind": "earnings", "title": "MU 실적 발표", "imp": 2, "eps_est": 4.2, "tentative": True},
+            {"d": "2026-12-18", "kind": "macro", "title": "소비자물가(CPI)", "imp": 3, "kst": "2026-12-18 22:30"},
+            {"d": "2026-12-25", "kind": "macro", "title": "너무 먼 것", "imp": 3, "kst": "2026-12-25 22:30"}]}
+        fake["calendar.json"].update(cal)
+        msgs, st4 = messages(st3)
+        assert [c for c, _ in msgs] == ["cal"], msgs
+        m = msgs[0][1]
+        assert "12/18(금)" in m and m.index("CPI") < m.index("MU") and "`12/18 22:30`" in m and "날짜 미확정" in m, m
+        assert "지난 것" not in m and "너무 먼 것" not in m, m
+        assert messages(st4)[0] == []  # 같은 날은 한 번만
+        assert cal_msg({"today_et": "2026-12-20", "events": cal["events"]}) is None  # 일정 없으면 안 보냄
     finally:
         load = real
 
@@ -168,6 +214,7 @@ def main():
     urls = {"alert": url,
             "trade": os.environ.get("DISCORD_TRADES_WEBHOOK_URL", "").strip() or url,
             "news": os.environ.get("DISCORD_NEWS_WEBHOOK_URL", "").strip() or url}
+    urls["cal"] = urls["news"] if urls["news"] != url else ""  # 매일 오는 일정 요약은 오류 채널로 보내지 않음
     if not any(urls.values()):
         print("DISCORD_WEBHOOK_URL 없음 → 알림 생략")
         return
@@ -181,6 +228,9 @@ def main():
         if urls["news"] != url:
             secs = sorted(sec_items(), key=lambda p: p[1].get("at", ""))
             post(urls["news"], sec_msg(*secs[-1]) if secs else "✅ **경제일정·공시 알림 연결됨** — 새 공시·공포탐욕 극단을 여기로 보내요.")
+            cal = load("calendar.json") or {}
+            msg = cal_msg(cal) if cal.get("today_et") else None
+            post(urls["news"], msg or f"📅 앞으로 {CAL_DAYS}일 안에 경제 일정이 없어요. 일정이 있으면 매일 아침 여기로 정리해서 보내요.")
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
     msgs, new = messages(state)
     for ch, m in msgs:

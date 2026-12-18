@@ -29,7 +29,7 @@ GitHub Pages가 `main` 브랜치를 그대로 서빙한다: https://vx1224.githu
 - `scripts/llm.py`: 무료 LLM을 성능 순으로 이어 쓰는 공통 호출 (`DEFAULT_CHAIN`: Gemini 3.6 Flash → Cerebras → Groq → GitHub Models → OpenRouter → Gemini Lite). 한도 초과면 다음으로 넘어감. 키 없는 곳은 건너뜀
 - `backtest_score.py`는 `index.html`의 `autoScores` + `calculateCompositeScore`를 그대로 옮긴 것: 점수 로직을 바꾸면 둘 다 고친다
 - `build_universe.py`의 테마 키는 `index.html`의 `themeCatalog` 키와 같아야 한다
-- 시크릿(GitHub Settings → Secrets): GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, CEREBRAS_API_KEY, FRED_API_KEY, OPENFIGI_API_KEY, SEC_USER_AGENT, DISCORD_WEBHOOK_URL(작업 실패·데이터 오류), DISCORD_TRADES_WEBHOOK_URL(AI 펀드 매매), DISCORD_NEWS_WEBHOOK_URL(공시·공포탐욕 극단). 전용 채널이 없으면 기본 채널로 감
+- 시크릿(GitHub Settings → Secrets): GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, CEREBRAS_API_KEY, FRED_API_KEY, OPENFIGI_API_KEY, SEC_USER_AGENT, DISCORD_WEBHOOK_URL(작업 실패·데이터 오류), DISCORD_TRADES_WEBHOOK_URL(AI 펀드 매매), DISCORD_NEWS_WEBHOOK_URL(공시·공포탐욕 극단·매일 경제 일정 요약, 이것만은 기본 채널로 안 감). 전용 채널이 없으면 기본 채널로 감
 
 ## 작업 규칙
 
