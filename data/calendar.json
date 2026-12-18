@@ -1,6 +1,6 @@
 {
- "updated_at_utc": "2026-12-18 00:14 UTC",
- "today_et": "2026-12-17",
+ "updated_at_utc": "2026-12-18 22:16 UTC",
+ "today_et": "2026-12-18",
  "fomc_source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
  "sources": {
   "BLS": {
@@ -34,15 +34,6 @@
    "kst": "2026-12-15 22:30",
    "source": "BLS",
    "detail": "FRED 발표 일정"
-  },
-  {
-   "d": "2026-12-17",
-   "kind": "earnings",
-   "title": "MU 실적 발표",
-   "ticker": "MU",
-   "imp": 2,
-   "tentative": false,
-   "eps_est": 42.25
   },
   {
    "d": "2026-12-23",
