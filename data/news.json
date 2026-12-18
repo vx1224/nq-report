@@ -1,8 +1,57 @@
 {
- "updated_at_utc": "2026-12-18T10:06:43Z",
+ "updated_at_utc": "2026-12-18T13:17:59Z",
  "days": 14,
  "tickers": {
   "NVDA": [
+   {
+    "k": "news",
+    "t": "Dow Jones Futures: Techs Fall On Micron Earnings After Nvidia-Led Rally; Palantir Among Five AI Buys",
+    "src": "Investor's Business Daily",
+    "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-nasdaq-nvidia-palantir-micron-earnings/?src=A00220&yptr=yahoo",
+    "at": "2026-12-18T13:04:25Z"
+   },
+   {
+    "k": "news",
+    "t": "Wells Fargo Sees AMD Stock at $650, Names It a Top 2027 Pick",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/wells-fargo-sees-amd-stock-130312105.html",
+    "at": "2026-12-18T13:03:12Z"
+   },
+   {
+    "k": "news",
+    "t": "US Equity Futures Mostly Lower Pre-Bell as Tech Stock Rally Halts",
+    "src": "MT Newswires",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/us-equity-futures-mostly-lower-125755097.html",
+    "at": "2026-12-18T12:57:55Z"
+   },
+   {
+    "k": "news",
+    "t": "MercadoLibre Is Down More Than 35% From Its High. History Says This Is When to Buy.",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/mercadolibre-down-more-35-high-125601443.html",
+    "at": "2026-12-18T12:56:01Z"
+   },
+   {
+    "k": "news",
+    "t": "SpaceX Is Buying Only Nvidia Chips for Its Data Centers. Here's What That Means for Nvidia Stock.",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/technology/ai/articles/spacex-buying-only-nvidia-chips-125301815.html",
+    "at": "2026-12-18T12:53:01Z"
+   },
+   {
+    "k": "news",
+    "t": "Breakfast News: Time to Freeze Satoshi’s Bitcoin?",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/markets/crypto/articles/breakfast-news-time-freeze-satoshi-125001592.html",
+    "at": "2026-12-18T12:50:01Z"
+   },
+   {
+    "k": "news",
+    "t": "The stock market just staged a monster rally. Don't believe the hype.",
+    "src": "Yahoo Finance",
+    "url": "https://finance.yahoo.com/markets/article/the-stock-market-just-staged-a-monster-rally-dont-believe-the-hype-104926888.html",
+    "at": "2026-12-18T10:49:26Z"
+   },
    {
     "k": "news",
     "t": "IREN Expands AI Cloud Services Ahead of $4 Billion Revenue Target",
@@ -146,65 +195,79 @@
     "url": "https://finance.yahoo.com/video/lutnick-believes-jensen-huang-didnt-put-national-security-at-risk-not-that-i-know-of-164247111.html",
     "at": "2026-12-17T16:42:47Z",
     "ko": "루트닉, 젠슨 황이 안보 위협 안 했다 믿어"
-   },
-   {
-    "k": "news",
-    "t": "Lutnick rejects Sen. Andy Kim's call to resign over China chip access",
-    "src": "Yahoo Finance Video",
-    "url": "https://finance.yahoo.com/video/lutnick-rejects-sen-andy-kims-call-to-resign-over-china-chip-access-164150639.html",
-    "at": "2026-12-17T16:38:43Z",
-    "ko": "루트닉, 앤디 킴의 사임 요구 거부"
-   },
-   {
-    "k": "news",
-    "t": "Lutnick testifies that US sold, licensed 127K Nvidia H200 chips to China",
-    "src": "Yahoo Finance Video",
-    "url": "https://finance.yahoo.com/video/lutnick-testifies-that-us-sold-licensed-127k-nvidia-h200-chips-to-china-160435293.html",
-    "at": "2026-12-17T16:04:35Z",
-    "ko": "루트닉, 미 정부 H200 12만7천 개 대중 수출 증언"
-   },
-   {
-    "k": "news",
-    "t": "Sen. Kennedy presses Lutnick on China's reliance on Nvidia chips",
-    "src": "Yahoo Finance Video",
-    "url": "https://finance.yahoo.com/video/sen-kennedy-presses-lutnick-on-chinas-reliance-on-nvidia-chips-154854063.html",
-    "at": "2026-12-17T15:48:54Z",
-    "ko": "케네디 의원, 루트닉에게 중국의 엔비디아 의존 추궁"
-   },
-   {
-    "k": "news",
-    "t": "Lutnick says he expects Alice Huang and associate to be indicted soon",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/markets/stocks/article/lutnick-says-he-expects-alice-huang-and-associate-to-be-indicted-soon-152644625.html",
-    "at": "2026-12-17T15:26:44Z",
-    "ko": "루트닉, 앨리스 황 측근 조만간 기소 예상"
-   },
-   {
-    "k": "news",
-    "t": "Lutnick: Entity List and no sale list have the 'same outcome'",
-    "src": "Yahoo Finance Video",
-    "url": "https://finance.yahoo.com/video/lutnick-entity-list-and-no-sale-list-have-the-same-outcome-152215651.html",
-    "at": "2026-12-17T15:22:15Z",
-    "ko": "루트닉: 엔티티 리스트와 판매 금지 리스트는 같은 결과"
-   },
-   {
-    "k": "news",
-    "t": "Sen. Warren alleges Nvidia helped shape US chip export rules",
-    "src": "Yahoo Finance Video",
-    "url": "https://finance.yahoo.com/video/sen-warren-alleges-nvidia-helped-shape-us-chip-export-rules-150217352.html",
-    "at": "2026-12-17T15:02:17Z",
-    "ko": "워런 의원, 엔비디아가 수출 규정 형성에 개입 주장"
-   },
-   {
-    "k": "news",
-    "t": "Nvidia stock jumps as investors eye Lutnick hearing, Micron earnings",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/markets/article/nvidia-stock-jumps-as-investors-eye-lutnick-hearing-micron-earnings-145240840.html",
-    "at": "2026-12-17T13:36:46Z",
-    "ko": "엔비디아 주가 급등, 루트닉 청문회·마이크론 실적 주목"
    }
   ],
   "MSFT": [
+   {
+    "k": "news",
+    "t": "Big Tech Relief Rallies Inside a Selloff Usually Go One of Two Ways",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/big-tech-relief-rallies-inside-124847095.html",
+    "at": "2026-12-18T12:48:47Z"
+   },
+   {
+    "k": "news",
+    "t": "IREN Is Targeting 1.2 GW of AI Data Center Capacity by 2027. Here’s the Bull Case",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/iren-targeting-1-2-gw-124751334.html",
+    "at": "2026-12-18T12:47:51Z"
+   },
+   {
+    "k": "news",
+    "t": "America's northern neighbor urges citizens to keep emergency cash as cyberattacks surge. Could you pay if cards fail?",
+    "src": "Moneywise",
+    "url": "https://finance.yahoo.com/technology/ai/articles/americas-northern-neighbor-urges-citizens-124500571.html",
+    "at": "2026-12-18T12:45:00Z"
+   },
+   {
+    "k": "news",
+    "t": "Cloud AI Today - Customer Service Revolution Fueled By AI And Cloud Growth",
+    "src": "Simply Wall St.",
+    "url": "https://finance.yahoo.com/technology/ai/articles/cloud-ai-today-customer-revolution-123753665.html",
+    "at": "2026-12-18T12:37:53Z"
+   },
+   {
+    "k": "news",
+    "t": "Roblox Stock Fell Back After Every Past Monthly Surge",
+    "src": "Trefis",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/roblox-stock-fell-back-every-123017117.html",
+    "at": "2026-12-18T12:30:17Z"
+   },
+   {
+    "k": "news",
+    "t": "Okta vs. Fortinet: One AI Gatekeeper Surged 142% While the Other Faces a Valuation Ceiling",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/okta-vs-fortinet-one-ai-122739857.html",
+    "at": "2026-12-18T12:27:39Z"
+   },
+   {
+    "k": "news",
+    "t": "The Real Bull Case for Snowflake May Be Its Growing Role in Enterprise AI",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/technology/ai/articles/real-bull-case-snowflake-may-121717508.html",
+    "at": "2026-12-18T12:17:17Z"
+   },
+   {
+    "k": "news",
+    "t": "Cybersecurity, AI Natives And Vertical Software Could Emerge As 2027 Winners, Says Wells Fargo — CRWD, PANW, ZS Targets Raised",
+    "src": "Stocktwits",
+    "url": "https://finance.yahoo.com/technology/ai/articles/cybersecurity-ai-natives-vertical-software-121702229.html",
+    "at": "2026-12-18T12:17:02Z"
+   },
+   {
+    "k": "news",
+    "t": "The S&P 500 Is 2% Away From Snapping Its Monthly Losing Streak",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/p-500-2-away-snapping-120707165.html",
+    "at": "2026-12-18T12:07:07Z"
+   },
+   {
+    "k": "news",
+    "t": "Microsoft, Palo Alto, and More Stocks That Can Survive the Next Wave of AI Selling",
+    "src": "Barrons.com",
+    "url": "https://www.barrons.com/articles/microsoft-stock-palo-alto-crowdstrike-ai-selling-7b9b92f7?siteid=yhoof2&yptr=yahoo",
+    "at": "2026-12-18T12:01:00Z"
+   },
    {
     "k": "news",
     "t": "Prediction: The Next Phase of the AI Boom Will Produce a New Set of Winners. Here's What I'd Buy Now.",
@@ -324,89 +387,80 @@
     "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-sp500-nasdaq-howard-lutnick-micron-stock-mu-earnings/?src=A00220&yptr=yahoo",
     "at": "2026-12-17T20:15:14Z",
     "ko": "다우 지수 1,000p 폭등, 마이크론 등 반등"
-   },
-   {
-    "k": "news",
-    "t": "Why Microsoft could be the 'best cybersecurity company in the world'",
-    "src": "Yahoo Finance Video",
-    "url": "https://finance.yahoo.com/video/why-microsoft-could-be-the-best-cybersecurity-company-in-the-world-194827189.html",
-    "at": "2026-12-17T19:48:27Z",
-    "ko": "마이크로소프트가 최고의 사이버보안 기업인 이유"
-   },
-   {
-    "k": "news",
-    "t": "How Power Plant Approval At Chevron (CVX) Has Changed Its Investment Story",
-    "src": "Simply Wall St.",
-    "url": "https://finance.yahoo.com/energy/articles/power-plant-approval-chevron-cvx-192257858.html",
-    "at": "2026-12-17T19:22:57Z",
-    "ko": "쉐브론의 발전소 승인이 투자 스토리를 바꾼 이유"
-   },
-   {
-    "k": "news",
-    "t": "TD Cowen’s $450 Target Says Snowflake’s 21% Selloff Went Too Far",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/td-cowen-450-target-says-191147553.html",
-    "at": "2026-12-17T19:11:47Z",
-    "ko": "TD코웬 \"스노플레이크 21% 급락은 과도했다\""
-   },
-   {
-    "k": "news",
-    "t": "‘Has Got Room to Go,’ Says Citizens Analyst Pat Walravens of Oracle Stock. Shares Just Climbed 7% but Are Still Down 37% This Year",
-    "src": "24/7 Wall St.",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/got-room-says-citizens-analyst-190408370.html",
-    "at": "2026-12-17T19:04:08Z",
-    "ko": "오라클 주가, 7% 올랐지만 올해 여전히 37% 하락"
-   },
-   {
-    "k": "news",
-    "t": "Citi’s names preferred software picks after AI summit",
-    "src": "Investing.com",
-    "url": "https://finance.yahoo.com/technology/ai/articles/citi-names-preferred-software-picks-181530414.html",
-    "at": "2026-12-17T18:15:30Z",
-    "ko": "씨티, AI 서밋 이후 선호 소프트웨어 종목 선정"
-   },
-   {
-    "k": "news",
-    "t": "Market Chatter: Microsoft Omits Copilot Paid Seat Count Amid Slowing Growth",
-    "src": "MT Newswires",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/market-chatter-microsoft-omits-copilot-181340287.html",
-    "at": "2026-12-17T18:13:40Z",
-    "ko": "마이크로소프트, 성장 둔화 속 코파일럿 유료 사용자 수 생략"
-   },
-   {
-    "k": "news",
-    "t": "Forget Oracle: IREN Has More to Lose If Microsoft Keeps Handing Back GPUs",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/forget-oracle-iren-more-lose-175340435.html",
-    "at": "2026-12-17T17:53:40Z",
-    "ko": "오라클 대신 IREN? GPU 반납 시 타격 더 커"
-   },
-   {
-    "k": "news",
-    "t": "Bought a “Growth” ETF for Retirement? 37 Cents of Every Dollar Rides on Just 3 Stocks",
-    "src": "24/7 Wall St.",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/bought-growth-etf-retirement-37-175145756.html",
-    "at": "2026-12-17T17:51:45Z",
-    "ko": "은퇴용 성장 ETF, 37센트가 단 3개 종목에 집중"
-   },
-   {
-    "k": "news",
-    "t": "Kraken's Parent Unveils New Way to Buy Into Private Companies Before They IPO",
-    "src": "decrypt",
-    "url": "https://finance.yahoo.com/markets/crypto/articles/krakens-parent-unveils-way-buy-170605303.html",
-    "at": "2026-12-17T17:06:05Z",
-    "ko": "크라켄, 비상장사 IPO 전 투자하는 새 방식 공개"
-   },
-   {
-    "k": "news",
-    "t": "5 AI Stocks To Consider Before 2026 Ends",
-    "src": "MoneyLion",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/5-ai-stocks-consider-2026-170042241.html",
-    "at": "2026-12-17T17:00:42Z",
-    "ko": "2026년 이전에 주목할 AI 주식 5선"
    }
   ],
   "AAPL": [
+   {
+    "k": "news",
+    "t": "Big Tech Relief Rallies Inside a Selloff Usually Go One of Two Ways",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/big-tech-relief-rallies-inside-124847095.html",
+    "at": "2026-12-18T12:48:47Z"
+   },
+   {
+    "k": "news",
+    "t": "Cloud AI Today - Customer Service Revolution Fueled By AI And Cloud Growth",
+    "src": "Simply Wall St.",
+    "url": "https://finance.yahoo.com/technology/ai/articles/cloud-ai-today-customer-revolution-123753665.html",
+    "at": "2026-12-18T12:37:53Z"
+   },
+   {
+    "k": "news",
+    "t": "Apple (AAPL) Stock Could Be 36% Overvalued Despite A Fresh Chip Deal",
+    "src": "Simply Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/apple-aapl-stock-could-36-121211614.html",
+    "at": "2026-12-18T12:12:11Z"
+   },
+   {
+    "k": "news",
+    "t": "Stocks rise after AI rally fires up Wall Street",
+    "src": "AFP",
+    "url": "https://finance.yahoo.com/markets/world-indices/articles/asian-stock-markets-head-weekend-024227207.html",
+    "at": "2026-12-18T12:09:44Z",
+    "ko": "아시아 증시, AI 랠리에 힘입어 주말 장 진입"
+   },
+   {
+    "k": "news",
+    "t": "Apple Is “a Year Plus Behind” in AI, per Mark Gurman. Its Premium Multiple Doesn’t Leave Room for That",
+    "src": "TIKR",
+    "url": "https://finance.yahoo.com/technology/ai/articles/apple-plus-behind-ai-per-115024389.html",
+    "at": "2026-12-18T11:50:24Z"
+   },
+   {
+    "k": "news",
+    "t": "Forget Sandisk. Micron Has Apple in Its Corner.",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/forget-sandisk-micron-apple-corner-114238194.html",
+    "at": "2026-12-18T11:42:38Z"
+   },
+   {
+    "k": "news",
+    "t": "The stock market just staged a monster rally. Don't believe the hype.",
+    "src": "Yahoo Finance",
+    "url": "https://finance.yahoo.com/markets/article/the-stock-market-just-staged-a-monster-rally-dont-believe-the-hype-104926888.html",
+    "at": "2026-12-18T10:49:26Z"
+   },
+   {
+    "k": "news",
+    "t": "AI Rebound Lifts Asian Stock Markets",
+    "src": "MT Newswires",
+    "url": "https://finance.yahoo.com/markets/world-indices/articles/ai-rebound-lifts-asian-stock-104854526.html",
+    "at": "2026-12-18T10:48:54Z"
+   },
+   {
+    "k": "news",
+    "t": "Qualcomm Is the Real Loser in Apple’s $8.5 Billion Micron Deal “For Its Own 5G Modems”",
+    "src": "TIKR",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/qualcomm-real-loser-apple-8-104056648.html",
+    "at": "2026-12-18T10:40:56Z"
+   },
+   {
+    "k": "news",
+    "t": "Warren Buffett's Successor, Greg Abel, Is Set to Enter 2027 With 47% of Berkshire Hathaway's $338 Billion Portfolio Invested in Just 3 Stocks",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/warren-buffetts-successor-greg-abel-102401975.html",
+    "at": "2026-12-18T10:24:01Z"
+   },
    {
     "k": "news",
     "t": "“Three Earnings Seasons of Amazing Earnings” Went Unrewarded, per Mike Santoli. Micron’s Beat Tonight May Not Be Enough",
@@ -430,14 +484,6 @@
     "url": "https://finance.yahoo.com/technology/articles/apple-emerged-unexpected-big-tech-083613324.html",
     "at": "2026-12-18T08:36:13Z",
     "ko": "애플, 2027년 대규모 계획 발표"
-   },
-   {
-    "k": "news",
-    "t": "Asian stock markets head into weekend on AI-backed rally",
-    "src": "AFP",
-    "url": "https://finance.yahoo.com/markets/world-indices/articles/asian-stock-markets-head-weekend-024227207.html",
-    "at": "2026-12-18T08:23:54Z",
-    "ko": "아시아 증시, AI 랠리에 힘입어 주말 장 진입"
    },
    {
     "k": "news",
@@ -534,81 +580,72 @@
     "url": "https://finance.yahoo.com/markets/stocks/article/micron-stock-falls-despite-handily-topping-estimates-amid-high-expectations-212103405.html",
     "at": "2026-12-17T21:21:03Z",
     "ko": "마이크론, 호실적에도 기대감에 주가 하락"
-   },
-   {
-    "k": "news",
-    "t": "Micron Stock Falls 5% Despite Record Quarter and $36 Billion Buyback",
-    "src": "BeInCrypto",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/micron-stock-falls-5-despite-211333173.html",
-    "at": "2026-12-17T21:13:33Z",
-    "ko": "마이크론, 사상 최대 실적에도 주가 5% 하락"
-   },
-   {
-    "k": "news",
-    "t": "Berkshire (BRK.B) Could Be 2027’s Biggest Rate Hike Winner",
-    "src": "TipRanks",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/berkshire-brk-b-could-2027-210500092.html",
-    "at": "2026-12-17T21:05:00Z",
-    "ko": "버크셔해서웨이, 2027년 금리 인상 최대 수혜주?"
-   },
-   {
-    "k": "news",
-    "t": "Why GE Vernova Stock Keeps Climbing",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/why-ge-vernova-stock-keeps-200350444.html",
-    "at": "2026-12-17T20:03:50Z",
-    "ko": "GE베르노바 주가가 계속 상승하는 이유"
-   },
-   {
-    "k": "news",
-    "t": "The Nasdaq Is Back in the Green for 2026, but Tech Stocks Are Still 22% Off Their High",
-    "src": "24/7 Wall St.",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/nasdaq-back-green-2026-tech-195830905.html",
-    "at": "2026-12-17T19:58:30Z",
-    "ko": "나스닥 반등했지만 기술주는 여전히 고점 대비 21% 낮아"
-   },
-   {
-    "k": "news",
-    "t": "“A Monster Print From Micron” Is Coming, per Adam Parker. Today’s Report Decides Whether the Selloff Was Wrong",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/monster-print-micron-coming-per-191105754.html",
-    "at": "2026-12-17T19:11:05Z",
-    "ko": "애덤 파커 \"마이크론의 엄청난 실적 온다\""
-   },
-   {
-    "k": "news",
-    "t": "Wells Fargo Cuts Micron Target 39% Hours Before Earnings",
-    "src": "GuruFocus.com",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/wells-fargo-cuts-micron-target-185141206.html",
-    "at": "2026-12-17T18:51:41Z",
-    "ko": "웰스파고, 실적 발표 앞서 마이크론 목표가 39% 하향"
-   },
-   {
-    "k": "news",
-    "t": "Jim Cramer: SK Hynix’s Rally “Will Gun the Microns.” Korea Just Handed Micron a Running Start",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/jim-cramer-sk-hynix-rally-180631788.html",
-    "at": "2026-12-17T18:06:31Z",
-    "ko": "짐 크레이머: SK하이닉스 랠리가 마이크론에 호재"
-   },
-   {
-    "k": "news",
-    "t": "Micron Stocks Rise 2.01% Ahead of $61.5 Billion Quarter Test Tonight",
-    "src": "GuruFocus.com",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/micron-stocks-rise-2-01-175825902.html",
-    "at": "2026-12-17T17:58:25Z",
-    "ko": "마이크론, 615억 달러 실적 발표 앞서 2% 상승"
-   },
-   {
-    "k": "news",
-    "t": "Sandisk Stocks Rise 3.39% as Memory Names Rally Ahead of Micron's Report",
-    "src": "GuruFocus.com",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/sandisk-stocks-rise-3-39-175602230.html",
-    "at": "2026-12-17T17:56:02Z",
-    "ko": "샌디스크 주가 3.39% 상승, 메모리주 동반 랠리"
    }
   ],
   "AMZN": [
+   {
+    "k": "news",
+    "t": "Market Chatter: Netflix, Amazon and Disney Face Potential EU Streaming Rule Changes Targeting UK Production Loophole",
+    "src": "MT Newswires",
+    "url": "https://finance.yahoo.com/media-advertising/articles/market-chatter-netflix-amazon-disney-125155941.html",
+    "at": "2026-12-18T12:51:55Z"
+   },
+   {
+    "k": "news",
+    "t": "AI Bubble Or Boom? Why The Answer May Lie In Token Economics.",
+    "src": "Investor's Business Daily",
+    "url": "https://www.investors.com/news/technology/ai-stocks-artificial-intelligence-tokens-ai-bubble-boom/?src=A00220&yptr=yahoo",
+    "at": "2026-12-18T12:34:02Z"
+   },
+   {
+    "k": "news",
+    "t": "Amazon's STMicro Deal: 11 Of 19 Past Suppliers Fell",
+    "src": "Trefis",
+    "url": "https://finance.yahoo.com/technology/ai/articles/amazons-stmicro-deal-11-19-123017455.html",
+    "at": "2026-12-18T12:30:17Z"
+   },
+   {
+    "k": "news",
+    "t": "Okta vs. Fortinet: One AI Gatekeeper Surged 142% While the Other Faces a Valuation Ceiling",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/okta-vs-fortinet-one-ai-122739857.html",
+    "at": "2026-12-18T12:27:39Z"
+   },
+   {
+    "k": "news",
+    "t": "This Is the AI Stock Billionaire Money Managers Want to Own in 2027 (and It's Not Nvidia or Palantir)",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/ai-stock-billionaire-money-managers-122402115.html",
+    "at": "2026-12-18T12:24:02Z"
+   },
+   {
+    "k": "news",
+    "t": "Tesla Cybercab Crash Is a Trillion-Dollar Issue",
+    "src": "Barrons.com",
+    "url": "https://www.barrons.com/articles/tesla-stock-price-cybercab-crash-2a544026?siteid=yhoof2&yptr=yahoo",
+    "at": "2026-12-18T12:18:00Z"
+   },
+   {
+    "k": "news",
+    "t": "Jim Cramer Says Amazon Stock Is “Due for a Breakout”",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/jim-cramer-says-amazon-stock-121728233.html",
+    "at": "2026-12-18T12:17:28Z"
+   },
+   {
+    "k": "news",
+    "t": "Robots just had their ChatGPT moment",
+    "src": "Yahoo Finance Video",
+    "url": "https://finance.yahoo.com/video/robots-just-had-chatgpt-moment-120000090.html",
+    "at": "2026-12-18T12:00:00Z"
+   },
+   {
+    "k": "news",
+    "t": "Amazon warns NYC shoppers of up to $5 more an order, but the City Council says a company-funded study points to 15 cents",
+    "src": "Moneywise",
+    "url": "https://finance.yahoo.com/economy/policy/articles/amazon-warns-nyc-shoppers-5-120000614.html",
+    "at": "2026-12-18T12:00:00Z"
+   },
    {
     "k": "news",
     "t": "Prediction: The Next Phase of the AI Boom Will Produce a New Set of Winners. Here's What I'd Buy Now.",
@@ -736,81 +773,72 @@
     "url": "https://finance.yahoo.com/technology/articles/sector-tech-stocks-sharply-higher-204444676.html",
     "at": "2026-12-17T20:44:44Z",
     "ko": "섹터 시황: 장 마감 앞두고 기술주 급등"
-   },
-   {
-    "k": "news",
-    "t": "IonQ vs. SoundHound AI: Is the Quantum Computing or Artificial Intelligence Stock the Better Buy for 2027?",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/technology/ai/articles/ionq-vs-soundhound-ai-quantum-203835105.html",
-    "at": "2026-12-17T20:38:35Z",
-    "ko": "아이온큐 vs 사운드하운드AI: 2027년 매수 유망주는?"
-   },
-   {
-    "k": "news",
-    "t": "Why Toys “R” Us Is Suddenly Everywhere Again",
-    "src": "The Hustle",
-    "url": "https://finance.yahoo.com/video/why-toys-r-us-suddenly-203312620.html",
-    "at": "2026-12-17T20:33:12Z",
-    "ko": "토이저러스가 다시 주목받는 이유"
-   },
-   {
-    "k": "news",
-    "t": "Amazon.com vs. Home Depot: Which Stock Is a Better Buy for 2027?",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/amazon-com-vs-home-depot-184951782.html",
-    "at": "2026-12-17T18:49:51Z",
-    "ko": "아마존 vs 홈디포, 2027년 더 나은 매수는?"
-   },
-   {
-    "k": "news",
-    "t": "Sector Update: Tech Stocks Sharply Higher Thursday Afternoon",
-    "src": "MT Newswires",
-    "url": "https://finance.yahoo.com/technology/articles/sector-tech-stocks-sharply-higher-183930149.html",
-    "at": "2026-12-17T18:39:30Z",
-    "ko": "기술주 섹터, 목요일 오후 급등세"
-   },
-   {
-    "k": "news",
-    "t": "MercadoLibre vs. Target: Which Stock Is a Better Buy for 2027?",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/mercadolibre-vs-target-stock-better-181825555.html",
-    "at": "2026-12-17T18:18:25Z",
-    "ko": "메르카도리브레 vs 타겟, 2027년 유망주는?"
-   },
-   {
-    "k": "news",
-    "t": "NYC's Amazon bill could do more harm than good, fmr. Instacart president explains",
-    "src": "Yahoo Finance Video",
-    "url": "https://finance.yahoo.com/video/nycs-amazon-bill-could-do-more-harm-than-good-fmr-instacart-president-explains-175244747.html",
-    "at": "2026-12-17T17:52:44Z",
-    "ko": "NYC 아마존 배송법, 득보다 실이 클 수 있어"
-   },
-   {
-    "k": "news",
-    "t": "Shopify is Overvalued at 11.37X P/S: Buy, Sell or Hold the Stock?",
-    "src": "Zacks",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/shopify-overvalued-11-37x-p-173000498.html",
-    "at": "2026-12-17T17:30:00Z",
-    "ko": "쇼피파이 P/S 11.37배로 고평가... 매수·매도·보류?"
-   },
-   {
-    "k": "news",
-    "t": "Senator calls on retailers to keep tariff refunds out of executive pay packages",
-    "src": "Retail Dive",
-    "url": "https://finance.yahoo.com/economy/policy/articles/senator-calls-retailers-keep-tariff-171300653.html",
-    "at": "2026-12-17T17:13:00Z",
-    "ko": "상원의원, 관세 환급금 경영진 보수로 쓰지 말라 촉구"
-   },
-   {
-    "k": "news",
-    "t": "Amazon Is Building Its Own AI Models. Is It Too Late for the Tech Giant to Catch Up?",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/technology/ai/articles/amazon-building-own-ai-models-165501148.html",
-    "at": "2026-12-17T16:55:01Z",
-    "ko": "아마존 자체 AI 모델 개발, 따라잡기엔 늦었나?"
    }
   ],
   "META": [
+   {
+    "k": "news",
+    "t": "Meta loses High Court battle over Online Safety Act",
+    "src": "The Telegraph",
+    "url": "https://finance.yahoo.com/news/meta-loses-high-court-battle-130424889.html",
+    "at": "2026-12-18T13:04:24Z"
+   },
+   {
+    "k": "news",
+    "t": "US Equity Futures Mostly Lower Pre-Bell as Tech Stock Rally Halts",
+    "src": "MT Newswires",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/us-equity-futures-mostly-lower-125755097.html",
+    "at": "2026-12-18T12:57:55Z"
+   },
+   {
+    "k": "news",
+    "t": "Meta Loses High Court Challenge Against Ofcom Over Online Safety Act Fees and Penalties",
+    "src": "InvestorsHub",
+    "url": "https://finance.yahoo.com/media-advertising/articles/meta-loses-high-court-challenge-125122758.html",
+    "at": "2026-12-18T12:51:22Z"
+   },
+   {
+    "k": "news",
+    "t": "AI Bubble Or Boom? Why The Answer May Lie In Token Economics.",
+    "src": "Investor's Business Daily",
+    "url": "https://www.investors.com/news/technology/ai-stocks-artificial-intelligence-tokens-ai-bubble-boom/?src=A00220&yptr=yahoo",
+    "at": "2026-12-18T12:34:02Z"
+   },
+   {
+    "k": "news",
+    "t": "States Sue To Stop AI Training. Nvidia Could Pay",
+    "src": "Trefis",
+    "url": "https://finance.yahoo.com/technology/ai/articles/states-sue-stop-ai-training-115613263.html",
+    "at": "2026-12-18T11:56:13Z"
+   },
+   {
+    "k": "news",
+    "t": "Market Chatter: Meta Platforms Loses UK Legal Challenge Over Ofcom Fees and Potential Fines",
+    "src": "MT Newswires",
+    "url": "https://finance.yahoo.com/technology/articles/market-chatter-meta-platforms-loses-112701972.html",
+    "at": "2026-12-18T11:27:01Z"
+   },
+   {
+    "k": "news",
+    "t": "Jim Cramer Says Wall Street Got Too Negative on Oracle as the Stock Surged 10%",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/jim-cramer-says-wall-street-111716096.html",
+    "at": "2026-12-18T11:17:16Z"
+   },
+   {
+    "k": "news",
+    "t": "The social marketing trends that took over our feeds in 2026",
+    "src": "Marketing Brew",
+    "url": "https://finance.yahoo.com/food-drink/articles/social-marketing-trends-took-over-100000176.html",
+    "at": "2026-12-18T10:00:00Z"
+   },
+   {
+    "k": "news",
+    "t": "Meta's legal challenge against Ofcom fails",
+    "src": "Sky News",
+    "url": "https://finance.yahoo.com/news/metas-legal-challenge-against-ofcom-091400335.html",
+    "at": "2026-12-18T09:14:00Z"
+   },
    {
     "k": "news",
     "t": "Prediction: The Next Phase of the AI Boom Will Produce a New Set of Winners. Here's What I'd Buy Now.",
@@ -938,81 +966,51 @@
     "url": "https://finance.yahoo.com/technology/ai/articles/meta-employees-monthly-ai-token-183235260.html",
     "at": "2026-12-17T18:32:35Z",
     "ko": "메타, 1월부터 직원들에게 월간 AI 토큰 지급"
-   },
-   {
-    "k": "news",
-    "t": "Oracle Stocks Rise 5.6% as Chip Export Relief Revives the AI Cloud Trade",
-    "src": "GuruFocus.com",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-stocks-rise-5-6-175541932.html",
-    "at": "2026-12-17T17:55:41Z",
-    "ko": "오라클, 반도체 수출 완화 기대에 5.6% 상승"
-   },
-   {
-    "k": "news",
-    "t": "Meta Platforms Stocks Gain 3.4% as AI Spending Fears Ease",
-    "src": "GuruFocus.com",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/meta-platforms-stocks-gain-3-175536661.html",
-    "at": "2026-12-17T17:55:36Z",
-    "ko": "메타, AI 지출 우려 완화로 3.4% 상승"
-   },
-   {
-    "k": "news",
-    "t": "Four states sue Anthropic, and they don't even want its money",
-    "src": "TheStreet",
-    "url": "https://finance.yahoo.com/technology/ai/articles/four-states-sue-anthropic-dont-173444311.html",
-    "at": "2026-12-17T17:34:44Z",
-    "ko": "4개 주, 앤스로픽 상대로 소송 제기"
-   },
-   {
-    "k": "news",
-    "t": "OpenAI Is using AI to build its own Nvidia rival",
-    "src": "Yahoo Finance Video",
-    "url": "https://finance.yahoo.com/video/openai-is-using-ai-to-build-its-own-nvidia-rival-164732612.html",
-    "at": "2026-12-17T16:47:32Z",
-    "ko": "오픈에이아이, 엔비디아 대항마 직접 개발 중"
-   },
-   {
-    "k": "news",
-    "t": "S&P 500, Nasdaq jump 2% as chips extend rally; Lutnick testimony in focus",
-    "src": "Reuters",
-    "url": "https://finance.yahoo.com/news/wall-st-set-rise-open-135625127.html",
-    "at": "2026-12-17T16:37:28Z",
-    "ko": "S&P500·나스닥 2% 급등, 루트닉 증언 주목"
-   },
-   {
-    "k": "news",
-    "t": "TikTok fined billions by the EU over 'addictive' design",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/markets/article/tiktok-fined-billions-by-the-eu-over-addictive-design-155703144.html",
-    "at": "2026-12-17T15:57:03Z",
-    "ko": "EU, 중독성 디자인 이유로 틱톡에 수십억 벌금"
-   },
-   {
-    "k": "news",
-    "t": "Is Meta's $875 Billion Off-Balance-Sheet Bill Alarming?",
-    "src": "Trefis",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/metas-875-billion-off-balance-151438852.html",
-    "at": "2026-12-17T15:14:38Z",
-    "ko": "메타의 8,750억 달러 장부 외 부채 우려스러운가?"
-   },
-   {
-    "k": "news",
-    "t": "UK Orders WhatsApp to Let Rival AI Agents In. That’s a Dent in Meta’s Muse Strategy",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/technology/ai/articles/uk-orders-whatsapp-let-rival-145329318.html",
-    "at": "2026-12-17T14:53:29Z",
-    "ko": "영국, 왓츠앱에 라이벌 AI 허용 명령... 메타에 타격"
-   },
-   {
-    "k": "news",
-    "t": "Cummins (CMI) Slipped on Earnings Miss Despite Raised Full-Year Guidance",
-    "src": "Insider Monkey",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/cummins-cmi-slipped-earnings-miss-142550929.html",
-    "at": "2026-12-17T14:25:50Z",
-    "ko": "커민스, 가이드 상향에도 실적 부진으로 하락"
    }
   ],
   "SPCX": [
+   {
+    "k": "news",
+    "t": "SpaceX Is Buying Only Nvidia Chips for Its Data Centers. Here's What That Means for Nvidia Stock.",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/technology/ai/articles/spacex-buying-only-nvidia-chips-125301815.html",
+    "at": "2026-12-18T12:53:01Z"
+   },
+   {
+    "k": "news",
+    "t": "3 Stocks Ride on SpaceX's Sunday Launch, and TD Cowen Still Sees 47% Upside",
+    "src": "BeInCrypto",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/3-stocks-ride-spacexs-sunday-124831995.html",
+    "at": "2026-12-18T12:48:31Z"
+   },
+   {
+    "k": "news",
+    "t": "Goldman Sachs Clears Elon Musk to Give Away SpaceX Shares to Millions of Children",
+    "src": "GuruFocus.com",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-clears-elon-musk-120233847.html",
+    "at": "2026-12-18T12:02:33Z"
+   },
+   {
+    "k": "news",
+    "t": "States Sue To Stop AI Training. Nvidia Could Pay",
+    "src": "Trefis",
+    "url": "https://finance.yahoo.com/technology/ai/articles/states-sue-stop-ai-training-115613263.html",
+    "at": "2026-12-18T11:56:13Z"
+   },
+   {
+    "k": "news",
+    "t": "A Revived Relativity Space Could Make Rocket Lab Irrelevant",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/revived-relativity-space-could-rocket-112601071.html",
+    "at": "2026-12-18T11:26:01Z"
+   },
+   {
+    "k": "news",
+    "t": "Reddit and 5 More Tax-Loss Selling Victims to Buy Now",
+    "src": "Barrons.com",
+    "url": "https://www.barrons.com/articles/robinhood-reddit-doordash-tax-loss-harvesting-stocks-f6b47c72?siteid=yhoof2&yptr=yahoo",
+    "at": "2026-12-18T10:00:00Z"
+   },
    {
     "k": "news",
     "t": "Tesla and SpaceX Aren't Merging. What Does That Mean for Investors?",
@@ -1164,57 +1162,79 @@
     "url": "https://finance.yahoo.com/markets/stocks/articles/redwire-vs-rocket-lab-space-193902225.html",
     "at": "2026-12-17T19:39:02Z",
     "ko": "레드와이어 vs 로켓랩: 우주주 매출 추이 비교"
-   },
-   {
-    "k": "news",
-    "t": "Space Sector Outlook Remains Attractive, Morgan Stanley Says",
-    "src": "MT Newswires",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/space-sector-outlook-remains-attractive-180844057.html",
-    "at": "2026-12-17T18:08:44Z",
-    "ko": "모건스탠리, 우주 섹터 전망 여전히 매력적"
-   },
-   {
-    "k": "news",
-    "t": "Elon Musk Cleared to Gift $10.3 Billion in SpaceX Stock",
-    "src": "GuruFocus.com",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/elon-musk-cleared-gift-10-173654522.html",
-    "at": "2026-12-17T17:36:54Z",
-    "ko": "일론 머스크, 103억 달러 상당 스페이스X 주식 증여 승인"
-   },
-   {
-    "k": "news",
-    "t": "Four states sue Anthropic, and they don't even want its money",
-    "src": "TheStreet",
-    "url": "https://finance.yahoo.com/technology/ai/articles/four-states-sue-anthropic-dont-173444311.html",
-    "at": "2026-12-17T17:34:44Z",
-    "ko": "4개 주, 앤스로픽 상대로 소송 제기"
-   },
-   {
-    "k": "news",
-    "t": "SpaceX Waives Musk’s Lockup So He Can Give Kids Shares Now. Should Holders Worry About the Precedent?",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/spacex-waives-musk-lockup-kids-173225241.html",
-    "at": "2026-12-17T17:32:25Z",
-    "ko": "스페이스X, 머스크 자녀 주식 증여 위해 보호예수 면제"
-   },
-   {
-    "k": "news",
-    "t": "Starlink Says Mini 2 “Preorders Are Now Shipping,” but Only With Residential Max. Can It Revive Slowing Net Adds?",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/starlink-says-mini-2-preorders-172036683.html",
-    "at": "2026-12-17T17:20:36Z",
-    "ko": "스타링크, 미니 2 사전예약 배송 시작"
-   },
-   {
-    "k": "news",
-    "t": "Cathie Wood’s ARK Sees $46 Trillion in SpaceX Profit by 2036. What It Means for Tesla Shareholders",
-    "src": "24/7 Wall St.",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-ark-sees-46-171704356.html",
-    "at": "2026-12-17T17:17:04Z",
-    "ko": "캐시 우드 ARK, 2036년 스페이스X 이익 46조 달러 전망"
    }
   ],
   "INTC": [
+   {
+    "k": "news",
+    "t": "Wells Fargo Sees AMD Stock at $650, Names It a Top 2027 Pick",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/wells-fargo-sees-amd-stock-130312105.html",
+    "at": "2026-12-18T13:03:12Z"
+   },
+   {
+    "k": "news",
+    "t": "US Semiconductor Shares Decline as Micron Revenue Outlook Overshadows First-Quarter Earnings Beat",
+    "src": "InvestorsHub",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/us-semiconductor-shares-decline-micron-125523054.html",
+    "at": "2026-12-18T12:55:23Z"
+   },
+   {
+    "k": "news",
+    "t": "S&P 500, Nasdaq futures muted after chip-led rally; Micron, Nike slide",
+    "src": "Reuters",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-dip-chip-105339330.html",
+    "at": "2026-12-18T12:38:14Z"
+   },
+   {
+    "k": "news",
+    "t": "Micron, Nike, crypto-exposed stocks slip premarket; Accenture rises",
+    "src": "Investing.com",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/micron-nike-crypto-exposed-stocks-123204302.html",
+    "at": "2026-12-18T12:32:04Z"
+   },
+   {
+    "k": "news",
+    "t": "Micron, Nike, Sandisk and More Stocks That Explain Today’s Markets",
+    "src": "Barrons.com",
+    "url": "https://www.barrons.com/articles/stock-movers-3e361d68?siteid=yhoof2&yptr=yahoo",
+    "at": "2026-12-18T12:18:00Z"
+   },
+   {
+    "k": "news",
+    "t": "ASML Holding vs. Dell Technologies: Which AI-Driven Company Is Seeing Stronger Revenue Trends?",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/asml-holding-vs-dell-technologies-115001523.html",
+    "at": "2026-12-18T11:50:01Z"
+   },
+   {
+    "k": "news",
+    "t": "Nvidia vs. Broadcom vs. Micron: Which Is the Best Chip Stock to Buy for 2027?",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/technology/articles/nvidia-vs-broadcom-vs-micron-114002617.html",
+    "at": "2026-12-18T11:40:02Z"
+   },
+   {
+    "k": "news",
+    "t": "Stocks to Watch: Micron, Nike, Nvidia",
+    "src": "The Wall Street Journal",
+    "url": "https://www.wsj.com/livecoverage/stock-market-today-dow-sp-500-nasdaq-12-18-2026/card/stocks-to-watch-micron-nike-nvidia-JWBVxsrBM8Nfh0rZ0pa9?siteid=yhoof2&yptr=yahoo",
+    "at": "2026-12-18T10:43:28Z"
+   },
+   {
+    "k": "news",
+    "t": "Wells Fargo Just Cut Its Intel Target From $80 to $50",
+    "src": "TIKR",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/wells-fargo-just-cut-intel-094058211.html",
+    "at": "2026-12-18T09:40:58Z"
+   },
+   {
+    "k": "news",
+    "t": "U.S. chip stocks fall after Micron’s post-earnings slump",
+    "src": "Investing.com",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/german-semiconductor-stocks-fall-micron-081355704.html",
+    "at": "2026-12-18T08:13:55Z"
+   },
    {
     "k": "news",
     "t": "Chip Stocks Enter Bull Market – CRDO, LSCC, COHR, MRVL Lead Year-End Rebound",
@@ -1334,89 +1354,80 @@
     "url": "https://finance.yahoo.com/technology/articles/government-control-spacex-scott-galloway-170006610.html",
     "at": "2026-12-17T17:00:06Z",
     "ko": "정부가 스페이스X 통제해야 할까? 논란 가중"
-   },
-   {
-    "k": "news",
-    "t": "Nvidia Shares Rally as Senators Question Asia Sales",
-    "src": "The Wall Street Journal",
-    "url": "https://www.wsj.com/livecoverage/howard-lutnick-senate-hearing-nvidia-testimony/card/nvidia-shares-rally-as-senators-question-asia-sales-GzzY9Ep8WegvUA7Xg9L0?siteid=yhoof2&yptr=yahoo",
-    "at": "2026-12-17T16:13:40Z",
-    "ko": "엔비디아, 상원의 아시아 매출 질의에 반등"
-   },
-   {
-    "k": "news",
-    "t": "Intel Climbs 6% on a Nikkei Report of a Toray Chip Packaging Deal, Despite Wells Fargo Cutting Its Price Target to $50",
-    "src": "24/7 Wall St.",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/intel-climbs-6-nikkei-report-160246456.html",
-    "at": "2026-12-17T16:02:46Z",
-    "ko": "인텔, 닛케이 패키징 보도로 6% 상승"
-   },
-   {
-    "k": "news",
-    "t": "USA Rare Earth Stands to Get Over $3.2 Billion in Federal Spending. Lutnick Testifies Today",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/usa-rare-earth-stands-over-144944559.html",
-    "at": "2026-12-17T14:49:44Z",
-    "ko": "미국 희토류, 32억 달러 연방 자금 지원 전망"
-   },
-   {
-    "k": "news",
-    "t": "Lutnick makes opening statement before Senate Banking Committee",
-    "src": "Yahoo Finance Video",
-    "url": "https://finance.yahoo.com/video/lutnick-makes-opening-statement-before-senate-banking-committee-144339459.html",
-    "at": "2026-12-17T14:43:39Z",
-    "ko": "러트닉, 상원 은행위원회 기조연설"
-   },
-   {
-    "k": "news",
-    "t": "Intel Is Still Up 43% in a Year. Cantor Fitzgerald Says That’s Enough",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/intel-still-43-cantor-fitzgerald-140807714.html",
-    "at": "2026-12-17T14:08:07Z",
-    "ko": "인텔 43% 상승… 칸토 피츠제럴드 \"이 정도면 충분\""
-   },
-   {
-    "k": "news",
-    "t": "Wall St set to rise at open as chip rally rolls on; Lutnick Nvidia testimony awaited",
-    "src": "Reuters",
-    "url": "https://finance.yahoo.com/news/wall-st-set-rise-open-135625127.html",
-    "at": "2026-12-17T13:56:25Z",
-    "ko": "월가, 칩 랠리에 상승 출발 예상… 러트닉 증언 주시"
-   },
-   {
-    "k": "news",
-    "t": "XLK Owned Nvidia All Along. $10,000 Became About $71,000",
-    "src": "Trefis",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/xlk-owned-nvidia-along-10-134253128.html",
-    "at": "2026-12-17T13:42:53Z",
-    "ko": "XLK의 엔비디아 보유로 1만 달러가 7만 달러로"
-   },
-   {
-    "k": "news",
-    "t": "Nvidia stock jumps nearly 12% on cloud business model report as AI trade rally reignites",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/markets/article/nvidia-stock-jumps-as-investors-eye-lutnick-hearing-micron-earnings-145240840.html",
-    "at": "2026-12-17T13:36:46Z",
-    "ko": "엔비디아 주가 10% 급등, 청문회 및 실적 기대감"
-   },
-   {
-    "k": "news",
-    "t": "Musk disputes SpaceX chip report as Broadcom's top 5 customers drive half its sales",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/technology/article/musk-disputes-spacex-chip-report-as-broadcoms-top-5-customers-drive-half-its-sales-131215034.html",
-    "at": "2026-12-17T13:12:15Z",
-    "ko": "머스크, 스페이스X 칩 보도 부인… 브로드컴 매출 절반은 상위 5개사"
-   },
-   {
-    "k": "news",
-    "t": "Musk disputes SpaceX chip report as Broadcom says 5 customers drive half its sales",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/technology/article/musk-disputes-spacex-chip-report-as-broadcom-says-5-customers-drive-half-its-sales-165851446.html",
-    "at": "2026-12-17T13:12:15Z",
-    "ko": "머스크, 스페이스X 반도체 보고서 부인"
    }
   ],
   "ANT": [
+   {
+    "k": "news",
+    "t": "FT People of the Year: Dario and Daniela Amodei",
+    "src": "Financial Times",
+    "url": "https://finance.yahoo.com/technology/ai/articles/ft-people-dario-daniela-amodei-130010603.html",
+    "at": "2026-12-18T13:00:10Z"
+   },
+   {
+    "k": "news",
+    "t": "AI Bubble Or Boom? Why The Answer May Lie In Token Economics.",
+    "src": "Investor's Business Daily",
+    "url": "https://www.investors.com/news/technology/ai-stocks-artificial-intelligence-tokens-ai-bubble-boom/?src=A00220&yptr=yahoo",
+    "at": "2026-12-18T12:34:02Z"
+   },
+   {
+    "k": "news",
+    "t": "Cybersecurity, AI Natives And Vertical Software Could Emerge As 2027 Winners, Says Wells Fargo — CRWD, PANW, ZS Targets Raised",
+    "src": "Stocktwits",
+    "url": "https://finance.yahoo.com/technology/ai/articles/cybersecurity-ai-natives-vertical-software-121702229.html",
+    "at": "2026-12-18T12:17:02Z"
+   },
+   {
+    "k": "news",
+    "t": "Stocks rise after AI rally fires up Wall Street",
+    "src": "AFP",
+    "url": "https://finance.yahoo.com/markets/world-indices/articles/asian-stock-markets-head-weekend-024227207.html",
+    "at": "2026-12-18T12:09:44Z",
+    "ko": "아시아 증시, AI 랠리에 힘입어 주말 장 진입"
+   },
+   {
+    "k": "news",
+    "t": "Wary of Anthropic Stock? Invest in These 4 ETFs Instead",
+    "src": "Zacks",
+    "url": "https://finance.yahoo.com/technology/ai/articles/wary-anthropic-stock-invest-4-120100914.html",
+    "at": "2026-12-18T12:01:00Z"
+   },
+   {
+    "k": "news",
+    "t": "Robots just had their ChatGPT moment",
+    "src": "Yahoo Finance Video",
+    "url": "https://finance.yahoo.com/video/robots-just-had-chatgpt-moment-120000090.html",
+    "at": "2026-12-18T12:00:00Z"
+   },
+   {
+    "k": "news",
+    "t": "States Sue To Stop AI Training. Nvidia Could Pay",
+    "src": "Trefis",
+    "url": "https://finance.yahoo.com/technology/ai/articles/states-sue-stop-ai-training-115613263.html",
+    "at": "2026-12-18T11:56:13Z"
+   },
+   {
+    "k": "news",
+    "t": "3 Forces Are Driving Nvidia’s Rollercoaster Stock Moves— the Key One Is the Scariest",
+    "src": "Barrons.com",
+    "url": "https://www.barrons.com/articles/nvidia-stock-lutnick-chips-ai-e5ff0754?siteid=yhoof2&yptr=yahoo",
+    "at": "2026-12-18T11:53:00Z"
+   },
+   {
+    "k": "news",
+    "t": "Apple Is “a Year Plus Behind” in AI, per Mark Gurman. Its Premium Multiple Doesn’t Leave Room for That",
+    "src": "TIKR",
+    "url": "https://finance.yahoo.com/technology/ai/articles/apple-plus-behind-ai-per-115024389.html",
+    "at": "2026-12-18T11:50:24Z"
+   },
+   {
+    "k": "news",
+    "t": "Nvidia shares jump nearly 12% as Lutnick says CEO Jensen Huang should not face charges",
+    "src": "Euronews",
+    "url": "https://finance.yahoo.com/technology/ai/articles/nvidia-shares-jump-nearly-12-113444483.html",
+    "at": "2026-12-18T11:40:26Z"
+   },
    {
     "k": "news",
     "t": "Anthropic Is Already Worth More Than All but 7 Companies in the S&P 500. Is It Too Late to Buy the Stock?",
@@ -1432,14 +1443,6 @@
     "url": "https://finance.yahoo.com/markets/stocks/articles/astera-labs-just-gained-32-092605013.html",
     "at": "2026-12-18T09:26:05Z",
     "ko": "아스테라랩스 1주간 32% 급등, 매도할까?"
-   },
-   {
-    "k": "news",
-    "t": "Asian stock markets head into weekend on AI-backed rally",
-    "src": "AFP",
-    "url": "https://finance.yahoo.com/markets/world-indices/articles/asian-stock-markets-head-weekend-024227207.html",
-    "at": "2026-12-18T08:23:54Z",
-    "ko": "아시아 증시, AI 랠리에 힘입어 주말 장 진입"
    },
    {
     "k": "news",
@@ -1544,81 +1547,65 @@
     "url": "https://finance.yahoo.com/markets/stocks/articles/apollo-stock-ai-financing-wave-231928391.html",
     "at": "2026-12-17T23:19:28Z",
     "ko": "아폴로 주가와 AI 자금 조달의 미래"
-   },
-   {
-    "k": "news",
-    "t": "Nvidia Stock Rally Puts These 3 AI Chip Shares Back On The Radar",
-    "src": "Simply Wall St.",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/nvidia-stock-rally-puts-3-231723333.html",
-    "at": "2026-12-17T23:17:23Z",
-    "ko": "엔비디아 랠리에 AI 칩 관련주 재부각"
-   },
-   {
-    "k": "news",
-    "t": "Arm Holdings (ARM) Backs Open Source AI Hardware Standard For Robotics",
-    "src": "Simply Wall St.",
-    "url": "https://finance.yahoo.com/technology/ai/articles/arm-holdings-arm-backs-open-231629441.html",
-    "at": "2026-12-17T23:16:29Z",
-    "ko": "암 홀딩스, 로보틱스 오픈소스 AI 표준 지지"
-   },
-   {
-    "k": "news",
-    "t": "Stock Market Today, Dec. 17: Stocks Surge as Nvidia Jumps Nearly 12%. Is Wall Street's AI Sell-Off Over?",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-17-225415656.html",
-    "at": "2026-12-17T22:54:15Z",
-    "ko": "엔비디아 12% 폭등, 월가 AI 매도세 종료됐나"
-   },
-   {
-    "k": "news",
-    "t": "For Friday: Triple Witching Volume, Anthropic Joins Nasdaq-100",
-    "src": "Investor's Business Daily",
-    "url": "https://www.investors.com/news/sp-500-nasdaq-anthropic-coreweave-cheniere-energy-roivant/?src=A00220&yptr=yahoo",
-    "at": "2026-12-17T22:50:00Z",
-    "ko": "금요일: 마녀의 날 거래량, 앤스로픽 나스닥100 편입"
-   },
-   {
-    "k": "news",
-    "t": "The AI trade is back as funding fears ease",
-    "src": "Yahoo Finance Video",
-    "url": "https://finance.yahoo.com/video/the-ai-trade-is-back-as-funding-fears-ease-212640520.html",
-    "at": "2026-12-17T21:26:40Z",
-    "ko": "자금 우려 완화로 AI 투자 열풍 재개"
-   },
-   {
-    "k": "news",
-    "t": "Why Anthropic Wants $17 Billion in Debt When It Has a $250 Billion Cash Stockpile",
-    "src": "Barrons.com",
-    "url": "https://www.barrons.com/articles/anthropic-ai-chips-nvidia-3e5439bb?siteid=yhoof2&yptr=yahoo",
-    "at": "2026-12-17T21:23:00Z",
-    "ko": "현금 2,500억 달러 보유한 앤스로픽이 빚을 내는 이유"
-   },
-   {
-    "k": "news",
-    "t": "Nvidia, Anthropic, Micron, Alphabet, Moderna, Accenture, and More Stocks That Explain Today’s Market",
-    "src": "Barrons.com",
-    "url": "https://www.barrons.com/articles/stock-movers-e5e589f8?siteid=yhoof2&yptr=yahoo",
-    "at": "2026-12-17T21:22:00Z",
-    "ko": "오늘 시장을 설명하는 주요 종목들"
-   },
-   {
-    "k": "news",
-    "t": "4 Reasons Why Anthropic Stock (ANT) Could Double in 2027",
-    "src": "TipRanks",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/4-reasons-why-anthropic-stock-204400969.html",
-    "at": "2026-12-17T20:44:00Z",
-    "ko": "앤스로픽 주가, 2027년 두 배 상승할 4가지 이유"
-   },
-   {
-    "k": "news",
-    "t": "Nvidia or Anthropic? Here's Which Stock Analysts Expect to Perform Better by the End of 2027.",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/nvidia-anthropic-heres-stock-analysts-203601267.html",
-    "at": "2026-12-17T20:36:01Z",
-    "ko": "엔비디아 vs 앤스로픽? 2027년말 더 기대되는 주식"
    }
   ],
   "ORCL": [
+   {
+    "k": "news",
+    "t": "Micron, Nike, Sandisk and More Stocks That Explain Today’s Markets",
+    "src": "Barrons.com",
+    "url": "https://www.barrons.com/articles/stock-movers-3e361d68?siteid=yhoof2&yptr=yahoo",
+    "at": "2026-12-18T12:18:00Z"
+   },
+   {
+    "k": "news",
+    "t": "The Real Bull Case for Snowflake May Be Its Growing Role in Enterprise AI",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/technology/ai/articles/real-bull-case-snowflake-may-121717508.html",
+    "at": "2026-12-18T12:17:17Z"
+   },
+   {
+    "k": "news",
+    "t": "Oracle (ORCL) Stock Could Be 48% Undervalued As AI Data Center News Lifts Interest",
+    "src": "Simply Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-orcl-stock-could-48-121123804.html",
+    "at": "2026-12-18T12:11:23Z"
+   },
+   {
+    "k": "news",
+    "t": "Dell vs. Bloom Energy: A 159% AI Server Surge vs. 121% Power Gains—The Real Bottleneck Pick",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/technology/ai/articles/dell-vs-bloom-energy-159-121109572.html",
+    "at": "2026-12-18T12:11:09Z"
+   },
+   {
+    "k": "news",
+    "t": "SocGen Warns Fed Could Derail AI Stock Rally in 2027",
+    "src": "GuruFocus.com",
+    "url": "https://finance.yahoo.com/technology/ai/articles/socgen-warns-fed-could-derail-113716279.html",
+    "at": "2026-12-18T11:37:16Z"
+   },
+   {
+    "k": "news",
+    "t": "Oracle Has Disappointed for a Year: Why DBS Still Sees 50% Upside After a Target Cut",
+    "src": "TIKR",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-disappointed-why-dbs-still-111811619.html",
+    "at": "2026-12-18T11:18:11Z"
+   },
+   {
+    "k": "news",
+    "t": "Jim Cramer Says Wall Street Got Too Negative on Oracle as the Stock Surged 10%",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/jim-cramer-says-wall-street-111716096.html",
+    "at": "2026-12-18T11:17:16Z"
+   },
+   {
+    "k": "news",
+    "t": "FERC Clears the Gas Pipeline for Oracle’s Project Jupiter. That’s One Fewer Delay for Oracle’s AI Build",
+    "src": "TIKR",
+    "url": "https://finance.yahoo.com/technology/ai/articles/ferc-clears-gas-pipeline-oracle-104235462.html",
+    "at": "2026-12-18T10:42:35Z"
+   },
    {
     "k": "news",
     "t": "Oracle, Micron Results Boost AI Sentiment — Nvidia Still Under Scanner As More CEO Affairs Come To Light",
@@ -1754,73 +1741,79 @@
     "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-stocks-rise-5-6-175541932.html",
     "at": "2026-12-17T17:55:41Z",
     "ko": "오라클, 반도체 수출 완화 기대에 5.6% 상승"
-   },
-   {
-    "k": "news",
-    "t": "Forget Oracle: IREN Has More to Lose If Microsoft Keeps Handing Back GPUs",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/forget-oracle-iren-more-lose-175340435.html",
-    "at": "2026-12-17T17:53:40Z",
-    "ko": "오라클 대신 IREN? GPU 반납 시 타격 더 커"
-   },
-   {
-    "k": "news",
-    "t": "Oracle stock rises on OpenAI data center gas pipeline approval",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/technology/article/oracle-stock-rises-on-openai-data-center-gas-pipeline-approval-173437038.html",
-    "at": "2026-12-17T17:34:37Z",
-    "ko": "오라클, 오픈AI 데이터센터 가스관 승인에 상승"
-   },
-   {
-    "k": "news",
-    "t": "Why Goldman Sachs Remains Bullish on Oracle Corporation (ORCL) Despite Lowering Its Price Target",
-    "src": "Insider Monkey",
-    "url": "https://finance.yahoo.com/technology/ai/articles/why-goldman-sachs-remains-bullish-172301964.html",
-    "at": "2026-12-17T17:23:01Z",
-    "ko": "골드만삭스가 오라클에 대해 여전히 낙관적인 이유"
-   },
-   {
-    "k": "news",
-    "t": "Why Oracle Stock Keeps Gaining",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/why-oracle-stock-keeps-gaining-171501127.html",
-    "at": "2026-12-17T17:15:01Z",
-    "ko": "오라클 주가가 계속 상승하는 이유"
-   },
-   {
-    "k": "news",
-    "t": "5 AI Stocks To Consider Before 2026 Ends",
-    "src": "MoneyLion",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/5-ai-stocks-consider-2026-170042241.html",
-    "at": "2026-12-17T17:00:42Z",
-    "ko": "2026년 이전에 주목할 AI 주식 5선"
-   },
-   {
-    "k": "news",
-    "t": "Oracle, ServiceNow and Snowflake Among Mizuho's Top Software Stock Picks for 2027",
-    "src": "GuruFocus.com",
-    "url": "https://finance.yahoo.com/technology/articles/oracle-servicenow-snowflake-among-mizuhos-164353466.html",
-    "at": "2026-12-17T16:43:53Z",
-    "ko": "미즈호, 2027년 유망 소프트웨어주로 오라클 등 선정"
-   },
-   {
-    "k": "news",
-    "t": "💬 Money Quote: Strong Demand for AI Sends Tech Higher",
-    "src": "The Wall Street Journal",
-    "url": "https://www.wsj.com/livecoverage/stock-market-today-dow-sp-500-nasdaq-12-17-2026/card/-money-quote-strong-demand-for-ai-sends-tech-stocks-higher-ZTnUgnZQ0AfWI9ZGNfTS?siteid=yhoof2&yptr=yahoo",
-    "at": "2026-12-17T16:30:01Z",
-    "ko": "AI 강한 수요로 기술주 상승세"
-   },
-   {
-    "k": "news",
-    "t": "Why I'm Still Short Oracle After the Rally",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/why-im-still-short-oracle-155028183.html",
-    "at": "2026-12-17T15:50:28Z",
-    "ko": "랠리 이후에도 오라클을 숏(매도)하는 이유"
    }
   ],
   "GOOGL": [
+   {
+    "k": "news",
+    "t": "Big Tech Relief Rallies Inside a Selloff Usually Go One of Two Ways",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/big-tech-relief-rallies-inside-124847095.html",
+    "at": "2026-12-18T12:48:47Z"
+   },
+   {
+    "k": "news",
+    "t": "Cloud AI Today - Customer Service Revolution Fueled By AI And Cloud Growth",
+    "src": "Simply Wall St.",
+    "url": "https://finance.yahoo.com/technology/ai/articles/cloud-ai-today-customer-revolution-123753665.html",
+    "at": "2026-12-18T12:37:53Z"
+   },
+   {
+    "k": "news",
+    "t": "AI Bubble Or Boom? Why The Answer May Lie In Token Economics.",
+    "src": "Investor's Business Daily",
+    "url": "https://www.investors.com/news/technology/ai-stocks-artificial-intelligence-tokens-ai-bubble-boom/?src=A00220&yptr=yahoo",
+    "at": "2026-12-18T12:34:02Z"
+   },
+   {
+    "k": "news",
+    "t": "Okta vs. Fortinet: One AI Gatekeeper Surged 142% While the Other Faces a Valuation Ceiling",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/okta-vs-fortinet-one-ai-122739857.html",
+    "at": "2026-12-18T12:27:39Z"
+   },
+   {
+    "k": "news",
+    "t": "Tesla Cybercab Crash Is a Trillion-Dollar Issue",
+    "src": "Barrons.com",
+    "url": "https://www.barrons.com/articles/tesla-stock-price-cybercab-crash-2a544026?siteid=yhoof2&yptr=yahoo",
+    "at": "2026-12-18T12:18:00Z"
+   },
+   {
+    "k": "news",
+    "t": "Robots just had their ChatGPT moment",
+    "src": "Yahoo Finance Video",
+    "url": "https://finance.yahoo.com/video/robots-just-had-chatgpt-moment-120000090.html",
+    "at": "2026-12-18T12:00:00Z"
+   },
+   {
+    "k": "news",
+    "t": "States Sue To Stop AI Training. Nvidia Could Pay",
+    "src": "Trefis",
+    "url": "https://finance.yahoo.com/technology/ai/articles/states-sue-stop-ai-training-115613263.html",
+    "at": "2026-12-18T11:56:13Z"
+   },
+   {
+    "k": "news",
+    "t": "Apple Is “a Year Plus Behind” in AI, per Mark Gurman. Its Premium Multiple Doesn’t Leave Room for That",
+    "src": "TIKR",
+    "url": "https://finance.yahoo.com/technology/ai/articles/apple-plus-behind-ai-per-115024389.html",
+    "at": "2026-12-18T11:50:24Z"
+   },
+   {
+    "k": "news",
+    "t": "Social Buzz: Wallstreetbets Stocks Mostly Declining Premarket Friday; Micron Technology, Sandisk to Open Lower",
+    "src": "MT Newswires",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/social-buzz-wallstreetbets-stocks-mostly-114438493.html",
+    "at": "2026-12-18T11:44:38Z"
+   },
+   {
+    "k": "news",
+    "t": "Reddit’s Google Deal Extension Opens Door To New AI Revenue Opportunities, Says Citi — Sees 85% Upside For RDDT Stock",
+    "src": "Stocktwits",
+    "url": "https://finance.yahoo.com/technology/ai/articles/reddit-google-deal-extension-opens-114205814.html",
+    "at": "2026-12-18T11:42:05Z"
+   },
    {
     "k": "news",
     "t": "Not Nvidia. Not Alphabet. This Is the AI Stock I'd Buy With $5,000 Before 2027.",
@@ -1940,89 +1933,65 @@
     "url": "https://finance.yahoo.com/markets/stocks/articles/dow-soars-1-000-points-223629440.html",
     "at": "2026-12-17T22:36:29Z",
     "ko": "루트닉 젠슨 황 엄호에 다우 1000포인트 급등"
-   },
-   {
-    "k": "news",
-    "t": "Deepwater’s Munster Shifts From ‘Cautious To Cautiously Optimistic’ On Alphabet As Google Clamps Down On Rival AI Agents",
-    "src": "Stocktwits",
-    "url": "https://finance.yahoo.com/technology/ai/articles/deepwater-munster-shifts-cautious-cautiously-220118317.html",
-    "at": "2026-12-17T22:01:18Z",
-    "ko": "알파벳에 낙관론 돌아선 딥워터 뮌스터"
-   },
-   {
-    "k": "news",
-    "t": "Stock Market Today: Dow Rips 1,057 Points Higher; Anthropic Thrusts To New Highs (Live Coverage)",
-    "src": "Investor's Business Daily",
-    "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-sp500-nasdaq-howard-lutnick-micron-stock-mu-earnings/?src=A00220&yptr=yahoo",
-    "at": "2026-12-17T21:48:09Z",
-    "ko": "다우 지수 1,000p 폭등, 마이크론 등 반등"
-   },
-   {
-    "k": "news",
-    "t": "Nvidia, Anthropic, Micron, Alphabet, Moderna, Accenture, and More Stocks That Explain Today’s Market",
-    "src": "Barrons.com",
-    "url": "https://www.barrons.com/articles/stock-movers-e5e589f8?siteid=yhoof2&yptr=yahoo",
-    "at": "2026-12-17T21:22:00Z",
-    "ko": "오늘 시장을 설명하는 주요 종목들"
-   },
-   {
-    "k": "news",
-    "t": "Berkshire (BRK.B) Could Be 2027’s Biggest Rate Hike Winner",
-    "src": "TipRanks",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/berkshire-brk-b-could-2027-210500092.html",
-    "at": "2026-12-17T21:05:00Z",
-    "ko": "버크셔해서웨이, 2027년 금리 인상 최대 수혜주?"
-   },
-   {
-    "k": "news",
-    "t": "IonQ vs. SoundHound AI: Is the Quantum Computing or Artificial Intelligence Stock the Better Buy for 2027?",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/technology/ai/articles/ionq-vs-soundhound-ai-quantum-203835105.html",
-    "at": "2026-12-17T20:38:35Z",
-    "ko": "아이온큐 vs 사운드하운드AI: 2027년 매수 유망주는?"
-   },
-   {
-    "k": "news",
-    "t": "Alphabet Soars 5% in AI Rally as Its TPU Delivers “Up to 3.24x” the Tokens per Dollar of Nvidia’s GB300",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/technology/ai/articles/alphabet-soars-5-ai-rally-200923152.html",
-    "at": "2026-12-17T20:09:23Z",
-    "ko": "알파벳 TPU 실적 호조에 주가 5% 급등"
-   },
-   {
-    "k": "news",
-    "t": "S&P 500 Nears A Slide Not Seen Since 1941",
-    "src": "Trefis",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/p-500-nears-slide-not-192937964.html",
-    "at": "2026-12-17T19:29:37Z",
-    "ko": "S&P 500, 1941년 이후 최장 하락세 근접"
-   },
-   {
-    "k": "news",
-    "t": "SPY Looks Cheaper, But Profits Did The Work",
-    "src": "Trefis",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/spy-looks-cheaper-profits-did-192730673.html",
-    "at": "2026-12-17T19:27:30Z",
-    "ko": "SPY 저렴해 보이지만 실적이 견인했다"
-   },
-   {
-    "k": "news",
-    "t": "Bill Ackman Backs the Bull Case on Uber: Commoditized Robotaxis Help Its Network",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/bill-ackman-backs-bull-case-190809540.html",
-    "at": "2026-12-17T19:08:09Z",
-    "ko": "빌 애크먼, 우버의 자율주행 택시 전략 지지"
-   },
-   {
-    "k": "news",
-    "t": "Google Finance lands on iPhone with a dedicated iOS app",
-    "src": "TechCrunch",
-    "url": "https://finance.yahoo.com/technology/articles/google-finance-lands-iphone-dedicated-190129464.html",
-    "at": "2026-12-17T19:01:29Z",
-    "ko": "구글 파이낸스, 아이폰 전용 iOS 앱 출시"
    }
   ],
   "TSLA": [
+   {
+    "k": "news",
+    "t": "3 Stocks Ride on SpaceX's Sunday Launch, and TD Cowen Still Sees 47% Upside",
+    "src": "BeInCrypto",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/3-stocks-ride-spacexs-sunday-124831995.html",
+    "at": "2026-12-18T12:48:31Z"
+   },
+   {
+    "k": "news",
+    "t": "Tesla Cybercab Crash Is a Trillion-Dollar Issue",
+    "src": "Barrons.com",
+    "url": "https://www.barrons.com/articles/tesla-stock-price-cybercab-crash-2a544026?siteid=yhoof2&yptr=yahoo",
+    "at": "2026-12-18T12:18:00Z"
+   },
+   {
+    "k": "news",
+    "t": "Robots just had their ChatGPT moment",
+    "src": "Yahoo Finance Video",
+    "url": "https://finance.yahoo.com/video/robots-just-had-chatgpt-moment-120000090.html",
+    "at": "2026-12-18T12:00:00Z"
+   },
+   {
+    "k": "news",
+    "t": "Should Uber (UBER) Stock Worry About Cheaper Robotaxis And New Legal Risks?",
+    "src": "Simply Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/uber-uber-stock-worry-cheaper-110847391.html",
+    "at": "2026-12-18T11:08:47Z"
+   },
+   {
+    "k": "news",
+    "t": "Congress Just Voted To Ban Chinese Cars. Tesla Has $21 Billion Riding On China's Answer",
+    "src": "Trefis",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/congress-just-voted-ban-chinese-110052690.html",
+    "at": "2026-12-18T11:00:52Z"
+   },
+   {
+    "k": "news",
+    "t": "Electric Vehicles Today - Charging Networks Drive Future Growth in Clean Transportation",
+    "src": "Simply Wall St.",
+    "url": "https://finance.yahoo.com/energy/articles/electric-vehicles-today-charging-networks-104753001.html",
+    "at": "2026-12-18T10:47:53Z"
+   },
+   {
+    "k": "news",
+    "t": "Eric Trump Likens His Approach to Elon Musk’s, Shrugs Off American Bitcoin’s Nearly $1 Billion Wipeout",
+    "src": "Benzinga",
+    "url": "https://finance.yahoo.com/markets/crypto/articles/eric-trump-likens-approach-elon-104506900.html",
+    "at": "2026-12-18T10:45:06Z"
+   },
+   {
+    "k": "news",
+    "t": "South Korea to introduce tax credits supporting the domestic EV industry",
+    "src": "Just Auto",
+    "url": "https://finance.yahoo.com/economy/policy/articles/south-korea-introduce-tax-credits-100631585.html",
+    "at": "2026-12-18T10:06:31Z"
+   },
    {
     "k": "news",
     "t": "Tesla's Robotaxi Fleet Just Passed 1,500 Cars. Here's How Many It Needs to Justify the Stock Price.",
@@ -2158,73 +2127,80 @@
     "url": "https://finance.yahoo.com/markets/stocks/article/house-follows-senate-in-passing-china-car-ban-bill-with-trumps-signature-the-last-hurdle-164528356.html",
     "at": "2026-12-17T16:45:28Z",
     "ko": "미 의회, 중국산 자동차 금지법 통과…트럼프 서명만 남았다"
-   },
-   {
-    "k": "news",
-    "t": "Musk: “The Only Solution to Not Going Bankrupt Is Superintelligence Robots.” Tesla’s Optimus Has to Deliver",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/musk-only-solution-not-going-163903429.html",
-    "at": "2026-12-17T16:39:03Z",
-    "ko": "머스크 \"파산 막을 유일한 해법은 휴머노이드 로봇\""
-   },
-   {
-    "k": "news",
-    "t": "SpaceX Share Price Predictions Dip as They Hit Trump Accounts for Kids",
-    "src": "First for Money",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/spacex-share-price-predictions-dip-161639396.html",
-    "at": "2026-12-17T16:16:39Z",
-    "ko": "스페이스X 목표가 하락, 트럼프 자녀 계좌 여파"
-   },
-   {
-    "k": "news",
-    "t": "Tesla faces Robotaxi setback with crash in Round Rock, Texas",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/markets/stocks/article/tesla-faces-robotaxi-setback-with-crash-in-round-rock-texas-151419262.html",
-    "at": "2026-12-17T15:14:19Z",
-    "ko": "테슬라, 텍사스서 로보택시 사고로 차질"
-   },
-   {
-    "k": "news",
-    "t": "Ford, GM and Tesla Stock Could Get a 16-Year Shield From Chinese Cars",
-    "src": "24/7 Wall St.",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/ford-gm-tesla-stock-could-150816498.html",
-    "at": "2026-12-17T15:08:16Z",
-    "ko": "포드·GM·테슬라, 중국차 견제 16년 보호막 얻나"
-   },
-   {
-    "k": "news",
-    "t": "US Car Companies Get The Best News In Years, Or Longer",
-    "src": "24/7 Wall St.",
-    "url": "https://finance.yahoo.com/economy/policy/articles/us-car-companies-best-news-145133620.html",
-    "at": "2026-12-17T14:51:33Z",
-    "ko": "미국 자동차 기업들 모처럼 호재 맞이해"
-   },
-   {
-    "k": "news",
-    "t": "Tesla’s Robotaxi “Won’t Sell Itself,” Warns Gary Black. A 2-Minute Cybercab Wait in Austin Is the Worry",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/tesla-robotaxi-won-t-sell-143055776.html",
-    "at": "2026-12-17T14:30:55Z",
-    "ko": "개리 블랙 \"테슬라 로보택시 저절로 팔리지 않아\""
-   },
-   {
-    "k": "news",
-    "t": "Musk: China’s Solar Output Will “Exceed Coal in 3 or 4 Years.” Can Tesla’s 100GW Solar Plan Keep Up?",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/energy/articles/musk-china-solar-output-exceed-142524762.html",
-    "at": "2026-12-17T14:25:24Z",
-    "ko": "머스크 \"중국 태양광, 3~4년 내 석탄 추월\""
-   },
-   {
-    "k": "news",
-    "t": "Cathie Wood, Brad Gerstner and 6 Other Big Funds Bought Tesla. It’s 27% Below Its High. Bargain or Trap?",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-brad-gerstner-6-142031895.html",
-    "at": "2026-12-17T14:20:31Z",
-    "ko": "캐시 우드 등 대형 펀드, 테슬라 저가 매수"
    }
   ],
   "AVGO": [
+   {
+    "k": "news",
+    "t": "Dow Jones Futures: Techs Fall On Micron Earnings After Nvidia-Led Rally; Palantir Among Five AI Buys",
+    "src": "Investor's Business Daily",
+    "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-nasdaq-nvidia-palantir-micron-earnings/?src=A00220&yptr=yahoo",
+    "at": "2026-12-18T13:04:25Z",
+    "ko": "다우·나스닥·엔비디아 강세, 팔란티어 주목"
+   },
+   {
+    "k": "news",
+    "t": "Wells Fargo Sees AMD Stock at $650, Names It a Top 2027 Pick",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/wells-fargo-sees-amd-stock-130312105.html",
+    "at": "2026-12-18T13:03:12Z"
+   },
+   {
+    "k": "news",
+    "t": "Big Tech Relief Rallies Inside a Selloff Usually Go One of Two Ways",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/big-tech-relief-rallies-inside-124847095.html",
+    "at": "2026-12-18T12:48:47Z"
+   },
+   {
+    "k": "news",
+    "t": "S&P 500, Nasdaq futures muted after chip-led rally; Micron, Nike slide",
+    "src": "Reuters",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-dip-chip-105339330.html",
+    "at": "2026-12-18T12:38:14Z"
+   },
+   {
+    "k": "news",
+    "t": "Micron, Nike, crypto-exposed stocks slip premarket; Accenture rises",
+    "src": "Investing.com",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/micron-nike-crypto-exposed-stocks-123204302.html",
+    "at": "2026-12-18T12:32:04Z"
+   },
+   {
+    "k": "news",
+    "t": "Before You Buy Broadcom Stock, Settle This",
+    "src": "Trefis",
+    "url": "https://finance.yahoo.com/technology/ai/articles/buy-broadcom-stock-settle-122751012.html",
+    "at": "2026-12-18T12:27:51Z"
+   },
+   {
+    "k": "news",
+    "t": "The S&P 500 Is 2% Away From Snapping Its Monthly Losing Streak",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/p-500-2-away-snapping-120707165.html",
+    "at": "2026-12-18T12:07:07Z"
+   },
+   {
+    "k": "news",
+    "t": "Nvidia shares jump nearly 12% as Lutnick says CEO Jensen Huang should not face charges",
+    "src": "Euronews",
+    "url": "https://finance.yahoo.com/technology/ai/articles/nvidia-shares-jump-nearly-12-113444483.html",
+    "at": "2026-12-18T11:40:26Z"
+   },
+   {
+    "k": "news",
+    "t": "Nvidia vs. Broadcom vs. Micron: Which Is the Best Chip Stock to Buy for 2027?",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/technology/articles/nvidia-vs-broadcom-vs-micron-114002617.html",
+    "at": "2026-12-18T11:40:02Z"
+   },
+   {
+    "k": "news",
+    "t": "Latest News In AI Chips - Boosting Vehicle AI Performance With Cerence And NVIDIA Technology",
+    "src": "Simply Wall St.",
+    "url": "https://finance.yahoo.com/technology/ai/articles/latest-news-ai-chips-boosting-113733129.html",
+    "at": "2026-12-18T11:37:33Z"
+   },
    {
     "k": "news",
     "t": "Astera Labs Just Gained 32% in a Week. Take Profits, or Buy More?",
@@ -2256,14 +2232,6 @@
     "url": "https://finance.yahoo.com/technology/ai/articles/elon-musks-2-word-answer-043300758.html",
     "at": "2026-12-18T04:33:00Z",
     "ko": "일론 머스크의 짧은 답변이 바꾼 스페이스X·브로드컴"
-   },
-   {
-    "k": "news",
-    "t": "Dow Jones Futures Fall, Micron Tumbles After Nvidia Leads Nasdaq Surge",
-    "src": "Investor's Business Daily",
-    "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-nasdaq-nvidia-palantir-micron-earnings/?src=A00220&yptr=yahoo",
-    "at": "2026-12-18T04:05:05Z",
-    "ko": "다우·나스닥·엔비디아 강세, 팔란티어 주목"
    },
    {
     "k": "news",
@@ -2352,81 +2320,31 @@
     "url": "https://finance.yahoo.com/technology/ai/articles/broadcom-stocks-rise-5-57-175225749.html",
     "at": "2026-12-17T17:52:25Z",
     "ko": "맞춤형 AI 칩 선두주자 브로드컴 랠리 동참"
-   },
-   {
-    "k": "news",
-    "t": "A Surprise U.S.–China Chip Headline Just Lit a Fire Under Broadcom, Sending Me to The Buy Button Again",
-    "src": "24/7 Wall St.",
-    "url": "https://finance.yahoo.com/technology/ai/articles/surprise-u-china-chip-headline-173748659.html",
-    "at": "2026-12-17T17:37:48Z",
-    "ko": "미·중 반도체 소식에 브로드컴 주가 급등"
-   },
-   {
-    "k": "news",
-    "t": "Battered Broadcom Stock Looks Like a Buy on Custom Chip Boom",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/battered-broadcom-stock-looks-buy-155001589.html",
-    "at": "2026-12-17T15:50:01Z",
-    "ko": "맞춤형 칩 호조에 브로드컴 매수세 유입"
-   },
-   {
-    "k": "news",
-    "t": "Musk Denies SpaceX, Broadcom Chip Report; Pledges Shares To Trump Accounts",
-    "src": "Investor's Business Daily",
-    "url": "https://www.investors.com/news/spacex-broadcom-elon-musk-nvidia-ai-chips-tesla-trump-accounts/?src=A00220&yptr=yahoo",
-    "at": "2026-12-17T15:30:29Z",
-    "ko": "머스크, 스페이스X 칩 보도 부인 및 트럼프 지지"
-   },
-   {
-    "k": "news",
-    "t": "Great News for Broadcom Stock Investors",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/great-news-broadcom-stock-investors-151201021.html",
-    "at": "2026-12-17T15:12:01Z",
-    "ko": "브로드컴 주주들에게 전해진 희소식"
-   },
-   {
-    "k": "news",
-    "t": "Google’s TPU Beats Nvidia’s GB300 by Up to “3.24x the Tokens per Dollar,” per SemiAnalysis. Good News for Alphabet and Broadcom",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/technology/ai/articles/google-tpu-beats-nvidia-gb300-144848159.html",
-    "at": "2026-12-17T14:48:48Z",
-    "ko": "구글 TPU 가성비 우위, 알파벳·브로드컴에 호재"
-   },
-   {
-    "k": "news",
-    "t": "Nvidia stock jumps nearly 12% on cloud business model report as AI trade rally reignites",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/markets/article/nvidia-stock-jumps-as-investors-eye-lutnick-hearing-micron-earnings-145240840.html",
-    "at": "2026-12-17T13:36:46Z",
-    "ko": "엔비디아 주가 10% 급등, 청문회 및 실적 기대감"
-   },
-   {
-    "k": "news",
-    "t": "Musk disputes SpaceX chip report as Broadcom's top 5 customers drive half its sales",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/technology/article/musk-disputes-spacex-chip-report-as-broadcoms-top-5-customers-drive-half-its-sales-131215034.html",
-    "at": "2026-12-17T13:12:15Z",
-    "ko": "머스크, 스페이스X 칩 보도 부인… 브로드컴 매출 절반은 상위 5개사"
-   },
-   {
-    "k": "news",
-    "t": "Musk disputes SpaceX chip report as Broadcom says 5 customers drive half its sales",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/technology/article/musk-disputes-spacex-chip-report-as-broadcom-says-5-customers-drive-half-its-sales-165851446.html",
-    "at": "2026-12-17T13:12:15Z",
-    "ko": "머스크, 스페이스X 반도체 보고서 부인"
-   },
-   {
-    "k": "news",
-    "t": "AI's biggest bottleneck may be a $1.8 trillion financing gap",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/markets/article/ais-biggest-bottleneck-may-be-a-18-trillion-financing-gap-125858704.html",
-    "at": "2026-12-17T12:58:58Z",
-    "ko": "AI 최대 병목 현상은 1조 8천억 달러의 자금 조달 공백"
    }
   ],
   "PLTR": [
+   {
+    "k": "news",
+    "t": "Dow Jones Futures: Techs Fall On Micron Earnings After Nvidia-Led Rally; Palantir Among Five AI Buys",
+    "src": "Investor's Business Daily",
+    "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-nasdaq-nvidia-palantir-micron-earnings/?src=A00220&yptr=yahoo",
+    "at": "2026-12-18T13:04:25Z",
+    "ko": "다우·나스닥·엔비디아 강세, 팔란티어 주목"
+   },
+   {
+    "k": "news",
+    "t": "This Is the AI Stock Billionaire Money Managers Want to Own in 2027 (and It's Not Nvidia or Palantir)",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/ai-stock-billionaire-money-managers-122402115.html",
+    "at": "2026-12-18T12:24:02Z"
+   },
+   {
+    "k": "news",
+    "t": "Is Fastly (FSLY) Priced For Too Much Future Cash Flow?",
+    "src": "Simply Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/fastly-fsly-priced-too-much-110843792.html",
+    "at": "2026-12-18T11:08:43Z"
+   },
    {
     "k": "news",
     "t": "Should You Sell Palantir Stock After Michael Burry's Latest Bubble Warning?",
@@ -2437,11 +2355,10 @@
    },
    {
     "k": "news",
-    "t": "Dow Jones Futures Fall, Micron Tumbles After Nvidia Leads Nasdaq Surge",
-    "src": "Investor's Business Daily",
-    "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-nasdaq-nvidia-palantir-micron-earnings/?src=A00220&yptr=yahoo",
-    "at": "2026-12-18T04:05:05Z",
-    "ko": "다우·나스닥·엔비디아 강세, 팔란티어 주목"
+    "t": "Jim Cramer: Citi Sees Anthropic at “More Than a Trillion Dollars in Annual Sales” by 2031. It’s Cheaper Than Palantir",
+    "src": "TIKR",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/jim-cramer-citi-sees-anthropic-070943721.html",
+    "at": "2026-12-18T07:09:43Z"
    },
    {
     "k": "news",
@@ -2602,33 +2519,30 @@
     "url": "https://finance.yahoo.com/technology/ai/articles/billionaire-ceo-alex-karp-says-155418687.html",
     "at": "2026-12-16T15:54:18Z",
     "ko": "알렉스 카프 \"팔란티어는 괴짜 인재를 선호한다\""
-   },
-   {
-    "k": "news",
-    "t": "Palantir Technologies (PLTR) Rallied on Strong Operating Results",
-    "src": "Insider Monkey",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/palantir-technologies-pltr-rallied-strong-141923933.html",
-    "at": "2026-12-16T14:19:23Z",
-    "ko": "팔란티어, 탄탄한 실적 기반으로 주가 상승"
-   },
-   {
-    "k": "news",
-    "t": "Prediction: Here's What a $5,000 Investment in Palantir Stock Could Be Worth in 2031",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/prediction-heres-5-000-investment-130502326.html",
-    "at": "2026-12-16T13:05:02Z",
-    "ko": "2031년 팔란티어 5000달러 투자 가치 전망"
-   },
-   {
-    "k": "news",
-    "t": "Howard Lutnick Hearing ‘Could Be the Straw that Broke the Camel’s Back’ for Nvidia Stock, Jensen Huang",
-    "src": "Benzinga",
-    "url": "https://finance.yahoo.com/technology/articles/howard-lutnick-hearing-could-straw-123009553.html",
-    "at": "2026-12-16T12:30:09Z",
-    "ko": "하워드 루트닉 청문회, 엔비디아와 젠슨 황의 최대 위기 될까"
    }
   ],
   "TSM": [
+   {
+    "k": "news",
+    "t": "ASML Holding vs. Dell Technologies: Which AI-Driven Company Is Seeing Stronger Revenue Trends?",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/asml-holding-vs-dell-technologies-115001523.html",
+    "at": "2026-12-18T11:50:01Z"
+   },
+   {
+    "k": "news",
+    "t": "Michael Burry Calls Nvidia “a Contrarian Value Play.” He Just Swapped His Last Puts for Calls",
+    "src": "TIKR",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/michael-burry-calls-nvidia-contrarian-101044424.html",
+    "at": "2026-12-18T10:10:44Z"
+   },
+   {
+    "k": "news",
+    "t": "Jim Cramer: Citi Sees Anthropic at “More Than a Trillion Dollars in Annual Sales” by 2031. It’s Cheaper Than Palantir",
+    "src": "TIKR",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/jim-cramer-citi-sees-anthropic-070943721.html",
+    "at": "2026-12-18T07:09:43Z"
+   },
    {
     "k": "news",
     "t": "Japan-Taiwan pact sharpens the chip supply-chain contest for South Korea",
@@ -2804,30 +2718,6 @@
     "url": "https://www.barrons.com/articles/chip-stocks-samsung-texas-6c096793?siteid=yhoof2&yptr=yahoo",
     "at": "2026-12-17T14:03:00Z",
     "ko": "삼성의 텍사스 투자 수혜 입을 반도체주"
-   },
-   {
-    "k": "news",
-    "t": "5% In SMH Grew To 22%. Then Chips Fell",
-    "src": "Trefis",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/5-smh-grew-22-then-134028780.html",
-    "at": "2026-12-17T13:40:28Z",
-    "ko": "SMH 내 비중 5%에서 22%로… 이후 반도체 하락"
-   },
-   {
-    "k": "news",
-    "t": "SpaceX Wants Its Own AI Chip, and Broadcom Stock Could Be the Winner",
-    "src": "24/7 Wall St.",
-    "url": "https://finance.yahoo.com/technology/ai/articles/spacex-wants-own-ai-chip-125210386.html",
-    "at": "2026-12-17T12:52:10Z",
-    "ko": "스페이스X 자체 AI 칩 추진, 브로드컴 주가 수혜 가능성"
-   },
-   {
-    "k": "news",
-    "t": "Elon Musk Says SpaceX-Broadcom AI Chip Partnership Report Is 'Not True'",
-    "src": "GuruFocus.com",
-    "url": "https://finance.yahoo.com/technology/ai/articles/elon-musk-says-spacex-broadcom-121500589.html",
-    "at": "2026-12-17T12:15:00Z",
-    "ko": "일론 머스크, 스페이스X-브로드컴 AI 칩 파트너십 보도 부인"
    }
   ],
   "GEV": [
@@ -3035,6 +2925,13 @@
   "NFLX": [
    {
     "k": "news",
+    "t": "2 Unstoppable Growth Stocks to Buy in December's Market Sell-Off",
+    "src": "Motley Fool",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/2-unstoppable-growth-stocks-buy-102201707.html",
+    "at": "2026-12-18T10:22:01Z"
+   },
+   {
+    "k": "news",
     "t": "Netflix confirms deal for World Cup US broadcasting rights",
     "src": "AFP",
     "url": "https://finance.yahoo.com/media-advertising/articles/netflix-confirms-deal-world-cup-230330555.html",
@@ -3224,17 +3121,52 @@
     "url": "https://finance.yahoo.com/markets/stocks/articles/netflix-makes-triple-amount-profit-164231937.html",
     "at": "2026-12-15T16:42:31Z",
     "ko": "조 브라운 \"넷플릭스는 디즈니의 3배 수익 창출\""
-   },
-   {
-    "k": "news",
-    "t": "3 Key Reasons to Hold Netflix Stock Despite a 24.5% Decline in 6 Months",
-    "src": "Zacks",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/3-key-reasons-hold-netflix-135300794.html",
-    "at": "2026-12-15T13:53:00Z",
-    "ko": "최근 하락에도 넷플릭스 주식을 보유해야 할 이유"
    }
   ],
   "MU": [
+   {
+    "k": "news",
+    "t": "Stock Market Today: Dow Rises Ahead Of Inflation Survey; Micron Dives On Earnings (Live Coverage)",
+    "src": "Investor's Business Daily",
+    "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-sp500-nasdaq-inflation-survey-micron-stock-mu-earnings/?src=A00220&yptr=yahoo",
+    "at": "2026-12-18T13:05:39Z"
+   },
+   {
+    "k": "news",
+    "t": "Micron's $63.6 Billion Earnings Beat Fails to Stop Brutal Selloff",
+    "src": "GuruFocus.com",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/microns-63-6-billion-earnings-130510810.html",
+    "at": "2026-12-18T13:05:10Z"
+   },
+   {
+    "k": "news",
+    "t": "Dow Jones Futures: Techs Fall On Micron Earnings After Nvidia-Led Rally; Palantir Among Five AI Buys",
+    "src": "Investor's Business Daily",
+    "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-nasdaq-nvidia-palantir-micron-earnings/?src=A00220&yptr=yahoo",
+    "at": "2026-12-18T13:04:25Z",
+    "ko": "엔비디아 주도 랠리 후 다우 선물·마이크론 하락"
+   },
+   {
+    "k": "news",
+    "t": "Wells Fargo Sees AMD Stock at $650, Names It a Top 2027 Pick",
+    "src": "24/7 Wall St.",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/wells-fargo-sees-amd-stock-130312105.html",
+    "at": "2026-12-18T13:03:12Z"
+   },
+   {
+    "k": "news",
+    "t": "US Semiconductor Shares Decline as Micron Revenue Outlook Overshadows First-Quarter Earnings Beat",
+    "src": "InvestorsHub",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/us-semiconductor-shares-decline-micron-125523054.html",
+    "at": "2026-12-18T12:55:23Z"
+   },
+   {
+    "k": "news",
+    "t": "Chip stocks' blistering $1.6 trillion rally has a dot-com echo — here's what history says comes next: Chart of the Day",
+    "src": "Yahoo Finance",
+    "url": "https://finance.yahoo.com/technology/article/chip-stocks-blistering-16-trillion-rally-has-a-dot-com-echo--heres-what-history-says-comes-next-chart-of-the-day-110000159.html",
+    "at": "2026-12-18T11:00:00Z"
+   },
    {
     "k": "news",
     "t": "Micron Unveils $25 Billion AI Memory Project With Wolfspeed",
@@ -3253,7 +3185,7 @@
    },
    {
     "k": "news",
-    "t": "Stock market today: Dow, S&P 500, Nasdaq futures fall after Micron earnings",
+    "t": "Stock market today: Dow, S&P 500, Nasdaq futures mixed after Micron earnings",
     "src": "Yahoo Finance",
     "url": "https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html",
     "at": "2026-12-18T09:15:24Z",
@@ -3282,14 +3214,6 @@
     "url": "https://finance.yahoo.com/markets/world-indices/articles/asian-stocks-rise-us-tech-015018982.html",
     "at": "2026-12-18T04:41:29Z",
     "ko": "미국 기술주 랠리 및 BOJ 금리에 아시아 증시 상승"
-   },
-   {
-    "k": "news",
-    "t": "Dow Jones Futures Fall, Micron Tumbles After Nvidia Leads Nasdaq Surge",
-    "src": "Investor's Business Daily",
-    "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-nasdaq-nvidia-palantir-micron-earnings/?src=A00220&yptr=yahoo",
-    "at": "2026-12-18T03:34:36Z",
-    "ko": "엔비디아 주도 랠리 후 다우 선물·마이크론 하락"
    },
    {
     "k": "news",
@@ -3394,49 +3318,16 @@
     "url": "https://finance.yahoo.com/markets/stocks/articles/marvell-soars-7-chip-rally-153204608.html",
     "at": "2026-12-17T15:32:04Z",
     "ko": "마블 테크놀로지, 칩 랠리 타고 7% 급등"
-   },
-   {
-    "k": "news",
-    "t": "Micron stock gains after unveiling $25 billion investment in New York manufacturing",
-    "src": "Yahoo Finance",
-    "url": "https://finance.yahoo.com/markets/stocks/article/micron-stock-gains-after-unveiling-25-billion-investment-in-new-york-manufacturing-151919320.html",
-    "at": "2026-12-17T15:19:19Z",
-    "ko": "마이크론, 뉴욕 공장에 25억 달러 투자 발표 후 상승"
-   },
-   {
-    "k": "news",
-    "t": "Apple’s Lead Over Alphabet Just Hit a Record $1.7 Trillion. Is It the Safest Big Tech Stock for 2027?",
-    "src": "24/7 Wall St.",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/apple-lead-over-alphabet-just-151730469.html",
-    "at": "2026-12-17T15:17:30Z",
-    "ko": "애플, 알파벳과의 격차 1.7조 달러... 가장 안전할까?"
-   },
-   {
-    "k": "news",
-    "t": "Micron to Invest $25B in Advanced Packing Site in New York",
-    "src": "The Wall Street Journal",
-    "url": "https://www.wsj.com/tech/micron-to-invest-25b-in-advanced-packing-site-in-new-york-64348149?siteid=yhoof2&yptr=yahoo",
-    "at": "2026-12-17T14:57:00Z",
-    "ko": "마이크론, 뉴욕에 250억 달러 투자"
-   },
-   {
-    "k": "news",
-    "t": "Micron downgraded, Dollar General upgraded: Wall Street's top analyst calls",
-    "src": "The Fly",
-    "url": "https://finance.yahoo.com/news/amd-under-armour-downgraded-wall-133533194.html",
-    "at": "2026-12-17T14:56:39Z",
-    "ko": "월가 애널리스트: 마이크론 하향·달러제너럴 상향"
-   },
-   {
-    "k": "news",
-    "t": "Chip Investors Are “Fully in Belief” That AI Spending Has Peaked, per Stacy Rasgon. Micron’s 2030 Contracts Are the Counterargument",
-    "src": "TIKR",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/chip-investors-fully-belief-ai-145501994.html",
-    "at": "2026-12-17T14:55:01Z",
-    "ko": "마이크론 2030 계약으로 AI 지출 정점론 반박"
    }
   ],
   "BAC": [
+   {
+    "k": "news",
+    "t": "Stocks flash contrarian buy signal with 91% of markets oversold: BofA’s Hartnett",
+    "src": "Investing.com",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/stocks-flash-contrarian-buy-signal-125906928.html",
+    "at": "2026-12-18T12:59:06Z"
+   },
    {
     "k": "news",
     "t": "What Is Bank Of America (BAC) Facing In The DOJ Probe And China Risk Shift?",
@@ -3628,14 +3519,6 @@
     "url": "https://www.barrons.com/articles/dont-go-long-with-long-bonds-3078efd4?siteid=yhoof2&yptr=yahoo",
     "at": "2026-12-16T15:39:00Z",
     "ko": "국채 리스크와 수익률에 대한 오해와 진실"
-   },
-   {
-    "k": "news",
-    "t": "Why ASML Holding Stock Popped Today",
-    "src": "Motley Fool",
-    "url": "https://finance.yahoo.com/markets/stocks/articles/why-asml-holding-stock-popped-152928179.html",
-    "at": "2026-12-16T15:29:28Z",
-    "ko": "ASML 홀딩 주가 급등 배경"
    }
   ]
  }
