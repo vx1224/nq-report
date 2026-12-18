@@ -29,11 +29,46 @@ def load(name: str):
         return None
 
 
-def post(url: str, text: str) -> None:
-    for i in range(0, len(text), 1900):  # 디스코드 메시지는 2000자 제한
-        req = urllib.request.Request(url, data=json.dumps({"content": text[i:i + 1900]}).encode(),
+def post(url: str, msg) -> None:
+    """msg: 글(2000자 제한이라 나눠 보냄) 또는 embed 가 든 dict(그대로 한 번)."""
+    bodies = [msg] if isinstance(msg, dict) else [{"content": msg[i:i + 1900]} for i in range(0, len(msg), 1900)]
+    for body in bodies:
+        req = urllib.request.Request(url, data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json", "User-Agent": "nq-report-notify"})
         urllib.request.urlopen(req, timeout=20).read()
+
+
+def trade_embed(hf: dict, day: str) -> dict:
+    """AI 펀드 리밸런스를 디스코드 카드(embed) 하나로: 매수·매도 칸, 펀드 성과 칸."""
+    trs = [tr for tr in hf["trades"] if tr["d"] == day]
+
+    def field(side: str, label: str) -> dict:
+        xs = sorted((tr for tr in trs if tr["side"] == side), key=lambda tr: -tr["qty"] * tr["price"])
+        total = sum(tr["qty"] * tr["price"] for tr in xs)
+        lines, used = [], 0
+        for i, tr in enumerate(xs):
+            ln = f"`{tr['t']:<5}` {tr['qty']:>4}주 × ${tr['price']:,.2f} = **${tr['qty'] * tr['price']:,.0f}**"
+            if used + len(ln) > 950:  # 칸 하나는 1024자 제한
+                lines.append(f"…외 {len(xs) - i}건")
+                break
+            lines.append(ln)
+            used += len(ln) + 1
+        return {"name": f"{label} {len(xs)}건 · ${total:,.0f}", "value": "\n".join(lines) or "없음", "inline": False}
+
+    s = hf.get("summary") or {}
+    perf = []
+    if "nav" in s:
+        perf.append(f"순자산 **${s['nav']:,.0f}**")
+    if "return_pct" in s:
+        perf.append(f"수익 **{s['return_pct']:+.2f}%** (QQQ {s.get('bench_return_pct', 0):+.2f}%)")
+    if s.get("nav") and "cash" in s:
+        perf.append(f"현금 {s['cash'] / s['nav'] * 100:.1f}%")
+    fields = [field("buy", "🟢 매수"), field("sell", "🔴 매도")]
+    if perf:
+        fields.append({"name": "펀드", "value": " · ".join(perf), "inline": False})
+    return {"embeds": [{"title": f"AI 펀드 리밸런스 · {day}", "url": f"{SITE}#aiops", "color": 0x4F8CFF,
+                        "description": f"총 {len(trs)}건 체결 (그날 장 마감 가격)", "fields": fields,
+                        "footer": {"text": "모의 운용 · 투자 권유 아님"}}]}
 
 
 def messages(state: dict) -> tuple[list[str], dict]:
@@ -53,11 +88,7 @@ def messages(state: dict) -> tuple[list[str], dict]:
     day = max((tr["d"] for tr in hf.get("trades") or []), default=None)
     if day and day != state.get("hf_trade_day"):
         if "hf_trade_day" in state:
-            trs = [tr for tr in hf["trades"] if tr["d"] == day]
-            lines = [f"{'매수' if tr['side'] == 'buy' else '매도'} {tr['t']} {tr['qty']}주 @ ${tr['price']:,.2f}" for tr in trs]
-            s = hf.get("summary") or {}
-            tail = f"\n펀드 {s['return_pct']:+.2f}% (QQQ {s['bench_return_pct']:+.2f}%)" if "return_pct" in s else ""
-            out.append(f"🤖 **AI 펀드 리밸런스 {day}** ({len(trs)}건)\n" + "\n".join(lines[:25]) + tail + f"\n<{SITE}#aihf>")
+            out.append(trade_embed(hf, day))  # dict → 매매 전용 웹훅으로 감
         new["hf_trade_day"] = day
 
     fg = (load("market_env.json") or {}).get("fear_greed") or {}
@@ -101,7 +132,11 @@ def self_check():
         fake["news.json"]["tickers"]["NVDA"].append({"k": "sec", "t": "8-K: y", "url": "u2", "at": "2026-12-02"})
         fake["hedge_fund.json"]["trades"].append({"d": "2026-12-16", "t": "VRT", "side": "sell", "qty": 4, "price": 168.3})
         msgs, st2 = messages({**st, "fg_label": "공포"})
-        assert len(msgs) == 3 and "u2" in msgs[0] and "매도 VRT" in msgs[1] and "극단적 공포" in msgs[2], msgs
+        assert len(msgs) == 3 and "u2" in msgs[0] and "극단적 공포" in msgs[2], msgs
+        emb = msgs[1]["embeds"][0]
+        assert emb["title"].endswith("2026-12-16") and "VRT" in emb["fields"][1]["value"] and emb["fields"][0]["value"] == "없음", emb
+        big = {"trades": [{"d": "d", "t": f"T{i}", "side": "buy", "qty": 1, "price": 1.0} for i in range(60)]}
+        assert all(len(f["value"]) <= 1024 for f in trade_embed(big, "d")["embeds"][0]["fields"])  # 칸 길이 제한
         assert messages(st2)[0] == []
         fake["calendar.json"] = {"sources": {"BLS": {"ok": True}, "실적(yfinance)": {"ok": False, "n": 0}}}
         msgs, st3 = messages(st2)
@@ -120,15 +155,21 @@ def main():
         if url:
             post(url, f"⚠️ **{name} 실패** — 데이터가 갱신되지 않았을 수 있어요.\n<{link}>")
         return
-    if not url:
+    trade_url = os.environ.get("DISCORD_TRADES_WEBHOOK_URL", "").strip() or url  # 매매 전용 채널, 없으면 기본 채널
+    if not url and not trade_url:
         print("DISCORD_WEBHOOK_URL 없음 → 알림 생략")
         return
     if "--test" in sys.argv:  # Actions 에서 수동 실행(Run workflow) 하면 연결 확인용 한 줄
-        post(url, f"✅ **NQ 대시보드 알림 연결됨** — 공시·펀드 매매·공포탐욕 극단·작업 실패를 여기로 보내요.\n<{SITE}>")
+        if url:
+            post(url, f"✅ **NQ 대시보드 알림 연결됨** — 공시·공포탐욕 극단·작업 실패를 여기로 보내요.\n<{SITE}>")
+        if trade_url and trade_url != url:
+            post(trade_url, f"✅ **AI 펀드 매매 알림 연결됨** — 리밸런스 체결 내역을 여기로 보내요.\n<{SITE}#aiops>")
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
     msgs, new = messages(state)
     for m in msgs:
-        post(url, m)
+        target = trade_url if isinstance(m, dict) else url
+        if target:
+            post(target, m)
     STATE.write_text(json.dumps(new, ensure_ascii=False, indent=1), encoding="utf-8")  # 다 보낸 뒤에만 기록 → 실패하면 다음에 다시
     print(f"알림 {len(msgs)}건 보냄")
 
