@@ -159,7 +159,7 @@ def main():
         print("DISCORD_WEBHOOK_URL 없음 → 알림 생략")
         return
     if "--test" in sys.argv:  # Actions 에서 수동 실행(Run workflow) 하면 연결 확인용 한 줄
-        if url:
+        if url and trade_url == url:  # 매매 채널이 따로 있으면 기본 채널엔 시험 메시지 안 보냄(이미 연결 확인됨)
             post(url, f"✅ **NQ 대시보드 알림 연결됨** — 공시·공포탐욕 극단·작업 실패를 여기로 보내요.\n<{SITE}>")
         hf = load("hedge_fund.json") or {}
         last = max((tr["d"] for tr in hf.get("trades") or []), default=None)
