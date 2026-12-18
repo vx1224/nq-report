@@ -74,18 +74,21 @@ CAL_DAYS = 3  # 경제 일정 알림: 미국 날짜 기준 앞으로 며칠
 WD = "월화수목금토일"
 
 
-def cal_msg(cal: dict) -> str | None:
-    """앞으로 CAL_DAYS일 일정을 날짜별로 한 메시지에. 일정이 없으면 None (보내지 않음)."""
-    from datetime import date, timedelta
+def cal_msg(cal: dict, now_kst: str | None = None) -> str | None:
+    """미국 날짜 오늘~CAL_DAYS일 뒤 일정 중 아직 안 지난 것을 날짜별로 한 메시지에. 없으면 None (보내지 않음).
+    오늘 실적(시간 없음)은 장 마감 뒤 발표일 수 있어 남기고, 시간이 있는 발표는 지났으면 뺀다."""
+    from datetime import date, datetime, timedelta, timezone
     today = date.fromisoformat(cal["today_et"])
     end = (today + timedelta(days=CAL_DAYS)).isoformat()
-    evs = [e for e in cal.get("events") or [] if today.isoformat() < e["d"] <= end]
+    now_kst = now_kst or (datetime.now(timezone.utc) + timedelta(hours=9)).strftime("%Y-%m-%d %H:%M")
+    evs = [e for e in cal.get("events") or []
+           if today.isoformat() <= e["d"] <= end and not (e.get("kst") and e["kst"] < now_kst)]
     if not evs:
         return None
     lines = [f"**[경제 일정 · 앞으로 {CAL_DAYS}일](<{SITE}#calendar>)** (시간은 한국 시간)"]
     for d in sorted({e["d"] for e in evs}):
         dd = date.fromisoformat(d)
-        lines.append(f"\n**{dd.month}/{dd.day}({WD[dd.weekday()]})** 미국 날짜")
+        lines.append(f"\n**{dd.month}/{dd.day}({WD[dd.weekday()]})** 미국 날짜{' · 오늘' if d == cal['today_et'] else ''}")
         day = sorted((e for e in evs if e["d"] == d), key=lambda e: (e["kind"] == "earnings", e.get("kst") or "", e["title"]))
         for e in day:
             when = f"`{e['kst'][5:].replace('-', '/')}`" if e.get("kst") else "`장 전·후`"
@@ -188,16 +191,18 @@ def self_check():
         assert messages(st3)[1]["data_errs"] == []  # 고쳐지면 기록에서 빠짐
         cal = {"today_et": "2026-12-17", "events": [
             {"d": "2026-12-17", "kind": "macro", "title": "지난 것", "imp": 3, "kst": "2026-12-17 22:30"},
+            {"d": "2026-12-17", "kind": "earnings", "title": "오늘 실적", "imp": 2},
             {"d": "2026-12-18", "kind": "earnings", "title": "MU 실적 발표", "imp": 2, "eps_est": 4.2, "tentative": True},
             {"d": "2026-12-18", "kind": "macro", "title": "소비자물가(CPI)", "imp": 3, "kst": "2026-12-18 22:30"},
             {"d": "2026-12-25", "kind": "macro", "title": "너무 먼 것", "imp": 3, "kst": "2026-12-25 22:30"}]}
         fake["calendar.json"].update(cal)
         msgs, st4 = messages(st3)
         assert [c for c, _ in msgs] == ["cal"], msgs
-        m = msgs[0][1]
+        assert messages(st4)[0] == []  # 같은 날은 한 번만
+        m = cal_msg(cal, now_kst="2026-12-18 07:00")
+        assert "12/17(목)** 미국 날짜 · 오늘" in m and "오늘 실적" in m, m  # 오늘 실적(장 마감 뒤일 수 있음)은 남김
         assert "12/18(금)" in m and m.index("CPI") < m.index("MU") and "`12/18 22:30`" in m and "날짜 미확정" in m, m
         assert "지난 것" not in m and "너무 먼 것" not in m, m
-        assert messages(st4)[0] == []  # 같은 날은 한 번만
         assert cal_msg({"today_et": "2026-12-20", "events": cal["events"]}) is None  # 일정 없으면 안 보냄
     finally:
         load = real
