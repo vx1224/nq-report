@@ -2,8 +2,13 @@ name: AI Fund Score
 
 on:
   schedule:
-    - cron: "43 22 * * 1-5" # 미국장 마감 후 (한국 시간 화~토 오전 7시 43분)
+    - cron: "5 16 * * 1-5" # 미국장 마감 직후 (한국 시간 화~토 오전 6시 5분, 서머타임에는 5시 5분)
+      timezone: "America/New_York"
   workflow_dispatch:
+  push: # 이 파일을 고치면 바로 한 번 실행 (새 장 마감이 없으면 매매 기록은 그대로)
+    branches: [main]
+    paths:
+      - .github/workflows/ai-hedge-fund.yml
 
 permissions:
   contents: write
@@ -28,6 +33,12 @@ jobs:
 
       - name: Install dependencies
         run: pip install yfinance pandas
+
+      # ai_fund.py 는 종가가 확정되는 동부 16:20 전에는 당일 값을 쓰지 않는다
+      - name: Wait for closing prices (16:20 ET)
+        run: |
+          left=$(( $(TZ=America/New_York date -d 16:21 +%s) - $(date +%s) ))
+          if [ "$left" -gt 0 ] && [ "$left" -le 1260 ]; then sleep "$left"; fi
 
       - name: Run AI fund (yfinance + Gemini, free)
         env:
