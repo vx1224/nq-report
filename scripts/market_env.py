@@ -6,6 +6,7 @@
 
 데이터: FRED 공개 CSV(키 불필요) + yfinance(S&P 500·VIX·MOVE·원자재). 결과는 data/market_env.json.
 실행: python scripts/market_env.py  (GitHub Actions 가 매일 미국장 마감 후 실행)
+      python scripts/market_env.py --fg  (공포·탐욕 지수만 갱신, update-market.yml 이 30분마다 실행)
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import sys
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -104,6 +106,38 @@ def fear_greed(d: dict[str, pd.Series]):
                 "parts": [{"name": n, "score": round(float(df.iloc[-1, i]))} for i, (n, _, _) in enumerate(parts)]}
     except Exception as exc:
         print(f"[market_env] 공포·탐욕 지수 실패: {exc}")
+        return None
+
+
+CNN_FG_URL = "https://raw.githubusercontent.com/JakeLaoyu/fear-greed-index/main/data/fear-greed.json"  # CNN 값 공개 기록(MIT), 평일마다 갱신
+
+
+def parse_cnn_fg(raw: dict, today: pd.Timestamp) -> dict:
+    """[[날짜, 점수, 등급 번호], …] → 화면용. 형식이 다르거나 7일 넘게 멈췄으면 ValueError."""
+    rows = raw["data"]
+    day, score, rating = rows[-1]
+    last = pd.Timestamp(day)
+    if not all(0 <= float(r[1]) <= 100 for r in rows[-300:]) or not 0 <= rating < len(FG_LABELS):
+        raise ValueError(f"이상한 값: {rows[-1]}")
+    if not -1 <= (today - last).days <= 7:
+        raise ValueError(f"오래된 값: {day}")
+    ago = lambda **kw: next((float(r[1]) for r in reversed(rows) if pd.Timestamp(r[0]) <= last - pd.DateOffset(**kw)), None)
+    return {"score": float(score), "label": FG_LABELS[rating][1], "as_of": day, "source": "CNN",
+            "prev_close": ago(days=1), "w1": ago(weeks=1), "m1": ago(months=1), "y1": ago(years=1)}
+
+
+def cnn_fear_greed() -> dict | None:
+    """CNN 공포·탐욕 지수. 못 받으면 이미 저장된 CNN 값(7일 이내), 그것도 없으면 None."""
+    today = pd.Timestamp(datetime.now(timezone.utc).date())
+    try:
+        with urllib.request.urlopen(CNN_FG_URL, timeout=30) as r:
+            return parse_cnn_fg(json.load(r), today)
+    except Exception as exc:
+        print(f"[market_env] CNN 공포·탐욕 지수 실패: {exc}")
+    try:
+        old = json.loads(OUT.read_text(encoding="utf-8")).get("fear_greed") or {}
+        return old if old.get("source") == "CNN" and (today - pd.Timestamp(old["as_of"])).days <= 7 else None
+    except Exception:
         return None
 
 
@@ -313,7 +347,7 @@ def build() -> dict:
         "macro": macro_rows(d),
         "liquidity": liquidity(d),
         "policy_range": policy_range(),
-        "fear_greed": fear_greed(d),
+        "fear_greed": cnn_fear_greed() or fear_greed(d),
     }
     return out
 
@@ -325,10 +359,30 @@ def self_check():
     f = pd.Series([1.0, -1.0] * 126 + [0.0, 1.0, 50.0])
     up, dn = fg_score(f, True), fg_score(f, False)
     assert abs(up.iloc[252] - 50) < 1 and 60 < up.iloc[253] < 70 and up.iloc[254] == 100 and dn.iloc[254] == 0
+    raw = {"data": [["2025-12-17", 50.0, 2], ["2026-11-17", 12.0, 0], ["2026-12-10", 24.5, 0], ["2026-12-16", 28.2, 1], ["2026-12-17", 32.0, 1]]}
+    fg = parse_cnn_fg(raw, pd.Timestamp("2026-12-18"))
+    assert [fg[k] for k in ("score", "label", "prev_close", "w1", "m1", "y1")] == [32.0, "공포", 28.2, 24.5, 12.0, 50.0]
+    try:
+        parse_cnn_fg(raw, pd.Timestamp("2026-12-30"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("오래된 값을 걸러야 한다")
+
+
+def update_fg():
+    fg = cnn_fear_greed()
+    if fg and OUT.exists():  # 실패하면 기존 값을 그대로 둔다
+        out = json.loads(OUT.read_text(encoding="utf-8"))
+        out["fear_greed"] = fg
+        OUT.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+        print(f"[market_env] CNN 공포·탐욕 지수 {fg['as_of']} {fg['score']} {fg['label']}")
 
 
 def main():
     self_check()
+    if "--fg" in sys.argv:
+        return update_fg()
     out = build()
     OUT.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     sc = out["score"]

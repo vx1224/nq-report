@@ -36,11 +36,17 @@ jobs:
         continue-on-error: true
         run: python scripts/update_options.py
 
+      - name: CNN Fear & Greed (macro page)
+        continue-on-error: true
+        env:
+          PYTHONUTF8: "1"
+        run: python scripts/market_env.py --fg
+
       - name: Commit and push if data changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/market_data.json
+          git add data/market_data.json data/market_env.json
           git add data/intraday.json data/options.json 2>/dev/null || git add data/intraday.json 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "No changes to commit."

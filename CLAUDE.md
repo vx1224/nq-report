@@ -19,7 +19,7 @@ GitHub Pages가 `main` 브랜치를 그대로 서빙한다: https://vx1224.githu
 | ai_summary.py | ai_summary | ai-summary.yml |
 | ai_fund.py | hedge_fund, hf_checks, ai_fund/state | ai-hedge-fund.yml (장 마감 후), ai-fund-check.yml |
 | update_news.py | news | news.yml, 3시간마다 |
-| market_env.py | market_env | market-env.yml, 평일 장 마감 후 |
+| market_env.py | market_env | market-env.yml, 평일 장 마감 후. 공포·탐욕 지수는 CNN 값 공개 기록(GitHub JakeLaoyu/fear-greed-index)을 update-market.yml 이 30분마다 확인(`--fg`), 못 받으면 자체 계산 |
 | econ_calendar.py | calendar | calendar.yml, 매일 |
 | update_13f.py | 13f | update-13f.yml, 매일 |
 | backtest_score.py | backtest | backtest.yml, 매주 금 |
