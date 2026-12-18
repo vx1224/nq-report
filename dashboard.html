@@ -152,6 +152,7 @@
   .tag.fomc { border-color: rgba(245,179,47,.6); color: #f5c76a; } .tag.macro { border-color: rgba(79,140,255,.6); color: #8fb4ff; } .tag.earnings { border-color: rgba(47,191,113,.55); color: #7fe0a8; }
   .hf-chart svg { width: 100%; height: 220px; display: block; }
   .hf-legend { display: flex; gap: 14px; padding: 0 14px 10px; font-size: 11.5px; color: var(--mute); }
+  @media (max-width: 600px) { .bt-t th, .bt-t td { padding-left: 5px; padding-right: 5px; white-space: normal; font-size: 12px; } .bt-t td.num { white-space: nowrap; } .bt-t tr > :first-child { padding-left: 12px; } .bt-t tr > :last-child { padding-right: 12px; } }
   .hf-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
   .why { padding: 0 14px 6px; }
   .cons { padding: 0 14px 10px; }
@@ -650,8 +651,9 @@ function hfChart(hist, bench = 'QQQ') {
   const fund = hist.map((h) => (h.nav / f0 - 1) * 100), benchR = hist.map((h) => (b0 ? (h.bench / b0 - 1) * 100 : 0));
   const all = fund.concat(benchR); let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
   const H = 220, P = { l: 44, r: 10, t: 10, b: 22 };
-  S.hfg = { hist, fund, benchR, bench, lo, hi, H, P };
-  return `<div class="hf-chart" style="position:relative" onpointermove="hfTip(event, this)" onpointerdown="hfTip(event, this)" onpointerleave="hfTip(null, this)">${fitSvg(H, (W) => {
+  S.hfg = { lo, hi, H, P, ser: [{ v: benchR, c: '#9a9aa6' }, { v: fund, c: '#4f8cff' }],
+    html: (i) => `<b>${esc(hist[i].d)}</b><div><span style="color:#4f8cff">━</span> AI 펀드 <b>${fmtPrice(hist[i].nav)}</b> ${fmtPct(fund[i])}</div><div><span style="color:#9a9aa6">━</span> ${esc(bench)} <b>${fmtPrice(hist[i].bench)}</b> ${fmtPct(benchR[i])}</div><div class="mute">초과 수익 ${fmtPct(fund[i] - benchR[i])}</div>` };
+  return `<div ${TIP_ON}>${fitSvg(H, (W) => {
     const x = (i) => P.l + (i / (hist.length - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
     const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
     const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${P.l - 6}" y="${y(v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${v.toFixed(1)}%</text><line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2d2d34" />`).join('');
@@ -660,22 +662,24 @@ function hfChart(hist, bench = 'QQQ') {
     <path d="${path(benchR)}" fill="none" stroke="#9a9aa6" stroke-width="1.5" />
     <path d="${path(fund)}" fill="none" stroke="#4f8cff" stroke-width="2.2" />
     <text x="${P.l}" y="${H - 5}" fill="#9a9aa6" font-size="11">${esc(hist[0].d)}</text><text x="${W - P.r}" y="${H - 5}" fill="#9a9aa6" font-size="11" text-anchor="end">${esc(hist[hist.length - 1].d)}</text>`;
-  })}<div class="hf-ln" style="display:none;position:absolute;top:10px;height:188px;border-left:1px solid #6b6b75;pointer-events:none"></div><i class="hf-dot" style="display:none;position:absolute;width:7px;height:7px;margin:-4px 0 0 -4px;border-radius:50%;background:#9a9aa6;pointer-events:none"></i><i class="hf-dot" style="display:none;position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#4f8cff;pointer-events:none"></i><div class="hf-tip" style="display:none;position:absolute;top:4px;background:#17171c;border:1px solid #33333b;border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.6;pointer-events:none;white-space:nowrap;z-index:2"></div></div>`;
+  })}${TIP_HTML}</div>`;
 }
+/* 선 차트 공용 툴팁. 한 화면에 선 차트는 하나라 S.hfg 하나면 된다: { ser: [{ v, c }], html(i), lo, hi, H, P } */
+const TIP_ON = 'class="hf-chart" style="position:relative" onpointermove="hfTip(event, this)" onpointerdown="hfTip(event, this)" onpointerleave="hfTip(null, this)"';
+const TIP_HTML = '<div class="hf-ln" style="display:none;position:absolute;border-left:1px solid #6b6b75;pointer-events:none"></div><div class="hf-dots" style="display:none;pointer-events:none"></div><div class="hf-tip" style="display:none;position:absolute;top:4px;background:#17171c;border:1px solid #33333b;border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.6;pointer-events:none;white-space:nowrap;z-index:2"></div>';
 function hfTip(e, box) {
-  const g = S.hfg, svg = box.querySelector('svg'), ln = box.querySelector('.hf-ln'), tip = box.querySelector('.hf-tip'), dots = box.querySelectorAll('.hf-dot');
-  const hide = () => { [ln, tip, ...dots].forEach((el) => { el.style.display = 'none'; }); };
-  if (!e || !g || !svg) return hide();
-  const r = svg.getBoundingClientRect(), b = box.getBoundingClientRect(), n = g.hist.length, w = r.width - g.P.l - g.P.r;
+  const g = S.hfg, svg = box.querySelector('svg'), els = ['.hf-ln', '.hf-dots', '.hf-tip'].map((q) => box.querySelector(q)), [ln, dots, tip] = els;
+  const show = (v) => els.forEach((el) => { el.style.display = v; });
+  if (!e || !g || !svg) return show('none');
+  const r = svg.getBoundingClientRect(), b = box.getBoundingClientRect(), n = g.ser[0].v.length, w = r.width - g.P.l - g.P.r, h = g.H - g.P.t - g.P.b;
   const i = Math.round((e.clientX - r.left - g.P.l) / w * (n - 1));
-  if (i < 0 || i >= n) return hide();
-  const x = r.left - b.left + g.P.l + (i / (n - 1)) * w, y = (v) => r.top - b.top + g.P.t + (1 - (v - g.lo) / (g.hi - g.lo)) * (g.H - g.P.t - g.P.b);
-  const h = g.hist[i], ex = g.fund[i] - g.benchR[i];
-  ln.style.left = `${x}px`; ln.style.top = `${r.top - b.top + g.P.t}px`;
-  [g.benchR[i], g.fund[i]].forEach((v, k) => { dots[k].style.left = `${x}px`; dots[k].style.top = `${y(v)}px`; });
-  tip.innerHTML = `<b>${esc(h.d)}</b><div><span style="color:#4f8cff">━</span> AI 펀드 <b>${fmtPrice(h.nav)}</b> ${fmtPct(g.fund[i])}</div><div><span style="color:#9a9aa6">━</span> ${esc(g.bench)} <b>${fmtPrice(h.bench)}</b> ${fmtPct(g.benchR[i])}</div><div class="mute">초과 수익 ${fmtPct(ex)}</div>`;
-  [ln, tip, ...dots].forEach((el) => { el.style.display = 'block'; });
-  tip.style.left = `${x + 12 + tip.offsetWidth > b.width ? x - 12 - tip.offsetWidth : x + 12}px`;
+  if (i < 0 || i >= n) return show('none');
+  const x = r.left - b.left + g.P.l + (i / (n - 1)) * w, top = r.top - b.top + g.P.t;
+  ln.style.left = `${x}px`; ln.style.top = `${top}px`; ln.style.height = `${h}px`;
+  dots.innerHTML = g.ser.map((a) => `<i style="position:absolute;left:${x}px;top:${top + (1 - (a.v[i] - g.lo) / (g.hi - g.lo || 1)) * h}px;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:${a.c}"></i>`).join('');
+  tip.innerHTML = g.html(i);
+  show('block');
+  tip.style.left = `${x + 12 + tip.offsetWidth > b.width ? Math.max(0, x - 12 - tip.offsetWidth) : x + 12}px`;
 }
 
 /* 차트는 실제 화면 폭(px)으로 그린다. viewBox 를 늘려 맞추면 글자가 옆으로 늘어나 깨진다. */
@@ -997,8 +1001,10 @@ function btChart(curve, names) {
   const ser = names.map((k) => curve[k].map((v) => (v - 1) * 100));
   const all = ser.flat(); const lo = Math.min(0, ...all), hi = Math.max(0, ...all);
   const H = 240, P = { l: 48, r: 10, t: 10, b: 22 };
+  S.hfg = { lo, hi, H, P, ser: ser.map((v, i) => ({ v, c: BT_COLORS[i] })),
+    html: (i) => `<b>${esc(d[i])}</b>${names.map((k, j) => `<div><span style="color:${BT_COLORS[j]}">━</span> ${esc(k)} ${fmtPct(ser[j][i])}</div>`).join('')}` };
   return `<div class="hf-legend">${names.map((k, i) => `<span><i style="background:${BT_COLORS[i]}"></i>${esc(k)}</span>`).join('')}</div>
-    <div class="hf-chart">${fitSvg(H, (W) => {
+    <div ${TIP_ON}>${fitSvg(H, (W) => {
     const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo || 1)) * (H - P.t - P.b);
     const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
     const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${P.l - 6}" y="${y(v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${v.toFixed(0)}%</text><line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2d2d34" />`).join('');
@@ -1006,6 +1012,17 @@ function btChart(curve, names) {
     <line x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}" stroke="#55555f" stroke-dasharray="3 3" />
     ${ser.map((a, i) => `<path d="${path(a)}" fill="none" stroke="${BT_COLORS[i]}" stroke-width="${i ? 1.5 : 2.2}" />`).reverse().join('')}
     <text x="${P.l}" y="${H - 5}" fill="#9a9aa6" font-size="11">${esc(d[0])}</text><text x="${W - P.r}" y="${H - 5}" fill="#9a9aa6" font-size="11" text-anchor="end">${esc(d[n - 1])}</text>`;
+  })}${TIP_HTML}</div>`;
+}
+/* 점수 구간별 세로 막대: 왼쪽이 하위, 오른쪽이 상위 */
+function quintChart(q) {
+  const H = 200, T = 22, B = 24, lo = Math.min(0, ...q), hi = Math.max(0, ...q), y = (v) => T + (1 - (v - lo) / (hi - lo || 1)) * (H - T - B - (lo < 0 ? 14 : 0));
+  return `<div class="hf-chart">${fitSvg(H, (W) => {
+    const step = W / q.length, bw = Math.min(90, step * 0.6);
+    return `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#55555f" />${q.map((v, i) => {
+      const cx = step * (i + 0.5), top = i === q.length - 1;
+      return `<rect x="${cx - bw / 2}" y="${Math.min(y(v), y(0))}" width="${bw}" height="${Math.abs(y(v) - y(0))}" rx="3" fill="${top ? '#4f8cff' : '#55555f'}" /><text x="${cx}" y="${v < 0 ? y(v) + 14 : y(v) - 6}" text-anchor="middle" fill="#f0f2f6" font-size="12" font-weight="${top ? 700 : 400}">${v > 0 ? '+' : ''}${(v * 100).toFixed(2)}%</text><text x="${cx}" y="${H - 6}" text-anchor="middle" fill="${top ? '#f0f2f6' : '#9a9aa6'}" font-size="11.5">${['하위 20%', '20~40%', '40~60%', '60~80%', '상위 20%'][i]}</text>`;
+    }).join('')}`;
   })}</div>`;
 }
 /* AI 펀드 모의 운용 기록: 체결 기록(평균단가법)으로 종목별 실현·평가 손익. 공매도(음수 보유)도 처리. */
@@ -1091,26 +1108,29 @@ function viewBacktest() {
     return;
   }
   const pr = b.params, names = b.names, [mine, eq, qqq] = names;
-  const pc = (v) => fmtPct(v * 100);
-  const rows = [['총수익', 'total', pc], ['연평균 수익(CAGR)', 'cagr', pc], ['변동성(연)', 'vol', (v) => (v * 100).toFixed(1) + '%'], ['샤프 비율(무위험 0)', 'sharpe', (v) => v.toFixed(2)], ['최대 낙폭', 'mdd', (v) => `<span class="down">${(v * 100).toFixed(1)}%</span>`]];
+  const pc = (v) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(2)}%`;
+  const rows = [['총수익', '처음부터 끝까지', 'total', pc], ['연평균 수익', 'CAGR', 'cagr', pc], ['흔들리는 폭', '연 변동성 · 작을수록 안정적', 'vol', (v) => (v * 100).toFixed(1) + '%'], ['위험 대비 수익', '샤프 비율 · 높을수록 좋음', 'sharpe', (v) => v.toFixed(2)], ['가장 많이 떨어졌을 때', '최대 낙폭', 'mdd', (v) => (v * 100).toFixed(1) + '%']];
+  const label = (l, sub) => `<td class="nm"><b>${l}</b><small>${sub}</small></td>`;
   const st = b.stats, beat = st[mine].cagr > st[eq].cagr;
-  const q = b.quintiles, qMax = Math.max(...q.map(Math.abs)) || 1;
+  const strip = [...names.map((n) => [`${esc(n)} · 연평균`, pc(st[n].cagr)]), [`${esc(mine)} · 가장 많이 떨어졌을 때`, (st[mine].mdd * 100).toFixed(1) + '%']]
+    .map(([l, v]) => `<div class="card idx"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
   $('#view').innerHTML = `<div class="note" style="padding-top:0">대시보드의 단기·중기·장기 점수(이동평균선·RSI·52주 위치, 기본 가중치 ${pr.weights.short}/${pr.weights.mid}/${pr.weights.long})로 매주 종합 점수 상위 ${pr.top}종목을 동일 비중으로 샀다고 가정한 모의 결과입니다. 과거 결과는 미래 수익을 보장하지 않으며 투자 권유가 아닙니다.</div>
     <div class="card ai-card"><div class="card-h"><span>결론</span><span class="mute" style="font-weight:400;font-size:11.5px">계산 ${esc(b.generated_at_utc)}</span></div>
       <div class="note" style="padding-top:0">${beat ? `점수 상위 ${pr.top}종목이 같은 종목군 동일비중보다 연 ${((st[mine].cagr - st[eq].cagr) * 100).toFixed(1)}%p 앞섰습니다.` : `점수 상위 ${pr.top}종목은 같은 종목군을 똑같이 나눠 산 것보다 연 ${((st[eq].cagr - st[mine].cagr) * 100).toFixed(1)}%p 뒤졌습니다. 이 점수로 종목을 고르는 것은 효과가 없었습니다.`}
       점수 상위 20% 종목이 하위 20%보다 다음 1주 수익이 높았던 주는 ${Math.round(b.quintile_win_rate * 100)}%(${b.weeks}주 중)입니다.</div></div>
+    <div class="strip">${strip}</div>
     <div class="card" style="margin-bottom:14px"><div class="card-h">누적 수익률 <span class="mute" style="font-weight:400">${esc(pr.start)} ~ ${esc(pr.end)} · 주 1회 리밸런싱 · 비용 편도 ${pr.cost_bps}bp</span></div>${btChart(b.curve, names)}</div>
     <div class="two">
-      <div class="card"><div class="card-h">성과 요약</div><div class="tbl-wrap"><table><thead><tr><th></th>${names.map((k) => `<th class="num">${esc(k)}</th>`).join('')}</tr></thead><tbody>
-        ${rows.map(([l, k, f]) => `<tr><td>${l}</td>${names.map((n) => `<td class="num">${f(st[n][k])}</td>`).join('')}</tr>`).join('')}
-        <tr><td>평균 회전율(리밸런싱당)</td><td class="num">${(b.turnover * 100).toFixed(0)}%</td><td class="num mute">-</td><td class="num mute">-</td></tr>
+      <div class="card"><div class="card-h">성과 요약</div><div class="tbl-wrap"><table class="bt-t"><thead><tr><th></th>${names.map((k) => `<th class="num">${esc(k)}</th>`).join('')}</tr></thead><tbody>
+        ${rows.map(([l, sub, k, f]) => `<tr>${label(l, sub)}${names.map((n) => `<td class="num">${f(st[n][k])}</td>`).join('')}</tr>`).join('')}
+        <tr>${label('매주 사고판 금액', '자산 대비 · 평균 회전율')}<td class="num">${(b.turnover * 100).toFixed(0)}%</td><td class="num mute">-</td><td class="num mute">-</td></tr>
       </tbody></table></div></div>
-      <div class="card"><div class="card-h">연도별 수익 <span class="mute" style="font-weight:400">첫·마지막 해는 일부 기간</span></div><div class="tbl-wrap"><table><thead><tr><th>연도</th>${names.map((k) => `<th class="num">${esc(k)}</th>`).join('')}</tr></thead><tbody>
-        ${b.yearly.map((r) => `<tr><td>${r.year}</td>${names.map((k) => `<td class="num">${pc(r[k])}</td>`).join('')}</tr>`).join('')}
+      <div class="card"><div class="card-h">연도별 수익 <span class="mute" style="font-weight:400">차이 = ${esc(mine)} − ${esc(eq)} · 첫·마지막 해는 일부 기간</span></div><div class="tbl-wrap"><table class="bt-t"><thead><tr><th>연도</th>${names.map((k) => `<th class="num">${esc(k)}</th>`).join('')}<th class="num">차이</th></tr></thead><tbody>
+        ${b.yearly.map((r) => `<tr><td>${r.year}</td>${names.map((k) => `<td class="num">${pc(r[k])}</td>`).join('')}<td class="num"><b>${fmtPct((r[mine] - r[eq]) * 100).replace('%<', '%p<')}</b></td></tr>`).join('')}
       </tbody></table></div></div>
     </div>
     <div class="card" style="margin-top:14px"><div class="card-h">점수 구간별 다음 1주 평균 수익 <span class="mute" style="font-weight:400">매주 종목을 점수 순으로 5등분 · 점수가 맞다면 오른쪽으로 갈수록 높아야 합니다</span></div>
-      <div class="tbl-wrap"><table><tbody>${q.map((v, i) => `<tr><td style="width:140px">${['하위 20%', '20~40%', '40~60%', '60~80%', '상위 20%'][i]}</td><td><div style="height:10px;border-radius:3px;width:${(Math.abs(v) / qMax * 100).toFixed(0)}%;background:${v >= 0 ? 'var(--up)' : 'var(--down)'}"></div></td><td class="num" style="width:90px">${fmtPct(v * 100)}</td></tr>`).join('')}</tbody></table></div></div>
+      ${quintChart(b.quintiles)}</div>
     <div class="card" style="margin-top:14px"><div class="card-h">읽을 때 주의할 점</div><div class="note" style="padding-top:0">
       · 종목군(${pr.stocks}개)은 <b>지금</b> 시총 상위 종목이라, 과거에 망하거나 밀려난 종목이 빠져 있습니다(생존 편향). 그래서 '${esc(eq)}' 수익은 실제보다 부풀려져 있고, 점수의 실력은 QQQ보다 '${esc(eq)}'과 비교하는 것이 맞습니다.<br />
       · 점수 계산 다음 거래일 종가에 체결해 미래 정보를 쓰지 않았습니다. 세금·호가 차이는 반영하지 않았습니다.<br />
