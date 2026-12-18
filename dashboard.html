@@ -645,22 +645,38 @@ function sigCell(s, t) {
   const conf = isNum(s.confidence) ? ` ${Math.round(s.confidence)}` : ` ${v > 0 ? '+' : ''}${v.toFixed(2)}`;
   return `<span class="sig" data-hft="${esc(t)}" style="background:${s.signal === 'neutral' || v === 0 ? 'var(--panel2)' : heatColor(v * 100, 100)};color:#fff" title="확신도 ${esc(s.confidence ?? v)}">${label}${conf}</span>`;
 }
-function hfChart(hist) {
+function hfChart(hist, bench = 'QQQ') {
   if (!hist || hist.length < 2) return '<div class="note">기록이 2일 이상 쌓이면 수익률 차트가 표시됩니다.</div>';
   const f0 = hist[0].nav, b0 = hist[0].bench;
-  const fund = hist.map((h) => (h.nav / f0 - 1) * 100), bench = hist.map((h) => (b0 ? (h.bench / b0 - 1) * 100 : 0));
-  const all = fund.concat(bench); let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
+  const fund = hist.map((h) => (h.nav / f0 - 1) * 100), benchR = hist.map((h) => (b0 ? (h.bench / b0 - 1) * 100 : 0));
+  const all = fund.concat(benchR); let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
   const H = 220, P = { l: 44, r: 10, t: 10, b: 22 };
-  return `<div class="hf-chart">${fitSvg(H, (W) => {
+  S.hfg = { hist, fund, benchR, bench, lo, hi, H, P };
+  return `<div class="hf-chart" style="position:relative" onpointermove="hfTip(event, this)" onpointerdown="hfTip(event, this)" onpointerleave="hfTip(null, this)">${fitSvg(H, (W) => {
     const x = (i) => P.l + (i / (hist.length - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
     const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
     const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${P.l - 6}" y="${y(v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${v.toFixed(1)}%</text><line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2d2d34" />`).join('');
     return `${ticks}
     <line x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}" stroke="#55555f" stroke-dasharray="3 3" />
-    <path d="${path(bench)}" fill="none" stroke="#9a9aa6" stroke-width="1.5" />
+    <path d="${path(benchR)}" fill="none" stroke="#9a9aa6" stroke-width="1.5" />
     <path d="${path(fund)}" fill="none" stroke="#4f8cff" stroke-width="2.2" />
     <text x="${P.l}" y="${H - 5}" fill="#9a9aa6" font-size="11">${esc(hist[0].d)}</text><text x="${W - P.r}" y="${H - 5}" fill="#9a9aa6" font-size="11" text-anchor="end">${esc(hist[hist.length - 1].d)}</text>`;
-  })}</div>`;
+  })}<div class="hf-ln" style="display:none;position:absolute;top:10px;height:188px;border-left:1px solid #6b6b75;pointer-events:none"></div><i class="hf-dot" style="display:none;position:absolute;width:7px;height:7px;margin:-4px 0 0 -4px;border-radius:50%;background:#9a9aa6;pointer-events:none"></i><i class="hf-dot" style="display:none;position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#4f8cff;pointer-events:none"></i><div class="hf-tip" style="display:none;position:absolute;top:4px;background:#17171c;border:1px solid #33333b;border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.6;pointer-events:none;white-space:nowrap;z-index:2"></div></div>`;
+}
+function hfTip(e, box) {
+  const g = S.hfg, svg = box.querySelector('svg'), ln = box.querySelector('.hf-ln'), tip = box.querySelector('.hf-tip'), dots = box.querySelectorAll('.hf-dot');
+  const hide = () => { [ln, tip, ...dots].forEach((el) => { el.style.display = 'none'; }); };
+  if (!e || !g || !svg) return hide();
+  const r = svg.getBoundingClientRect(), b = box.getBoundingClientRect(), n = g.hist.length, w = r.width - g.P.l - g.P.r;
+  const i = Math.round((e.clientX - r.left - g.P.l) / w * (n - 1));
+  if (i < 0 || i >= n) return hide();
+  const x = r.left - b.left + g.P.l + (i / (n - 1)) * w, y = (v) => r.top - b.top + g.P.t + (1 - (v - g.lo) / (g.hi - g.lo)) * (g.H - g.P.t - g.P.b);
+  const h = g.hist[i], ex = g.fund[i] - g.benchR[i];
+  ln.style.left = `${x}px`; ln.style.top = `${r.top - b.top + g.P.t}px`;
+  [g.benchR[i], g.fund[i]].forEach((v, k) => { dots[k].style.left = `${x}px`; dots[k].style.top = `${y(v)}px`; });
+  tip.innerHTML = `<b>${esc(h.d)}</b><div><span style="color:#4f8cff">━</span> AI 펀드 <b>${fmtPrice(h.nav)}</b> ${fmtPct(g.fund[i])}</div><div><span style="color:#9a9aa6">━</span> ${esc(g.bench)} <b>${fmtPrice(h.bench)}</b> ${fmtPct(g.benchR[i])}</div><div class="mute">초과 수익 ${fmtPct(ex)}</div>`;
+  [ln, tip, ...dots].forEach((el) => { el.style.display = 'block'; });
+  tip.style.left = `${x + 12 + tip.offsetWidth > b.width ? x - 12 - tip.offsetWidth : x + 12}px`;
 }
 
 /* 차트는 실제 화면 폭(px)으로 그린다. viewBox 를 늘려 맞추면 글자가 옆으로 늘어나 깨진다. */
@@ -802,7 +818,7 @@ function viewHf() {
       전략: ${(mand.strategies || []).map((s) => `<span class="pill">${esc(s.name)} ${Math.round((s.weight || 0) * 100)}% · ${s.models.map(agentKo).map(esc).join(', ')}</span>`).join('')}</div></div>
     <div class="strip">${strip}</div>
     <div class="card" style="margin-bottom:14px"><div class="card-h">누적 수익률 <span class="mute" style="font-weight:400">펀드 vs ${esc(bench)}</span></div>
-      <div class="hf-legend"><span><i style="background:#4f8cff"></i>AI 펀드</span><span><i style="background:#9a9aa6"></i>${esc(bench)}</span></div>${hfChart(h.nav_history)}</div>
+      <div class="hf-legend"><span><i style="background:#4f8cff"></i>AI 펀드</span><span><i style="background:#9a9aa6"></i>${esc(bench)}</span></div>${hfChart(h.nav_history, bench)}</div>
     <div class="card"><div class="card-h">에이전트 판단 <span class="mute" style="font-weight:400">${dec ? esc(dec.as_of) + ' 장 마감 기준 · 숫자는 확신도(0~100)' : ''}</span></div>${decHtml}</div>
     ${whyHtml}
     ${hfCheckCard()}
@@ -1056,7 +1072,7 @@ function viewOps() {
     <div class="strip">${strip}</div>
     <div class="two" style="margin-bottom:14px">
       <div class="card"><div class="card-h">누적 수익률 <span class="mute" style="font-weight:400">펀드 vs ${esc(bench)}</span></div>
-        <div class="hf-legend"><span><i style="background:#4f8cff"></i>AI 펀드</span><span><i style="background:#9a9aa6"></i>${esc(bench)}</span></div>${hfChart(h.nav_history)}</div>
+        <div class="hf-legend"><span><i style="background:#4f8cff"></i>AI 펀드</span><span><i style="background:#9a9aa6"></i>${esc(bench)}</span></div>${hfChart(h.nav_history, bench)}</div>
       <div class="card fill"><div class="card-h">현재 비중 <span class="mute" style="font-weight:400">보유 수량 · 평가액 · 순자산 대비 · 빨강은 공매도</span></div>
         <div class="tbl-wrap fill-b"><table><tbody>${pos.map((p) => bar(p.t, p.weight_pct, p.shares > 0 ? 'var(--accent)' : 'var(--down)', true, `${Math.abs(p.shares).toLocaleString()}주 · ${fmtUsd(Math.abs(p.value))}`)).join('')}${cashPct == null ? '' : bar('현금', cashPct, '#55555f', false, fmtUsd(sm.cash))}</tbody></table></div></div>
     </div>
