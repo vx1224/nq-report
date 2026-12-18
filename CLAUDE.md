@@ -1,0 +1,41 @@
+# nq-report
+
+미국 증시(나스닥·S&P 지수/선물, 빅테크 종목) 개인 투자 연구용 정적 사이트. 투자 권유 아님.
+GitHub Pages가 `main` 브랜치를 그대로 서빙한다: https://vx1224.github.io/nq-report/
+
+## 구조
+
+- `index.html` — 메인 페이지 (주로 이걸 관리). Tailwind CDN + 인라인 JS 약 3,000줄. 읽는 데이터: `data/market_data.json`, `data/universe.json`, `data/ai_summary.json`
+- `dashboard.html` — 사이드바 대시보드 (시장 동향, 섹터 히트맵, 13F 거장, AI 펀드 스코어, 뉴스, 백테스트). 순수 CSS 변수 + 해시 라우팅(`#market`, `#aihf` …)
+- `scripts/*.py` — 데이터 수집. GitHub Actions가 돌리고 결과 JSON을 `main`에 커밋한다
+- `data/*.json` — 스크립트 출력. 손으로 고치지 않는다 (다음 실행에서 덮어써짐)
+- `ai_fund/state.json` — AI 펀드 상태 (`scripts/ai_fund.py`)
+
+## 스크립트 → 데이터 → 워크플로
+
+| 스크립트 | 출력 | 워크플로 / 주기 |
+|---|---|---|
+| update_market.py, update_intraday.py, update_options.py | market_data, intraday, options | update-market.yml, 30분마다 |
+| ai_summary.py | ai_summary | ai-summary.yml |
+| ai_fund.py | hedge_fund, hf_checks, ai_fund/state | ai-hedge-fund.yml (장 마감 후), ai-fund-check.yml |
+| update_news.py | news | news.yml, 3시간마다 |
+| market_env.py | market_env | market-env.yml, 평일 장 마감 후 |
+| econ_calendar.py | calendar | calendar.yml, 매일 |
+| update_13f.py | 13f | update-13f.yml, 매일 |
+| backtest_score.py | backtest | backtest.yml, 매주 금 |
+| build_universe.py | universe | update-universe.yml, 매주 일 |
+| notify.py | notify_state | notify.yml (디스코드 알림, 워크플로 실패 알림) |
+
+- `scripts/llm.py`: 무료 LLM을 성능 순으로 이어 쓰는 공통 호출 (`DEFAULT_CHAIN`: Gemini 3.6 Flash → Cerebras → Groq → GitHub Models → OpenRouter → Gemini Lite). 한도 초과면 다음으로 넘어감. 키 없는 곳은 건너뜀
+- `backtest_score.py`는 `index.html`의 `autoScores` + `calculateCompositeScore`를 그대로 옮긴 것: 점수 로직을 바꾸면 둘 다 고친다
+- `build_universe.py`의 테마 키는 `index.html`의 `themeCatalog` 키와 같아야 한다
+- 시크릿(GitHub Settings → Secrets): GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, CEREBRAS_API_KEY, FRED_API_KEY, OPENFIGI_API_KEY, SEC_USER_AGENT, DISCORD_WEBHOOK_URL
+
+## 작업 규칙
+
+- 설명과 UI 문구는 한국어
+- 유료 API 금지: 무료 티어만 쓴다
+- 푸시 전에 `git pull --rebase`: 봇이 30분마다 `data/`를 커밋하므로 `main`이 자주 앞서 있다
+- 화면을 바꾸면 PC와 모바일(375px) 둘 다 확인. 로컬 미리보기: `py -m http.server 8765` 후 `http://127.0.0.1:8765/index.html`
+- 디자인: 무채색 그래파이트 배경, 강조색은 파랑 하나, 색은 상승/하락과 차트에만. 한글은 Pretendard, 숫자는 JetBrains Mono. 그라데이션·글로우·이모지 아이콘 금지
+- 이 PC에서 `python`은 Windows Store 껍데기라 `py`를 쓴다. 테스트·린터 설정은 없다
