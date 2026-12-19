@@ -4,7 +4,7 @@
 부문 점수 = 부문 안 지표 점수의 평균, 시장환경점수 = 5개 부문 평균, 주가를 뺀 점수 = 주가·변동성 빼고 4개 부문 평균.
 과거 점수도 같은 전체 분포로 매기므로 '그때 알 수 있던 점수'와는 조금 다르다(설명용 지표, 매매 신호 아님).
 
-데이터: FRED 공개 CSV(키 불필요) + yfinance(S&P 500·VIX·MOVE·원자재). 결과는 data/market_env.json.
+데이터: FRED 공식 API(FRED_API_KEY, 없으면 공개 CSV) + yfinance(S&P 500·VIX·MOVE·원자재). 결과는 data/market_env.json.
 실행: python scripts/market_env.py  (GitHub Actions 가 매일 미국장 마감 후 실행)
       python scripts/market_env.py --fg  (공포·탐욕 지수만 갱신, update-market.yml 이 30분마다 실행)
 """
@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -38,19 +39,39 @@ CATS = [("policy", "통화정책·금리"), ("inflation", "물가"), ("growth", 
 
 
 # ---------------------------------------------------------------- 데이터
-def fred(series_id: str) -> pd.Series:
+FRED_KEY = os.environ.get("FRED_API_KEY", "").strip()
+
+
+def _fred_api(series_id: str) -> pd.Series:
+    """FRED 공식 API(키 필요). 2026-12-19 부터 GitHub Actions 에서 fredgraph.csv 가 403 으로 막혀 이쪽을 먼저 쓴다."""
+    url = (f"https://api.stlouisfed.org/fred/series/observations?series_id={series_id}"
+           f"&api_key={FRED_KEY}&file_type=json")
+    obs = json.loads(urllib.request.urlopen(url, timeout=60).read().decode("utf-8")).get("observations", [])
+    return pd.Series({pd.Timestamp(o["date"]): float(o["value"]) for o in obs if o.get("value") not in (None, "", ".")},
+                     name=series_id, dtype=float)
+
+
+def _fred_csv(series_id: str) -> pd.Series:
+    """FRED 웹사이트 CSV(키 불필요). 키가 없을 때와 API 가 안 될 때의 예비."""
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+    text = urllib.request.urlopen(url, timeout=60).read().decode("utf-8")
+    rows = [r for r in csv.reader(io.StringIO(text))][1:]
+    return pd.Series({pd.Timestamp(d): float(v) for d, v in rows if v not in ("", ".")}, name=series_id, dtype=float)
+
+
+def fred(series_id: str) -> pd.Series:
+    sources = ([("API", _fred_api)] if FRED_KEY else []) + [("CSV", _fred_csv)]
     for attempt in range(3):
-        try:
-            text = urllib.request.urlopen(url, timeout=60).read().decode("utf-8")
-            rows = [r for r in csv.reader(io.StringIO(text))][1:]
-            s = pd.Series({pd.Timestamp(d): float(v) for d, v in rows if v not in ("", ".")}, name=series_id)
-            if s.empty:
-                raise ValueError("빈 시리즈")
-            return s.sort_index()
-        except Exception as exc:
-            print(f"[market_env] FRED {series_id} 실패({attempt + 1}/3): {exc}")
-            time.sleep(3 * (attempt + 1))
+        for name, get in sources:
+            try:
+                s = get(series_id)
+                if s.empty:
+                    raise ValueError("빈 시리즈")
+                return s.sort_index()
+            except Exception as exc:
+                msg = str(exc).replace(FRED_KEY, "***") if FRED_KEY else str(exc)
+                print(f"[market_env] FRED {series_id} {name} 실패({attempt + 1}/3): {msg}")
+        time.sleep(3 * (attempt + 1))
     raise RuntimeError(f"FRED {series_id} 를 받지 못했습니다.")
 
 
