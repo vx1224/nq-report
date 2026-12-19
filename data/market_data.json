@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-19 05:00:49 UTC",
+  "updated_at_utc": "2026-12-19 05:57:45 UTC",
   "session": "closed",
   "indices": {
     "sp500_spot": {
@@ -67,9 +67,9 @@
       "session": "closed",
       "price": 17.39,
       "change_pct": -14.67,
-      "ma20": 23.38,
-      "ma60": 20.19,
-      "ma120": 18.14,
+      "ma20": 22.92,
+      "ma60": 20.39,
+      "ma120": 18.22,
       "rsi14": 42.29
     },
     "us10y": {
