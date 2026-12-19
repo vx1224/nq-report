@@ -3,6 +3,7 @@
 github.com/virattt/ai-hedge-fund 의 구조(거장 페르소나 LLM 에이전트 + 실적 모멘텀 계량 모델 →
 비중 결정 → 다음 장 마감가 체결 → 순자산 기록)를 따르되, 유료 데이터 API 대신
 - 주가·재무: yfinance (무료)
+- 금리·물가: market_env.py 가 모은 data/market_env.json (2026-12-21 판단부터 에이전트에게 함께 준다)
 - 에이전트 판단: Google Gemini API 무료 등급 (GEMINI_API_KEY, ai_summary.py 와 같은 키)
 를 쓴다. 실제 주문은 나가지 않는다.
 
@@ -89,7 +90,11 @@ SYSTEM_PROMPT = (
       "\"summary\": \"one-line Korean verdict, max 30 characters, no numbers\", "
       "\"key_metrics\": [2-3 short Korean labels with the exact figures this investor relied on, e.g. \"ROE 117%\", \"PER 14.9\", \"3개월 -39.6%\"], "
       "\"reasoning\": \"2-3 sentences in Korean, in that investor's voice, citing the specific figures used\"}. "
-      "Disagreement between investors is expected; judge each strictly by his own philosophy."
+      "Disagreement between investors is expected; judge each strictly by his own philosophy. "
+      "If a macro backdrop (US rates, inflation) is given, it is the same for every stock: use it only as far as each "
+      "investor would. Druckenmiller weighs it heavily (tightening or easing, direction of yields); Buffett and Graham "
+      "compare the earnings or FCF yield with the 10-year Treasury yield and look at debt cost; Munger and Lynch stay "
+      "mostly company-specific. Do not forecast rates, and do not cite macro when it does not matter for this stock."
 )
 SIGN = {"bullish": 1.0, "neutral": 0.0, "bearish": -1.0}
 
@@ -263,12 +268,45 @@ def parse_views(text: str) -> dict:
     return out
 
 
+def macro_backdrop(me: dict | None, mk: dict | None, today: date) -> dict:
+    """모든 종목에 공통으로 주는 금리·물가. 없거나 10일 넘게 묵었으면 빈 dict (금리 없이 판단)."""
+    me = me or {}
+    try:
+        if (today - date.fromisoformat(me["as_of"])).days > 10:
+            return {}
+    except (KeyError, TypeError, ValueError):
+        return {}
+    rate = {x["name"]: x.get("cur") for x in me.get("macro") or []}
+    ind = {x["key"]: x.get("value") for x in me.get("indicators") or []}
+    effr = next((x for x in me.get("liquidity") or [] if x.get("name") == "실효 연방기금금리"), {})
+    pr = me.get("policy_range") or {}
+    last = (pr.get("changes") or [None])[0]
+    live10 = (((mk or {}).get("indices") or {}).get("us10y") or {}).get("price")  # FRED 값은 하루 이상 늦어 시세를 먼저 쓴다
+    out = {
+        "as_of": me["as_of"],
+        "fed_funds_target_pct": f"{pr['lower']:.2f}-{pr['upper']:.2f}" if pr.get("upper") is not None else None,
+        "last_fed_move": f"{last['bp']:+d}bp on {last['d']}" if last else None,
+        "effective_fed_funds_pct": num(effr.get("cur"), 2), "effective_fed_funds_1y_ago_pct": num(effr.get("year_ago"), 2),
+        "treasury_2y_pct": num(rate.get("국채 2년"), 2),
+        "treasury_10y_pct": num(live10 or rate.get("국채 10년"), 2),
+        "treasury_10y_change_13w_pctpt": num(ind.get("y10_3m"), 2), "real_10y_yield_pct": num(rate.get("10년 실질금리"), 2),
+        "core_pce_yoy_pct": num(ind.get("core_pce_yoy"), 1), "core_cpi_3m_annualized_pct": num(ind.get("core_cpi_3m"), 1),
+    }
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def current_macro() -> dict:
+    return macro_backdrop(load_json(ROOT / "data" / "market_env.json"), load_json(ROOT / "data" / "market_data.json"), date.today())
+
+
 def agent_views(snap: dict, token: str | None, models: list[str]):
     """(에이전트별 의견, 쓴 모델, 오류)"""
     if not token:
         return None, None, "AI 키가 하나도 없습니다 (GEMINI_API_KEY 등 Secrets 확인)."
+    macro = current_macro()
     messages = [{"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": "Data as of the latest close:\n" + json.dumps(snap, ensure_ascii=False, indent=1)}]
+                {"role": "user", "content": "Data as of the latest close:\n" + json.dumps(snap, ensure_ascii=False, indent=1)
+                 + ("\n\nMacro backdrop:\n" + json.dumps(macro, ensure_ascii=False, indent=1) if macro else "")}]
     errors = []
     for model in models:
         for attempt in range(3):
@@ -359,7 +397,7 @@ def decide(universe: list[str], closes: pd.DataFrame, as_of: date, reuse: dict |
     final = {t: round(w, 4) for t, w in final.items() if abs(w) >= 0.005}
 
     decision = {
-        "as_of": as_of.isoformat(),
+        "as_of": as_of.isoformat(), "macro": current_macro(),  # 이 판단에 쓴 금리·물가 (빈 값이면 없이 판단)
         "final_weights": dict(sorted(final.items(), key=lambda x: -abs(x[1]))),
         "target_weights": {t: round(w, 4) for t, w in target.items()},
         "convictions": {"legends": {t: round(c, 3) for t, c in legends.items()},
@@ -552,7 +590,22 @@ def run_check(tickers: list[str]) -> int:
     return 0 if done else 1
 
 
+def self_check() -> None:
+    me = {"as_of": "2026-12-18", "macro": [{"name": "국채 10년", "cur": 4.99}], "indicators": [{"key": "core_pce_yoy", "value": 3.261}],
+          "policy_range": {"lower": 4.0, "upper": 4.25, "changes": [{"d": "2026-12-10", "bp": 25}]}}
+    day = date(2026, 12, 21)
+    m = macro_backdrop(me, {"indices": {"us10y": {"price": 4.98}}}, day)
+    assert m == {"as_of": "2026-12-18", "fed_funds_target_pct": "4.00-4.25", "last_fed_move": "+25bp on 2026-12-10",
+                 "treasury_10y_pct": 4.98, "core_pce_yoy_pct": 3.3}, m
+    assert macro_backdrop(me, None, day)["treasury_10y_pct"] == 4.99  # 시세가 없으면 FRED 값
+    assert macro_backdrop(me, None, date(2027, 1, 15)) == {} == macro_backdrop(None, None, day)  # 묵었거나 없으면 금리 없이
+
+
 def main() -> int:
+    if "--check" in sys.argv:
+        self_check()
+        print("self_check ok")
+        return 0
     sys.stdout.reconfigure(line_buffering=True)  # Actions 로그에 진행 상황이 바로 보이게
     if os.environ.get("HF_CHECK_BATCH", "").strip():  # 평일 자동 점검: universe.json 종목을 N개씩 돌아가며
         return run_check(batch_tickers(int(os.environ["HF_CHECK_BATCH"])))
