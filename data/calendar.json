@@ -1,11 +1,11 @@
 {
- "updated_at_utc": "2026-12-18 22:16 UTC",
- "today_et": "2026-12-18",
+ "updated_at_utc": "2026-12-19 22:05 UTC",
+ "today_et": "2026-12-19",
  "fomc_source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
  "sources": {
   "BLS": {
    "ok": true,
-   "n": 11,
+   "n": 9,
    "until": "2027-02-12"
   },
   "BEA": {
@@ -26,16 +26,6 @@
  },
  "events": [
   {
-   "d": "2026-12-15",
-   "kind": "macro",
-   "title": "생산자물가(PPI)",
-   "imp": 2,
-   "et": "08:30",
-   "kst": "2026-12-15 22:30",
-   "source": "BLS",
-   "detail": "FRED 발표 일정"
-  },
-  {
    "d": "2026-12-23",
    "kind": "macro",
    "title": "개인소득·지출(PCE 물가)",
@@ -50,8 +40,8 @@
    "kind": "macro",
    "title": "구인·이직(JOLTS)",
    "imp": 2,
-   "et": "08:30",
-   "kst": "2027-01-05 22:30",
+   "et": "10:00",
+   "kst": "2027-01-06 00:00",
    "source": "BLS",
    "detail": "BLS 발표 일정"
   },
@@ -156,7 +146,7 @@
    "ticker": "TSLA",
    "imp": 2,
    "tentative": false,
-   "eps_est": 0.51
+   "eps_est": 0.5
   },
   {
    "d": "2027-01-28",
@@ -220,8 +210,8 @@
    "kind": "macro",
    "title": "구인·이직(JOLTS)",
    "imp": 2,
-   "et": "08:30",
-   "kst": "2027-02-02 22:30",
+   "et": "10:00",
+   "kst": "2027-02-03 00:00",
    "source": "BLS",
    "detail": "BLS 발표 일정"
   },
