@@ -381,10 +381,20 @@ def agent_views(snap: dict, token: str | None, models: list[str]):
 
 
 # ---------------------------------------------------------------- 포트폴리오
+def log_inputs(as_of: date, snap: dict) -> None:
+    """AI 에게 준 자료를 월별 파일에 한 줄씩 남긴다. 나중에 판단을 검증할 때 쓴다 (화면에서는 안 읽음)."""
+    path = ROOT / "data" / "ai_inputs" / f"{as_of:%Y-%m}.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"d": as_of.isoformat(), "at": now_utc(), "snap": snap, "macro": current_macro()}, ensure_ascii=False) + "\n")
+
+
 def ticker_signals(t: str, closes: pd.DataFrame, as_of: date, token: str | None, models: list[str]):
     """한 종목에 대한 거장 5명 + PEAD 신호. (신호 목록, 쓴 모델, 오류, 스냅숏)"""
     snap = snapshot(t, closes)
     views, model, err = agent_views(snap, token, models)
+    if views:
+        log_inputs(as_of, snap)
     signals = []
     for a in AGENTS:
         v = (views or {}).get(a)

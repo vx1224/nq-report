@@ -1,0 +1,212 @@
+{
+ "updated_at_utc": "2026-12-19 22:37:31 UTC",
+ "since": "2026-12-04",
+ "until": "2026-12-18",
+ "calls": 285,
+ "tickers": 233,
+ "bench": "QQQ",
+ "horizons": {
+  "5": {
+   "base": {
+    "n": 82,
+    "avg": -1.54,
+    "hit": 29.3
+   },
+   "waiting": 195,
+   "who": {
+    "buffett": {
+     "buy": {
+      "n": 17,
+      "avg": -2.86,
+      "hit": 17.6
+     },
+     "sell": {
+      "n": 19,
+      "avg": 1.46,
+      "hit": 47.4
+     },
+     "hold": 50
+    },
+    "munger": {
+     "buy": {
+      "n": 26,
+      "avg": -2.17,
+      "hit": 26.9
+     },
+     "sell": {
+      "n": 22,
+      "avg": 0.36,
+      "hit": 54.5
+     },
+     "hold": 38
+    },
+    "graham": {
+     "buy": {
+      "n": 10,
+      "avg": -2.72,
+      "hit": 10.0
+     },
+     "sell": {
+      "n": 65,
+      "avg": -0.92,
+      "hit": 66.2
+     },
+     "hold": 10
+    },
+    "lynch": {
+     "buy": {
+      "n": 32,
+      "avg": -1.66,
+      "hit": 28.1
+     },
+     "sell": {
+      "n": 25,
+      "avg": -2.27,
+      "hit": 72.0
+     },
+     "hold": 25
+    },
+    "druckenmiller": {
+     "buy": {
+      "n": 44,
+      "avg": -2.47,
+      "hit": 29.5
+     },
+     "sell": {
+      "n": 28,
+      "avg": 0.39,
+      "hit": 64.3
+     },
+     "hold": 15
+    },
+    "all": {
+     "buy": {
+      "n": 14,
+      "avg": -1.19,
+      "hit": 28.6
+     },
+     "sell": {
+      "n": 25,
+      "avg": -0.48,
+      "hit": 64.0
+     },
+     "hold": 45
+    },
+    "pead": {
+     "buy": {
+      "n": 50,
+      "avg": -2.71,
+      "hit": 24.0
+     },
+     "sell": {
+      "n": 25,
+      "avg": -1.52,
+      "hit": 68.0
+     },
+     "hold": 6
+    }
+   }
+  },
+  "21": {
+   "base": {
+    "n": 0,
+    "avg": null,
+    "hit": null
+   },
+   "waiting": 285,
+   "who": {
+    "buffett": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "munger": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "graham": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "lynch": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "druckenmiller": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "all": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "pead": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    }
+   }
+  }
+ }
+}

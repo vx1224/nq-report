@@ -45,6 +45,13 @@ jobs:
           HF_TIME_BUDGET_MIN: "45" # 실행 몫 60분보다 작게: 넘기면 남은 종목은 보류하고 결과를 저장
         run: python scripts/ai_fund.py
 
+      # 채점이 실패해도 위에서 만든 펀드 결과는 저장한다 (실패 표시는 남는다)
+      - name: Score past AI calls vs QQQ
+        if: always()
+        env:
+          PYTHONUTF8: "1"
+        run: python scripts/ai_score.py
+
       - name: Commit and push state + JSON
         if: always()
         run: |
@@ -52,7 +59,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f data/hedge_fund.json ] || exit 0
           git add data/hedge_fund.json
-          [ -f ai_fund/state.json ] && git add ai_fund/state.json
+          for f in ai_fund/state.json data/ai_calls.json data/ai_score.json data/ai_inputs; do [ -e "$f" ] && git add "$f"; done
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else

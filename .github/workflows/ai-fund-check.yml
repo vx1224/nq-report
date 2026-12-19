@@ -60,6 +60,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f data/hf_checks.json ] || exit 0
           git add data/hf_checks.json
+          [ -d data/ai_inputs ] && git add data/ai_inputs
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else

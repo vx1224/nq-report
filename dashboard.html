@@ -296,7 +296,7 @@ async function loadMarket() {
   if (!S.sel && S.uni.length) S.sel = [...S.uni].sort((a, b) => b.mc - a.mc)[0].s;
 }
 async function load13f() { S.f13 = await getJson('data/13f.json', true); }
-async function loadHf() { S.hf = await getJson('data/hedge_fund.json', true); }
+async function loadHf() { [S.hf, S.score] = await Promise.all([getJson('data/hedge_fund.json', true), getJson('data/ai_score.json', true)]); }
 // 종목 점검 기록은 크고(수백 KB) AI 펀드 탭에서만 쓰므로 첫 화면이 뜬 뒤 받는다. undefined = 아직, null = 실패
 function loadHfChecks() { return (S.hfChecksP ||= getJson('data/hf_checks.json', true).then((d) => { S.hfChecks = d; renderStatusBadge(); })); }
 async function loadBt() { S.bt = await getJson('data/backtest.json', true); }
@@ -826,6 +826,24 @@ function bindHfCheck() {
   const f = $('#hfCheckForm');
   if (f) f.onsubmit = (e) => { e.preventDefault(); setHfCheck($('#hfCheckInput').value); };
 }
+/* AI 판단 성적표 (scripts/ai_score.py): 의견을 낸 종목이 5·21거래일 뒤 QQQ 를 이겼는지 */
+const SCORE_MIN = 20;  // 이보다 적으면 우연일 수 있어 흐리게 보여 준다
+function scoreCard() {
+  const sc = S.score, h = S.scoreH || '5', r = sc?.horizons?.[h];
+  if (!r) return '';
+  const ko = h === '5' ? '1주' : '1개월', who = { ...HF_AGENT, all: '거장 5명 평균' };
+  const cell = (x) => (x.n ? `<td class="num"${x.n < SCORE_MIN ? ' style="opacity:.5"' : ''}><b>${Math.round(x.hit)}%</b><div class="mute" style="font-size:11px">${x.n}번</div></td><td class="num"${x.n < SCORE_MIN ? ' style="opacity:.5"' : ''}>${fmtPct(x.avg).replace('%<', '%p<')}</td>` : '<td class="num mute">-</td><td class="num mute">-</td>');
+  const gap = (w) => (w.buy.n && w.sell.n ? w.buy.avg - w.sell.avg : null);  // 매수 종목이 매도 종목보다 얼마나 나았나
+  const rows = Object.entries(r.who).sort((a, b) => (gap(b[1]) ?? -1e9) - (gap(a[1]) ?? -1e9));
+  const any = rows.some(([, w]) => w.buy.n || w.sell.n);
+  return `<div class="card" style="margin-top:14px" id="aiScore"><div class="card-h"><span>AI 판단 성적표 <span class="mute" style="font-weight:400">의견을 낸 종목이 ${ko} 뒤 ${esc(sc.bench)}를 이겼나</span></span><span style="display:flex;gap:6px">${[['5', '1주'], ['21', '1개월']].map(([k, t]) => `<button class="chip ${h === k ? 'on' : ''}" data-sch="${k}">${t}</button>`).join('')}</span></div>
+    ${any ? `<div class="tbl-wrap"><table class="bt-t"><thead><tr><th></th><th class="num">매수 적중</th><th class="num">매수 평균</th><th class="num">매도 적중</th><th class="num">매도 평균</th></tr></thead><tbody>
+      ${rows.map(([a, w]) => `<tr><td><b>${esc(who[a] || a)}</b></td>${cell(w.buy)}${cell(w.sell)}</tr>`).join('')}
+      <tr><td class="mute">비교 기준: 판단한 종목 전체</td><td class="num mute">${r.base.n ? `${Math.round(r.base.hit)}%<div style="font-size:11px">${r.base.n}번</div>` : '-'}</td><td class="num">${fmtPct(r.base.avg).replace('%<', '%p<')}</td><td class="num mute">${r.base.n ? Math.round(100 - r.base.hit) + '%' : '-'}</td><td class="num">${fmtPct(r.base.avg).replace('%<', '%p<')}</td></tr></tbody></table></div>`
+    : `<div class="empty">${ko}이 지난 판단이 아직 없습니다.<br />채점을 기다리는 판단 ${r.waiting}건</div>`}
+    <div class="note">적중 = 매수 의견 종목이 ${esc(sc.bench)}보다 더 오르거나, 매도 의견 종목이 덜 오른 비율. 평균 = ${esc(sc.bench)} 대비 수익 차이로, <b>매수는 높을수록, 매도는 낮을수록</b> 잘 맞힌 것입니다. 위에 있을수록 매수·매도 종목의 차이가 컸습니다.<br />
+      흐린 숫자는 ${SCORE_MIN}번 미만이라 우연일 수 있습니다. 판단 다음 거래일 종가부터 계산 · 같은 의견의 반복은 한 번만 셈 · ${esc(sc.since)}부터 ${sc.tickers}종목 ${sc.calls}건 기록, ${r.waiting}건 채점 대기 · ${esc(sc.until)} 종가 기준. 시작한 지 얼마 안 돼 시장 분위기에 크게 좌우됩니다.</div></div>`;
+}
 function viewHf() {
   if (S.hfChecks === undefined) loadHfChecks().then(() => { const el = $('#hfCheck'); if (el) { el.outerHTML = hfCheckCard(); bindHfCheck(); } });
   const h = S.hf;
@@ -877,13 +895,14 @@ function viewHf() {
       <div class="hf-legend"><span><i style="background:#4f8cff"></i>AI 펀드</span><span><i style="background:#9a9aa6"></i>${esc(bench)}</span></div>${hfChart(h.nav_history, bench)}</div>
     <div class="card"><div class="card-h">에이전트 판단 <span class="mute" style="font-weight:400">${dec ? esc(dec.as_of) + ' 장 마감 기준 · 숫자는 확신도(0~100)' : ''}</span></div>${decHtml}</div>
     ${whyHtml}
+    ${scoreCard()}
     ${hfCheckCard()}
     <div class="two" style="margin-top:14px">
       <div class="card"><div class="card-h">현재 보유</div><div class="tbl-wrap">${posHtml}</div></div>
       <div class="card"><div class="card-h">최근 체결</div><div class="tbl-wrap">${trHtml}</div></div>
     </div>`;
   bindHfCheck();
-  $('#view').onclick = (e) => { const ck = e.target.closest('[data-hfc]'); if (ck) { setHfCheck(ck.dataset.hfc); return; } const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; } const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); drawFits(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  $('#view').onclick = (e) => { const sh = e.target.closest('[data-sch]'); if (sh) { S.scoreH = sh.dataset.sch; $('#aiScore').outerHTML = scoreCard(); return; } const ck = e.target.closest('[data-hfc]'); if (ck) { setHfCheck(ck.dataset.hfc); return; } const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; } const el = e.target.closest('[data-hft]'); if (!el) return; S.hfTicker = el.dataset.hft; viewHf(); drawFits(); $('#hfWhy')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
 }
 
 /* ---------------------------------------------------------------- 경제지표: 시장환경점수 (scripts/market_env.py) */
@@ -1491,9 +1510,9 @@ $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
 
 // 열어 둔 화면 갱신: 시세는 매번, AI 펀드는 새 결과가 올라왔을 때만 다시 그린다
 async function refresh() {
-  const [hf] = await Promise.all([getJson('data/hedge_fund.json', true), loadMarket()]);
+  const [hf, sc] = await Promise.all([getJson('data/hedge_fund.json', true), getJson('data/ai_score.json', true), loadMarket()]);
   const fresh = hf && hf.updated_at_utc !== S.hf?.updated_at_utc;
-  if (fresh) S.hf = hf;
+  if (fresh) { S.hf = hf; if (sc) S.score = sc; }
   renderStatusBadge();
   const v = (location.hash || '#market').slice(1).split('/')[0];
   if (v === 'market' && !document.activeElement?.closest?.('.search')) { renderTable(); renderTop(); renderThemeHeat(); }
