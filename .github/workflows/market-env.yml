@@ -31,6 +31,7 @@ jobs:
       - name: Build market environment score (FRED + yfinance)
         env:
           PYTHONUTF8: "1"
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/market_env.py
 
       - name: Commit and push result
