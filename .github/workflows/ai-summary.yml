@@ -2,7 +2,7 @@ name: AI Market Summary
 
 on:
   # 시장환경점수(공포탐욕지수 포함)가 갱신된 뒤에 돌아야 시나리오가 최신 숫자를 쓴다
-  # (예전 22:13 UTC 예약은 23:37 UTC 갱신보다 먼저 돌아 전날 값을 썼음)
+  # (예전 22:13 UTC 예약은 당시 23:37 UTC 갱신보다 먼저 돌아 전날 값을 썼음)
   workflow_run:
     workflows: ["Market Environment Score"]
     types: [completed]

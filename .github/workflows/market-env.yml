@@ -2,7 +2,7 @@ name: Market Environment Score
 
 on:
   schedule:
-    - cron: "37 23 * * 1-5" # 매일 미국장 마감 후 (한국 시간 화~토 오전 8시 37분)
+    - cron: "30 21 * * 1-5" # 매일 미국장 마감 후 (한국 시간 화~토 오전 6시 30분)
   workflow_dispatch:
 
 permissions:
