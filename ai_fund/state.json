@@ -29,27 +29,28 @@
   "SPCX",
   "BAC"
  ],
- "cash": 34849.56644947433,
+ "cash": 17449.040659474336,
  "positions": {
   "AAPL": 2,
-  "AVGO": 23,
-  "CRM": 30,
+  "AVGO": 67,
+  "CRM": 9,
   "GEV": 10,
-  "GOOGL": -8,
-  "INTC": 21,
-  "META": 7,
-  "MSFT": 6,
-  "MU": 4,
-  "NFLX": 110,
-  "NVDA": 57,
-  "PLTR": 6,
-  "QCOM": 12,
-  "SPCX": 23,
-  "TSLA": 2,
-  "TSM": 36,
-  "VRT": 25,
-  "AMZN": -3,
-  "ETN": -2
+  "GOOGL": -12,
+  "INTC": 15,
+  "META": -3,
+  "MSFT": -1,
+  "MU": 11,
+  "NVDA": 150,
+  "PLTR": 13,
+  "QCOM": 8,
+  "SPCX": 22,
+  "TSLA": 4,
+  "TSM": 4,
+  "VRT": 11,
+  "AMZN": 2,
+  "AMD": 4,
+  "BAC": 187,
+  "ORCL": 26
  },
  "nav_history": [
   {
@@ -104,35 +105,11 @@
   },
   {
    "d": "2026-12-18",
-   "nav": 105837.97,
+   "nav": 105792.56,
    "bench": 677.9
   }
  ],
- "pending": {
-  "as_of": "2026-12-18",
-  "final_weights": {
-   "AVGO": 0.2499,
-   "NVDA": 0.2013,
-   "MU": 0.0901,
-   "BAC": 0.0824,
-   "GEV": 0.0796,
-   "GOOGL": -0.0341,
-   "SPCX": 0.0328,
-   "ORCL": 0.0306,
-   "PLTR": 0.0252,
-   "META": -0.0241,
-   "AMD": 0.023,
-   "VRT": 0.0213,
-   "TSLA": 0.0171,
-   "CRM": 0.014,
-   "TSM": 0.0137,
-   "QCOM": 0.0137,
-   "INTC": 0.0088,
-   "AAPL": 0.0082,
-   "AMZN": 0.007,
-   "MSFT": -0.0067
-  }
- },
+ "pending": null,
  "decision": {
   "as_of": "2026-12-18",
   "final_weights": {
@@ -2396,6 +2373,146 @@
  "last_decision_session": "2026-12-18",
  "llm_model": "groq:openai/gpt-oss-120b",
  "trades": [
+  {
+   "d": "2026-12-18",
+   "t": "VRT",
+   "side": "sell",
+   "qty": 14,
+   "price": 191.71
+  },
+  {
+   "d": "2026-12-18",
+   "t": "TSM",
+   "side": "sell",
+   "qty": 32,
+   "price": 354.88
+  },
+  {
+   "d": "2026-12-18",
+   "t": "TSLA",
+   "side": "buy",
+   "qty": 2,
+   "price": 393.53
+  },
+  {
+   "d": "2026-12-18",
+   "t": "SPCX",
+   "side": "sell",
+   "qty": 1,
+   "price": 153.92
+  },
+  {
+   "d": "2026-12-18",
+   "t": "QCOM",
+   "side": "sell",
+   "qty": 4,
+   "price": 168.77
+  },
+  {
+   "d": "2026-12-18",
+   "t": "PLTR",
+   "side": "buy",
+   "qty": 7,
+   "price": 204.36
+  },
+  {
+   "d": "2026-12-18",
+   "t": "ORCL",
+   "side": "buy",
+   "qty": 26,
+   "price": 120.52
+  },
+  {
+   "d": "2026-12-18",
+   "t": "NVDA",
+   "side": "buy",
+   "qty": 93,
+   "price": 141.29
+  },
+  {
+   "d": "2026-12-18",
+   "t": "NFLX",
+   "side": "sell",
+   "qty": 110,
+   "price": 61.5
+  },
+  {
+   "d": "2026-12-18",
+   "t": "MU",
+   "side": "buy",
+   "qty": 7,
+   "price": 806.77
+  },
+  {
+   "d": "2026-12-18",
+   "t": "MSFT",
+   "side": "sell",
+   "qty": 7,
+   "price": 451.92
+  },
+  {
+   "d": "2026-12-18",
+   "t": "META",
+   "side": "sell",
+   "qty": 10,
+   "price": 712.1
+  },
+  {
+   "d": "2026-12-18",
+   "t": "INTC",
+   "side": "sell",
+   "qty": 6,
+   "price": 58.77
+  },
+  {
+   "d": "2026-12-18",
+   "t": "GOOGL",
+   "side": "sell",
+   "qty": 4,
+   "price": 282.35
+  },
+  {
+   "d": "2026-12-18",
+   "t": "ETN",
+   "side": "buy",
+   "qty": 2,
+   "price": 335.51
+  },
+  {
+   "d": "2026-12-18",
+   "t": "CRM",
+   "side": "sell",
+   "qty": 21,
+   "price": 157.58
+  },
+  {
+   "d": "2026-12-18",
+   "t": "BAC",
+   "side": "buy",
+   "qty": 187,
+   "price": 46.58
+  },
+  {
+   "d": "2026-12-18",
+   "t": "AVGO",
+   "side": "buy",
+   "qty": 44,
+   "price": 391.25
+  },
+  {
+   "d": "2026-12-18",
+   "t": "AMZN",
+   "side": "buy",
+   "qty": 5,
+   "price": 264.51
+  },
+  {
+   "d": "2026-12-18",
+   "t": "AMD",
+   "side": "buy",
+   "qty": 4,
+   "price": 513.1
+  },
   {
    "d": "2026-12-15",
    "t": "VRT",
