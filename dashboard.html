@@ -909,19 +909,23 @@ function meIndVal(i) {
   const v = i.value, dp = Math.abs(v) >= 10 ? 1 : 2;
   return (signed ? meSign(v, dp) : v.toFixed(dp)) + i.unit;
 }
-const FG_BANDS = [[0, 25, '#ef4d4d'], [25, 45, '#f08a4c'], [45, 55, '#6b6b75'], [55, 75, '#7fcf8f'], [75, 100, '#2fbf71']];
+const FG_BANDS = [[0, 25, '#ef4d4d', '극단적 공포'], [25, 45, '#f08a4c', '공포'], [45, 55, '#6b6b75', '중립'], [55, 75, '#7fcf8f', '탐욕'], [75, 100, '#2fbf71', '극단적 탐욕']];
 function fgCard(fg) {
   if (!fg || !isNum(fg.score)) return '';
-  const cx = 90, cy = 86, r = 70, pt = (v, rr = r) => { const a = Math.PI * (1 - v / 100); return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
-  const arc = ([a, b, c]) => { const [x0, y0] = pt(a + 0.6), [x1, y1] = pt(b - 0.6); return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" stroke="${c}" stroke-width="12" fill="none" />`; };
-  const [nx, ny] = pt(fg.score, r - 18), col = FG_BANDS.find(([a, b]) => fg.score < b || b === 100)[2];
+  const cx = 120, cy = 108, r = 70, pt = (v, rr = r) => { const a = Math.PI * (1 - v / 100); return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+  const band = FG_BANDS.find(([, b]) => fg.score < b) || FG_BANDS[FG_BANDS.length - 1];
+  const arc = (bd) => { const [a, b, c] = bd, [x0, y0] = pt(a + 0.6), [x1, y1] = pt(b - 0.6); return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" stroke="${c}" stroke-width="${bd === band ? 14 : 12}" opacity="${bd === band ? 1 : 0.45}" fill="none" />`; };
+  // 구간 이름: 호 바깥에 호를 따라 돌려 쓰고, 지금 구간만 진하게
+  const label = (bd) => { const m = (bd[0] + bd[1]) / 2, [x, y] = pt(m, r + 18), rot = 90 - (180 * (1 - m / 100)), on = bd === band;
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="${on ? 700 : 500}" fill="${on ? (bd[3] === '중립' ? '#d4d4dc' : bd[2]) : '#8b8b95'}">${bd[3]}</text>`; };
+  const [nx, ny] = pt(fg.score, r - 18), col = band[2];
   const ago = [['전일', fg.prev_close], ['1주 전', fg.w1], ['1달 전', fg.m1], ['1년 전', fg.y1]].filter(([, v]) => isNum(v));
   const tip = (fg.parts || []).map((x) => `${x.name} ${x.score}`).join(' · ');
+  const ends = [[0, cx - r], [100, cx + r]].map(([v, x]) => `<text x="${x}" y="${cy + 12}" text-anchor="middle" font-size="9" fill="#8b8b95">${v}</text>`).join('');
   return `<div class="card"><div class="card-h"><span class="mute" style="font-weight:400" title="${esc(tip)}">공포·탐욕 지수</span><span class="mute" style="font-weight:400;font-size:11px">${fg.source === 'CNN' ? '<a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener" style="text-decoration:underline">CNN</a>' : '자체 계산'} · ${esc(meMd(fg.as_of))} 기준</span></div><div style="padding:0 14px 12px;text-align:center">
-    <svg viewBox="0 0 180 96" style="width:100%;max-width:200px" role="img" aria-label="공포·탐욕 지수 ${fg.score.toFixed(0)} ${esc(fg.label)}">${FG_BANDS.map(arc).join('')}<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" /><circle cx="${cx}" cy="${cy}" r="4" fill="#fff" /></svg>
+    <svg viewBox="0 0 240 124" style="width:100%;max-width:260px" role="img" aria-label="공포·탐욕 지수 ${fg.score.toFixed(0)} ${esc(fg.label)}">${FG_BANDS.map(arc).join('')}${FG_BANDS.map(label).join('')}${ends}<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" /><circle cx="${cx}" cy="${cy}" r="4" fill="#fff" /></svg>
     <div style="margin-top:-4px"><span style="font-size:26px;font-weight:700">${fg.score.toFixed(0)}</span> <span style="color:${col};font-weight:600">${esc(fg.label)}</span></div>
-    <div class="mute" style="display:grid;grid-template-columns:repeat(${ago.length},1fr);font-size:11px;margin-top:6px">${ago.map(([k, v]) => `<span>${k}<br /><b style="color:var(--text)">${Math.round(v)}</b></span>`).join('')}</div>
-    <div class="mute" style="font-size:10.5px;margin-top:6px">0 극단적 공포 · 50 평소 · 100 극단적 탐욕</div></div></div>`;
+    <div class="mute" style="display:grid;grid-template-columns:repeat(${ago.length},1fr);font-size:11px;margin-top:6px">${ago.map(([k, v]) => `<span>${k}<br /><b style="color:var(--text)">${Math.round(v)}</b></span>`).join('')}</div></div></div>`;
 }
 function viewMacro() {
   const m = S.me;
