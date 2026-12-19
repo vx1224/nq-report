@@ -54,8 +54,7 @@
   .grid-home { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; }
   .chart-c { display: flex; flex-direction: column; } .chart-c #tv { flex: 1 0 460px; height: auto; } /* 옆 TOP 10 카드와 아랫줄을 맞춘다 */
   #favList { max-height: 460px; overflow-y: auto; scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
-  #favBody .fi td { border-top: 0; padding: 0 14px 9px 6px; color: var(--mute); font-size: 11.5px; line-height: 1.6; }
-  #favBody .fi .one { overflow: hidden; text-overflow: ellipsis; } #favBody .fi .soon { color: var(--gold); } #favBody .fi a:hover { text-decoration: underline; }
+  #favBody .soon { color: var(--gold); font-size: 11px; font-weight: 500; margin-left: 4px; }
   .stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .idx { padding: 10px 12px; }
@@ -300,7 +299,7 @@ async function loadMarket() {
 async function load13f() { S.f13 = await getJson('data/13f.json', true); }
 async function loadHf() { [S.hf, S.score] = await Promise.all([getJson('data/hedge_fund.json', true), getJson('data/ai_score.json', true)]); }
 // 종목 점검 기록은 크고(수백 KB) AI 펀드 탭에서만 쓰므로 첫 화면이 뜬 뒤 받는다. undefined = 아직, null = 실패
-function loadHfChecks() { return (S.hfChecksP ||= getJson('data/hf_checks.json', true).then((d) => { S.hfChecks = d; renderStatusBadge(); if ($('#favBody')) renderFavs(); })); }
+function loadHfChecks() { return (S.hfChecksP ||= getJson('data/hf_checks.json', true).then((d) => { S.hfChecks = d; renderStatusBadge(); })); }
 async function loadBt() { S.bt = await getJson('data/backtest.json', true); }
 async function loadMacro() { S.me = await getJson('data/market_env.json', true); }
 async function loadCal() { S.cal = await getJson('data/calendar.json', true); }
@@ -464,28 +463,18 @@ function renderTable() {
   renderPager('#pager', pages, S.page, (p) => { S.page = p; renderTable(); });
   renderFavs();
 }
-// 관심종목 아랫줄: 다음 실적일 · AI 거장 의견 · 최근 뉴스 한 줄 (있는 것만)
-function favInfo(t) {
-  const e = S.cal?.next_earnings?.[t], y = t.replace('.', '-'), bits = [];
-  if (e && e[0] >= (S.cal.today_et || '')) {
-    const left = Math.round((Date.parse(e[0]) - Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }))) / 864e5);
-    if (left >= 0) bits.push(`<span title="${esc(e[0])} (미국 날짜)${e[1] ? ' · 회사 확정 전 예상일' : ''}">실적 ${Number(e[0].slice(5, 7))}/${Number(e[0].slice(8, 10))}${e[1] ? ' 예상' : ''} <b class="${left <= 7 ? 'soon' : ''}">${left ? `D-${left}` : '오늘'}</b></span>`);
-  }
-  const fund = (S.hf?.decision?.signals || []).filter((s) => s.t === y), chk = S.hfChecks?.checks?.[y];
-  const sig = (fund.length ? fund : chk?.signals || []).filter((s) => s.strategy === 'legends' && !s.abstained);
-  if (sig.length) {
-    const n = (k) => sig.filter((s) => s.signal === k).length;
-    bits.push(`<span title="AI 거장 ${sig.length}명 의견 · ${esc(fund.length ? S.hf.decision.as_of : chk.as_of)} 장 마감 기준">AI <span class="up">매수 ${n('bullish')}</span> <span class="down">매도 ${n('bearish')}</span></span>`);
-  }
-  const nw = (S.news?.tickers?.[t] || [])[0];
-  if (!bits.length && !nw) return '';
-  return `<tr class="click fi" data-s="${esc(t)}"><td></td><td colspan="3">${bits.length ? `<div>${bits.join(' · ')}</div>` : ''}${nw ? `<div class="one"><a href="#news/${esc(t)}" title="${esc(nw.ko || nw.t)}">${esc(nw.ko || nw.t)}</a></div>` : ''}</td></tr>`;
+// 다음 실적이 7일 안이면 티커 옆에 "실적 D-3"
+function soonTag(t) {
+  const e = S.cal?.next_earnings?.[t];
+  if (!e) return '';
+  const left = Math.round((Date.parse(e[0]) - Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }))) / 864e5);
+  return left >= 0 && left <= 7 ? ` <span class="soon" title="실적 발표 ${esc(e[0])} (미국 날짜)${e[1] ? ' · 회사 확정 전 예상일' : ''}">실적 ${left ? `D-${left}` : '오늘'}</span>` : '';
 }
 function renderFavs() {
   const by = Object.fromEntries(stockRows().map((r) => [r.s, r])), rows = S.favs.map((t) => by[t]).filter(Boolean);
   $('#favCnt').textContent = rows.length ? `${rows.length}종목` : '';
-  $('#favBody').innerHTML = rows.map((r) => `<tr class="click" data-s="${esc(r.s)}"><td class="fv">${favBtn(r.s)}</td><td class="nm" title="${esc(r.n)}"><b>${esc(r.s)}</b><small>${esc(r.n)}</small></td><td class="num">${fmtPrice(r.q?.p)}</td><td class="num">${fmtPct(r.q?.chg)}</td></tr>${favInfo(r.s)}`).join('') || '<tr><td class="empty" style="white-space:normal;padding:22px 16px">종목 이름 옆 별(☆)을 누르면<br />여기에 모아 볼 수 있습니다.</td></tr>';
-  $('#favBody').onclick = (e) => { if (e.target.closest('a')) return; const tr = e.target.closest('[data-s]'); if (tr) selectStock(tr.dataset.s); };
+  $('#favBody').innerHTML = rows.map((r) => `<tr class="click" data-s="${esc(r.s)}"><td class="fv">${favBtn(r.s)}</td><td class="nm" title="${esc(r.n)}"><b>${esc(r.s)}${soonTag(r.s)}</b><small>${esc(r.n)}</small></td><td class="num">${fmtPrice(r.q?.p)}</td><td class="num">${fmtPct(r.q?.chg)}</td></tr>`).join('') || '<tr><td class="empty" style="white-space:normal;padding:22px 16px">종목 이름 옆 별(☆)을 누르면<br />여기에 모아 볼 수 있습니다.</td></tr>';
+  $('#favBody').onclick = (e) => { const tr = e.target.closest('[data-s]'); if (tr) selectStock(tr.dataset.s); };
 }
 function selectStock(sym) { S.sel = sym; if (location.hash !== '#market' && location.hash !== '') { location.hash = '#market'; return; } drawChart(); setChartTitle(); $('#tv')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 function renderPager(sel, pages, cur, go) {
