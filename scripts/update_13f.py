@@ -36,7 +36,7 @@ MIN_MANAGERS = 5  # 이보다 적게 성공하면 기존 파일을 유지
 MANAGERS = [
     (1067983, "Warren Buffett", "Berkshire Hathaway Inc", "berkshirehathaway"),
     (1350694, "Ray Dalio", "Bridgewater Associates", "bridgewater"),
-    (1336528, "Bill Ackman", "Pershing Square Capital Management", "pershingsquare"),
+    (2026053, "Bill Ackman", "Pershing Square Inc.", "pershingsquare"),
     (1649339, "Michael Burry", "Scion Asset Management", "scionasset"),
     (1040273, "Daniel Loeb", "Third Point LLC", "thirdpoint"),
     (1029160, "George Soros", "Soros Fund Management", "sorosfund"),
@@ -56,7 +56,7 @@ MANAGERS = [
     (1135730, "Philippe Laffont", "Coatue Management LLC", "coatue"),
     (1061165, "Stephen Mandel", "Lone Pine Capital LLC", "lonepine"),
     (1103804, "Andreas Halvorsen", "Viking Global Investors LP", "vikingglobal"),
-    (1079114, "David Einhorn", "Greenlight Capital Inc", "greenlight"),
+    (1489933, "David Einhorn", "Greenlight Capital (DME Capital Management)", "dmecapital"),
     (921669, "Carl Icahn", "Icahn Carl C", "icahn"),
     (1061768, "Seth Klarman", "Baupost Group LLC", "baupost"),
     (949509, "Howard Marks", "Oaktree Capital Management LP", "oaktree"),

@@ -1,11 +1,10 @@
 name: AI Fund Score
 
 on:
-  schedule:
-    # GitHub 예약은 30분~1시간 늦게 시작되곤 해서 마감 전에 띄우고, 아래 Wait 단계에서 종가 확정(동부 16:20)까지 기다린다
-    # 결과는 한국 시간 화~토 오전 6시 20분 이후 (서머타임에는 5시 20분 이후)
-    - cron: "17 15 * * 1-5"
-      timezone: "America/New_York"
+  # 미국장 마감 뒤 시장환경점수(금리·물가)가 갱신되면 이어서 돈다
+  workflow_run:
+    workflows: ["Market Environment Score"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -17,8 +16,10 @@ concurrency:
 
 jobs:
   run:
+    # 예약된 시장환경점수 뒤에만 (점수를 수동으로 다시 돌릴 때는 매매하지 않음)
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 130 # 마감 대기 최대 약 65분 + 실행 60분
+    timeout-minutes: 60
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,12 +31,6 @@ jobs:
 
       - name: Install dependencies
         run: pip install yfinance pandas
-
-      # ai_fund.py 는 종가가 확정되는 동부 16:20 전에는 당일 값을 쓰지 않는다
-      - name: Wait for closing prices (16:20 ET)
-        run: |
-          left=$(( $(TZ=America/New_York date -d 16:21 +%s) - $(date +%s) ))
-          if [ "$left" -gt 0 ] && [ "$left" -le 3900 ]; then sleep "$left"; fi
 
       - name: Run AI fund (yfinance + Gemini, free)
         env:
@@ -62,5 +57,7 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "chore: update ai fund score"
-            for i in 1 2 3; do git pull --rebase origin main && git push && break || sleep 5; done
+            # 겹치면 이 작업이 방금 만든 값을 쓰고, 3번 다 안 되면 실패로 남긴다
+            for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && exit 0 || sleep 5; done
+            exit 1
           fi

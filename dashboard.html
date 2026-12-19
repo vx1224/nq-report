@@ -580,6 +580,8 @@ window.addEventListener('resize', () => { clearTimeout(tmResize); tmResize = set
 
 /* ---------------------------------------------------------------- 13F 공통 */
 function f13Ready() { return S.f13 && Array.isArray(S.f13.managers) && S.f13.managers.length; }
+// 최신 분기를 신고한 거장만: 신고를 멈춘 거장의 옛 매매·보유가 순위에 섞이지 않게
+function f13Current() { const ms = S.f13?.managers || [], last = ms.reduce((p, m) => (m.period > p ? m.period : p), ''); return ms.filter((m) => m.period === last); }
 function f13Empty() {
   return `<div class="card"><div class="empty">13F 데이터가 아직 없습니다.<br />GitHub 저장소 Actions 탭에서 <b>Update 13F Holdings</b>를 한 번 실행하면 거장 데이터가 채워집니다.</div></div>`;
 }
@@ -601,7 +603,7 @@ function viewGurus(detailCik) {
   $('#view').innerHTML = `
     <div class="note" style="padding-top:0">${esc(DISCLAIMER)}</div>
     <div class="card">
-      <div class="card-h"><span>거장 목록 <span class="mute" style="font-weight:400">${list.length}명 · 기준 ${quarterLabel(S.f13.managers[0].period)}</span></span>
+      <div class="card-h"><span>거장 목록 <span class="mute" style="font-weight:400">${list.length}명 · 최신 ${quarterLabel(f13Current()[0].period)}</span></span>
         <span style="display:flex;gap:8px"><input id="gq" class="chip" style="min-width:200px" placeholder="거장 및 기관명 검색" value="${esc(S.gQuery)}" />
         <select id="gs" class="chip"><option value="aum">운용자산순</option><option value="qoq">분기 변화순</option><option value="n">종목 수순</option></select></span></div>
       <div class="tbl-wrap"><table><thead><tr><th></th><th>거장/기관명</th><th>기준 분기</th><th class="num">주식 운용 자산</th><th>섹터</th><th class="num">분기 변화*</th><th class="num">보유 종목</th><th>최대 보유</th></tr></thead><tbody>
@@ -640,7 +642,7 @@ const BUY_MODES = [['buy', '매수', (x) => x.a === 'add' || x.a === 'new'], ['n
 const SELL_MODES = [['sell', '매도', (x) => x.a === 'trim' || x.a === 'exit'], ['exit', '전량 매도', (x) => x.a === 'exit'], ['cut', '손절', (x) => x.a === 'trim' && x.up === false], ['take', '이익 실현', (x) => x.a === 'trim' && x.up === true]];
 function aggregateMoves(pred) {
   const m = {};
-  S.f13.managers.forEach((mg) => mg.moves.forEach((x) => {
+  f13Current().forEach((mg) => mg.moves.forEach((x) => {
     if (!pred(x)) return;
     const k = x.t || x.c;
     const g = (m[k] ||= { key: k, t: x.t, n: x.n, sec: x.sec, total: 0, by: [] });
@@ -659,9 +661,9 @@ function tradePanel(title, modes, cur, id, sign) {
 }
 function viewTrades() {
   if (!f13Ready()) { $('#view').innerHTML = f13Empty(); return; }
-  const period = S.f13.managers[0].period;
+  const cur = f13Current(), period = cur[0].period;
   $('#view').innerHTML = `<div class="note" style="padding-top:0">${esc(DISCLAIMER)}</div>
-    <div class="card-h" style="padding-left:0">최근 분기 거장 매매 랭킹 <span class="mute" style="font-weight:400">${esc(period)} 기준 · ${S.f13.managers.length}명</span></div>
+    <div class="card-h" style="padding-left:0">최근 분기 거장 매매 랭킹 <span class="mute" style="font-weight:400">${esc(period)} 기준 · ${cur.length}명</span></div>
     <div class="two">${tradePanel('많이 매수된 종목', BUY_MODES, S.tradeBuy, 'buy', 1)}${tradePanel('많이 매도된 종목', SELL_MODES, S.tradeSell, 'sell', -1)}</div>
     <div class="note">* 금액은 분기 말 평가액·보유 주식 수 변화로 추정한 값입니다. 물타기·불타기는 증가분이 있으면서 분기 말 추정 주가가 직전 분기 말보다 낮았는지/높았는지로, 손절·이익 실현은 감소분이 있으면서 같은 기준으로 구분한 근사치이며 실제 매입 단가가 아닙니다.</div>`;
   $('#view').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (!b) return; const [side, mode] = b.dataset.mode.split(':'); if (side === 'buy') S.tradeBuy = mode; else S.tradeSell = mode; viewTrades(); };
@@ -671,13 +673,13 @@ function viewTrades() {
 function viewCommon() {
   if (!f13Ready()) { $('#view').innerHTML = f13Empty(); return; }
   const m = {};
-  S.f13.managers.forEach((mg) => mg.top.forEach((h) => {
+  f13Current().forEach((mg) => mg.top.forEach((h) => {
     const k = h.t || h.c; const g = (m[k] ||= { t: h.t, name: holdName(h), sec: h.sec, n: 0, v: 0, w: 0, who: [] });
     g.n++; g.v += h.v; g.w += h.w; g.who.push(mg.person);
   }));
   const rows = Object.values(m).sort((a, b) => b.n - a.n || b.v - a.v).slice(0, 40);
   $('#view').innerHTML = `<div class="note" style="padding-top:0">${esc(DISCLAIMER)}</div>
-    <div class="card"><div class="card-h">여러 거장이 함께 보유한 종목 <span class="mute" style="font-weight:400">각 거장 상위 ${S.f13.managers[0].top.length}개 종목 기준 · ${S.f13.managers.length}명</span></div>
+    <div class="card"><div class="card-h">여러 거장이 함께 보유한 종목 <span class="mute" style="font-weight:400">각 거장 상위 ${S.f13.managers[0].top.length}개 종목 기준 · ${f13Current().length}명</span></div>
     <div class="tbl-wrap"><table><thead><tr><th>#</th><th>종목</th><th>섹터</th><th class="num">보유 거장 수</th><th class="num">합계 평가액</th><th class="num">평균 비중</th><th>보유 거장</th></tr></thead><tbody>
     ${rows.map((g, i) => `<tr><td class="mute">${i + 1}</td><td class="nm"><b>${esc(g.name)}</b><small>${esc(g.t || '')}</small></td><td>${esc(g.sec)}</td><td class="num"><b>${g.n}</b></td><td class="num">${fmtUsd(g.v)}</td><td class="num">${(g.w / g.n).toFixed(2)}%</td><td style="white-space:normal;max-width:360px">${g.who.slice(0, 6).map((w) => `<span class="pill">${esc(w)}</span>`).join('')}${g.who.length > 6 ? `<span class="mute">외 ${g.who.length - 6}명</span>` : ''}</td></tr>`).join('')}
     </tbody></table></div></div>`;
@@ -787,7 +789,7 @@ function hfWhy(sel, items, weight, sub) {
 }
 function guruCount(t) {
   if (!f13Ready()) return null;
-  return S.f13.managers.filter((mg) => mg.top.some((h) => h.t === t)).length;
+  return f13Current().filter((mg) => mg.top.some((h) => h.t === t)).length;
 }
 const HF_CHECK_URL = 'https://github.com/vx1224/nq-report/actions/workflows/ai-fund-check.yml';
 function hfCheckResult(t) {
@@ -1443,7 +1445,7 @@ function viewStock(arg) {
   if (!u) { $('#view').innerHTML = `<div class="card"><div class="card-h">종목 상세</div><div class="empty">${esc(t || '종목')}을(를) 찾지 못했습니다. 위 검색창에서 종목을 고르세요.</div></div>`; return; }
   S.sel = t;
   const q = S.quotes[t] || {}, stat = (k, v) => `<div><div class="mute" style="font-size:11px;font-weight:400;margin-bottom:2px">${k}</div><div>${v}</div></div>`;
-  const holders = (S.f13?.managers || []).map((m) => ({ m, h: m.top.find((x) => x.t === t), mv: (m.moves || []).find((x) => x.t === t) })).filter((x) => x.h || x.mv)
+  const holders = f13Current().map((m) => ({ m, h: m.top.find((x) => x.t === t), mv: (m.moves || []).find((x) => x.t === t) })).filter((x) => x.h || x.mv)
     .sort((a, b) => (b.h?.w || 0) - (a.h?.w || 0));
   const news = (S.news?.tickers?.[t] || []).slice(0, 12);
   $('#view').innerHTML = `<div class="chips" id="favBar" style="padding:0 0 12px"></div><div class="card"><div class="card-h"><span>${favBtn(t)}${esc(pretty(u.n))} <span class="mute" style="font-weight:400">${esc(t)} · ${esc(u.th || '')} · ${esc(SECTOR_KO[u.sec] || '')}</span></span><span style="font-weight:400">${fmtPrice(q.p)} ${fmtPct(q.chg)}</span></div>

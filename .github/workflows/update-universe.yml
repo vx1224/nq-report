@@ -57,5 +57,7 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "chore: update stock universe"
-            for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break || sleep 5; done
+            # 겹치면 이 작업이 방금 만든 값을 쓰고, 3번 다 안 되면 실패로 남긴다
+            for i in 1 2 3; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push && exit 0 || sleep 5; done
+            exit 1
           fi

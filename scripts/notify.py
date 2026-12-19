@@ -138,7 +138,7 @@ def messages(state: dict) -> tuple[list[tuple[str, object]], dict]:
 
     secs = sec_items()
     seen = set(state.get("sec_seen", []))
-    if "sec_seen" in state:
+    if seen:  # 본 공시가 하나도 없으면 첫 수집 → 지난 공시를 한꺼번에 보내지 않고 기억만
         fresh = sorted([(t, x) for t, x in secs if x["url"] not in seen], key=lambda p: p[1].get("at", ""))
         for t, x in fresh[-MAX_SEC:]:
             out.append(("news", sec_msg(t, x)))

@@ -16,11 +16,11 @@ GitHub Pages가 `main` 브랜치를 그대로 서빙한다: https://vx1224.githu
 | 스크립트 | 출력 | 워크플로 / 주기 |
 |---|---|---|
 | update_market.py, update_intraday.py, update_options.py | market_data, intraday, options | update-market.yml, 30분마다 |
-| ai_summary.py | ai_summary | ai-summary.yml |
-| ai_fund.py | hedge_fund, hf_checks, ai_fund/state | ai-hedge-fund.yml (장 마감 후), ai-fund-check.yml. 금리·물가는 market_env.json 을 읽어 판단에 함께 넣음 |
+| ai_summary.py | ai_summary | ai-summary.yml, calendar.yml 이 끝나면 |
+| ai_fund.py | hedge_fund, hf_checks, ai_fund/state | ai-hedge-fund.yml (market-env.yml 이 끝나면), ai-fund-check.yml. 금리·물가는 market_env.json 을 읽어 판단에 함께 넣음 |
 | update_news.py | news | news.yml, 3시간마다 |
-| market_env.py | market_env | market-env.yml, 평일 장 마감 후. 공포·탐욕 지수는 CNN 값 공개 기록(GitHub JakeLaoyu/fear-greed-index)을 update-market.yml 이 30분마다 확인(`--fg`), 못 받으면 자체 계산 |
-| econ_calendar.py | calendar | calendar.yml, 매일 |
+| market_env.py | market_env | market-env.yml, 평일 장 마감 후(동부 16:45). 공포·탐욕 지수는 CNN 값 공개 기록(GitHub JakeLaoyu/fear-greed-index)을 update-market.yml 이 30분마다 확인(`--fg`), 못 받으면 자체 계산 |
+| econ_calendar.py | calendar | calendar.yml, 평일은 market-env.yml 이 끝나면·주말 동부 16:45 |
 | update_13f.py | 13f | update-13f.yml, 매일 |
 | backtest_score.py | backtest | backtest.yml, 매주 금 |
 | build_universe.py | universe | update-universe.yml, 매주 일 |

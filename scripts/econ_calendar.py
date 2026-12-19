@@ -126,9 +126,15 @@ def event(when_et: datetime, has_time: bool, kind: str, title: str, imp: int, **
     return e
 
 
-# FRED 발표(release) 번호 → (한국어 이름, 중요도). 발표 시각은 모두 동부 시간 오전 8시 30분.
+# FRED 발표(release) 번호 → (한국어 이름, 중요도). 발표 시각은 release_time().
 FRED_RELEASES = {10: ("소비자물가(CPI)", 3), 50: ("고용보고서(비농업 일자리·실업률)", 3), 46: ("생산자물가(PPI)", 2),
                  192: ("구인·이직(JOLTS)", 2), 11: ("고용비용지수(ECI)", 2)}
+
+
+
+def release_time(d: date, name: str) -> datetime:
+    """BLS 발표 시각(동부): JOLTS 만 오전 10시, 나머지는 오전 8시 30분."""
+    return datetime(d.year, d.month, d.day, *((10, 0) if "JOLTS" in name else (8, 30)), tzinfo=ET)
 
 
 def fred_releases(key: str, lo: date, hi: date) -> list[dict]:
@@ -146,7 +152,7 @@ def fred_releases(key: str, lo: date, hi: date) -> list[dict]:
         for r in rows:
             if not lo.isoformat() <= r["date"] <= hi.isoformat():
                 continue
-            when = datetime.fromisoformat(r["date"]).replace(hour=8, minute=30, tzinfo=ET)
+            when = release_time(date.fromisoformat(r["date"]), name)
             out.append(event(when, True, "macro", name, imp, source="BLS", detail="FRED 발표 일정"))
         time.sleep(0.6)
     return out
@@ -170,7 +176,7 @@ def bls_pages(lo: date, hi: date) -> list[dict]:
             except ValueError:
                 continue
             if lo <= d <= hi:
-                out.append(event(datetime(d.year, d.month, d.day, 8, 30, tzinfo=ET), True, "macro", name, imp, source="BLS",
+                out.append(event(release_time(d, name), True, "macro", name, imp, source="BLS",
                                  detail="BLS 발표 일정"))
         time.sleep(1)
     return out

@@ -3,7 +3,11 @@ name: Economic Calendar
 # 미국 경제지표 발표(BLS·BEA), FOMC, 추적 종목 실적 발표일 → data/calendar.json
 on:
   schedule:
-    - cron: "51 21 * * *" # 매일 1회 (한국 시간 오전 6시 51분)
+    - cron: "45 16 * * 0,6" # 주말만 직접 예약, 평일은 시장환경점수 다음에
+      timezone: "America/New_York"
+  workflow_run:
+    workflows: ["Market Environment Score"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -46,5 +50,7 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "chore: update economic calendar"
-            for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break || sleep 5; done
+            # 겹치면 이 작업이 방금 만든 값을 쓰고, 3번 다 안 되면 실패로 남긴다
+            for i in 1 2 3; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push && exit 0 || sleep 5; done
+            exit 1
           fi

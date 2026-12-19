@@ -3,7 +3,7 @@
 기사: yfinance Ticker.news (제목·언론사·링크만 저장, 본문은 원문 링크로)
 공시: SEC EDGAR submissions (8-K)
 한국어 한 줄: 무료 LLM(llm.py 순서)이 있으면 새 기사 제목만 번역·요약. 없거나 실패해도 기사는 저장된다.
-결과: data/news.json (종목별 최근 KEEP_DAYS일, 최대 MAX_PER개). 실행: python scripts/update_news.py
+결과: data/news.json (종목별 최근 KEEP_DAYS일, 기사는 최대 MAX_PER개·공시는 전부). 실행: python scripts/update_news.py
 """
 
 from __future__ import annotations
@@ -96,11 +96,13 @@ def korean_lines(titles: list[str]) -> dict[str, str]:
 
 
 def merge(old: list[dict], new: list[dict], cutoff: str) -> list[dict]:
-    """링크로 중복 제거(이미 있던 한국어 줄은 유지), 기간이 지난 것 버리고 최신순 MAX_PER개."""
+    """링크로 중복 제거(이미 있던 한국어 줄은 유지), 기간이 지난 것 버리고 최신순. 기사만 MAX_PER개로 자른다(공시가 기사에 밀려나지 않게)."""
     by = {x["url"]: x for x in old}
     for x in new:
         by[x["url"]] = {**x, **({"ko": by[x["url"]]["ko"]} if by.get(x["url"], {}).get("ko") else {})}
-    return sorted((x for x in by.values() if x["at"] >= cutoff), key=lambda x: x["at"], reverse=True)[:MAX_PER]
+    items = sorted((x for x in by.values() if x["at"] >= cutoff), key=lambda x: x["at"], reverse=True)
+    news = [x for x in items if x["k"] != "sec"][:MAX_PER]
+    return [x for x in items if x["k"] == "sec" or x in news]
 
 
 def self_check():
@@ -110,6 +112,9 @@ def self_check():
     a = {"k": "news", "t": "A", "src": "", "url": "u", "at": "2026-12-16T00:00:00Z", "ko": "가"}
     m = merge([a, {**a, "url": "x", "at": "2000-01-01T00:00:00Z"}], [{**a, "ko": None, "t": "A2"}], "2026-12-01")
     assert len(m) == 1 and m[0]["ko"] == "가" and m[0]["t"] == "A2"
+    many = [{**a, "url": f"n{i}", "at": "2026-12-18T00:00:00Z"} for i in range(MAX_PER + 5)]
+    m = merge([], many + [{**a, "k": "sec", "url": "s", "at": "2026-12-09T21:00:00Z"}], "2026-12-01")
+    assert len(m) == MAX_PER + 1 and m[-1]["k"] == "sec"  # 오래된 공시도 새 기사에 밀려나지 않는다
 
 
 def main() -> int:
