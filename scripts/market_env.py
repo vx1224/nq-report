@@ -4,7 +4,7 @@
 부문 점수 = 부문 안 지표 점수의 평균, 시장환경점수 = 5개 부문 평균, 주가를 뺀 점수 = 주가·변동성 빼고 4개 부문 평균.
 과거 점수도 같은 전체 분포로 매기므로 '그때 알 수 있던 점수'와는 조금 다르다(설명용 지표, 매매 신호 아님).
 
-데이터: FRED 공식 API(FRED_API_KEY, 없으면 공개 CSV) + yfinance(S&P 500·VIX·MOVE·원자재). 결과는 data/market_env.json.
+데이터: FRED 공식 API(FRED_API_KEY, 없으면 공개 CSV, 금리 7개는 us-finance-data 저장소가 예비) + yfinance(S&P 500·VIX·MOVE·원자재). 결과는 data/market_env.json.
 실행: python scripts/market_env.py  (GitHub Actions 가 매일 미국장 마감 후 실행)
       python scripts/market_env.py --fg  (공포·탐욕 지수만 갱신, update-market.yml 이 30분마다 실행)
 """
@@ -59,8 +59,27 @@ def _fred_csv(series_id: str) -> pd.Series:
     return pd.Series({pd.Timestamp(d): float(v) for d, v in rows if v not in ("", ".")}, name=series_id, dtype=float)
 
 
+# FRED 가 안 될 때만 쓰는 예비: 같은 값을 연준·뉴욕 연은 원본에서 받아 두는 저장소 (키 불필요)
+BACKUP_URL = "https://raw.githubusercontent.com/vx1224/us-finance-data/main/data/rates/{}.csv"
+BACKUP_FILES = {"DFF": "effr", "SOFR": "sofr", "DGS6MO": "ust_6m", "DGS2": "ust_2y", "DGS10": "ust_10y",
+                "DGS30": "ust_30y", "DFII10": "tips_10y"}
+BACKUP_MAX_AGE_DAYS = 10  # 예비 저장소의 수집이 멈췄을 때 묵은 금리를 쓰지 않게
+
+
+def _backup_csv(series_id: str) -> pd.Series:
+    text = urllib.request.urlopen(BACKUP_URL.format(BACKUP_FILES[series_id]), timeout=60).read().decode("utf-8")
+    s = pd.Series({pd.Timestamp(r["date"]): float(r["value"]) for r in csv.DictReader(io.StringIO(text))},
+                  name=series_id, dtype=float)
+    if s.empty or (pd.Timestamp.now() - s.index.max()).days > BACKUP_MAX_AGE_DAYS:
+        raise ValueError("예비 데이터가 비었거나 오래됨")
+    print(f"[market_env] {series_id} 예비 저장소 사용 (최신 {s.index.max().date()})")
+    return s
+
+
 def fred(series_id: str) -> pd.Series:
     sources = ([("API", _fred_api)] if FRED_KEY else []) + [("CSV", _fred_csv)]
+    if series_id in BACKUP_FILES:
+        sources.append(("예비", _backup_csv))
     for attempt in range(3):
         for name, get in sources:
             try:
