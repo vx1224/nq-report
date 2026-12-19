@@ -74,6 +74,12 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 12px; }
   .chip { border: 1px solid var(--line); background: var(--panel2); border-radius: 16px; padding: 5px 12px; color: #cfcfd6; }
   .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .fav { background: none; border: 0; padding: 6px; margin: -6px 0; color: var(--mute); font-size: 17px; line-height: 1; cursor: pointer; }
+  .fav.on { color: var(--accent); }
+  #thead th, #tbody td { padding-left: 6px; padding-right: 6px; }
+  #thead .fv, #tbody .fv { width: 30px; padding: 0 0 0 6px; } #thead .fv + th, #tbody .fv + td { padding-left: 4px; }
+  #tbody .nm b, #tbody .nm small { max-width: 160px; overflow: hidden; text-overflow: ellipsis; } #tbody .nm small { display: block; }
+  a.chip { text-decoration: none; }
   .btn { background: var(--panel2); border: 1px solid var(--line); color: #fff; border-radius: 5px; padding: 5px 10px; font-weight: 600; }
   .btn.ghost { background: var(--panel2); border: 1px solid var(--line); color: var(--text); }
   .pager { display: flex; justify-content: center; gap: 4px; padding: 12px; }
@@ -344,6 +350,27 @@ function drawChart() {
   }));
 }
 
+/* ---------------------------------------------------------------- 즐겨찾기 */
+// shortcut: 이 브라우저에만 저장(PC·휴대폰 따로), 기기끼리 맞추려면 로그인 있는 저장소가 필요
+const FAV = '즐겨찾기';
+try { S.favs = JSON.parse(localStorage.getItem('favs')); } catch (e) { /* 저장소를 못 쓰는 브라우저 */ }
+if (!Array.isArray(S.favs)) S.favs = [];
+function favBtn(t) { const on = S.favs.includes(t); return `<button class="fav ${on ? 'on' : ''}" data-fav="${esc(t)}" aria-pressed="${on}" aria-label="${esc(t)} 즐겨찾기" title="즐겨찾기 ${on ? '해제' : '추가'}">${on ? '★' : '☆'}</button>`; }
+function favBar() {
+  return S.favs.map((t) => `<a class="chip ${t === S.sel ? 'on' : ''}" href="#stock/${esc(t)}">${esc(t)} ${t === S.sel ? '' : fmtPct(S.quotes[t]?.chg)}</a>`).join('') || '<span class="mute" style="font-size:12.5px">종목 이름 옆 별(☆)을 누르면 여기에 모아 볼 수 있습니다.</span>';
+}
+// 표의 줄 클릭(종목 선택)보다 먼저 처리해야 해서 capture 로 받는다
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-fav]'); if (!b) return;
+  e.stopPropagation();
+  const t = b.dataset.fav;
+  S.favs = S.favs.includes(t) ? S.favs.filter((x) => x !== t) : [...S.favs, t];
+  try { localStorage.setItem('favs', JSON.stringify(S.favs)); } catch (err) { /* 이번 화면에서만 유지 */ }
+  if ($('#tbody')) renderTable();
+  if ($('#favBar')) $('#favBar').innerHTML = favBar();
+  document.querySelectorAll('[data-fav]').forEach((x) => { if (x.dataset.fav === t) x.outerHTML = favBtn(t); });
+}, true);
+
 /* ---------------------------------------------------------------- AI 시황 요약 */
 function kst(utc) {
   const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(utc || ''); if (!m) return utc || '-';
@@ -372,13 +399,13 @@ function aiCard() {
 function viewMarket() {
   const keys = Object.keys(IDX_LABEL).filter((k) => S.idx[k] && isNum(S.idx[k].price));
   const strip = keys.map((k) => { const i = S.idx[k]; const dec = k === 'us10y' || k === 'vix' ? 2 : 2; return `<div class="card idx"><div class="l">${IDX_LABEL[k]}</div><div class="v num" style="text-align:left">${Number(i.price).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })}</div><div>${fmtPct(i.change_pct)}</div></div>`; }).join('');
-  const themes = ['전체', ...[...new Set(S.uni.map((s) => s.th))]];
+  const themes = ['전체', FAV, ...[...new Set(S.uni.map((s) => s.th))]];
   $('#view').innerHTML = `
     ${aiCard()}
     <div class="strip">${strip || '<div class="card idx mute">지수 데이터 없음</div>'}</div>
     <div class="grid-home">
       <div class="stack">
-        <div class="card"><div class="card-h"><span><span id="chartTitle"></span> <a id="chartMore" class="mute" style="font-weight:400;font-size:12px;margin-left:6px">종목 상세 →</a></span><span class="mute" style="font-weight:400;font-size:11.5px">${S.updated ? '시세 기준 ' + esc(S.updated) : ''}</span></div><div id="tv"></div></div>
+        <div class="card"><div class="card-h"><span><span id="chartFav"></span><span id="chartTitle"></span> <a id="chartMore" class="mute" style="font-weight:400;font-size:12px;margin-left:6px">종목 상세 →</a></span><span class="mute" style="font-weight:400;font-size:11.5px">${S.updated ? '시세 기준 ' + esc(S.updated) : ''}</span></div><div id="tv"></div></div>
         <div class="card">
           <div class="card-h"><span>주식 (시총 $50B 이상)</span><span class="mute" id="cnt" style="font-weight:400"></span></div>
           <div class="chips" id="themeChips"></div>
@@ -397,12 +424,12 @@ function viewMarket() {
   renderTable(); renderTop(); renderThemeHeat(); drawChart(); setChartTitle();
 }
 function renderThemeChips() { document.querySelectorAll('#themeChips .chip').forEach((b) => b.classList.toggle('on', b.dataset.theme === S.theme)); }
-function setChartTitle() { const u = byTicker()[S.sel]; const el = $('#chartTitle'); if (el && u) el.textContent = `${u.n} (${u.s}) · ${u.th}`; const a = $('#chartMore'); if (a && u) a.href = '#stock/' + u.s; }
+function setChartTitle() { const u = byTicker()[S.sel]; const el = $('#chartTitle'); if (el && u) el.textContent = `${u.n} (${u.s}) · ${u.th}`; const a = $('#chartMore'); if (a && u) { a.href = '#stock/' + u.s; $('#chartFav').innerHTML = favBtn(u.s); } }
 
 const COLS = [['s', '종목명/티커'], ['p', '가격'], ['mc', '시가총액'], ['chg', '1D'], ['w1', '1W'], ['m1', '1M'], ['m6', '6M'], ['ytd', 'YTD'], ['y1', '1Y']];
 function sortVal(r, k) { if (k === 's') return r.s; if (k === 'mc') return r.mc; if (k === 'p') return r.q?.p; return r.q ? r.q[k] : null; }
 function renderTable() {
-  const rows = stockRows().filter((r) => S.theme === '전체' || r.th === S.theme);
+  const rows = stockRows().filter((r) => S.theme === '전체' || (S.theme === FAV ? S.favs.includes(r.s) : r.th === S.theme));
   rows.sort((a, b) => {
     const x = sortVal(a, S.sortKey), y = sortVal(b, S.sortKey);
     if (!isNum(x) && typeof x !== 'string') return 1; if (!isNum(y) && typeof y !== 'string') return -1;
@@ -411,9 +438,9 @@ function renderTable() {
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE)); S.page = Math.min(S.page, pages);
   const part = rows.slice((S.page - 1) * PAGE_SIZE, S.page * PAGE_SIZE);
   $('#cnt').textContent = `${rows.length}종목`;
-  $('#thead').innerHTML = '<tr>' + COLS.map(([k, l]) => `<th class="sort ${k === 's' ? '' : 'num'}" data-k="${k}">${l}${S.sortKey === k ? (S.sortDir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('') + '</tr>';
+  $('#thead').innerHTML = '<tr><th class="fv"></th>' + COLS.map(([k, l]) => `<th class="sort ${k === 's' ? '' : 'num'}" data-k="${k}">${l}${S.sortKey === k ? (S.sortDir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('') + '</tr>';
   $('#thead').onclick = (e) => { const th = e.target.closest('[data-k]'); if (!th) return; const k = th.dataset.k; if (S.sortKey === k) S.sortDir *= -1; else { S.sortKey = k; S.sortDir = k === 's' ? 1 : -1; } S.page = 1; renderTable(); };
-  $('#tbody').innerHTML = part.map((r) => `<tr class="click ${r.s === S.sel ? 'sel' : ''}" data-s="${esc(r.s)}"><td class="nm"><b>${esc(r.n)}</b><small>${esc(r.s)} · ${esc(r.th)}</small></td><td class="num">${fmtPrice(r.q?.p)}</td><td class="num">${fmtUsd(r.mc)}</td>${['chg', 'w1', 'm1', 'm6', 'ytd', 'y1'].map((k) => `<td class="num">${fmtPct(r.q?.[k])}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="9" class="empty">표시할 종목이 없습니다.</td></tr>';
+  $('#tbody').innerHTML = part.map((r) => `<tr class="click ${r.s === S.sel ? 'sel' : ''}" data-s="${esc(r.s)}"><td class="fv">${favBtn(r.s)}</td><td class="nm" title="${esc(r.n)}"><b>${esc(r.n)}</b><small>${esc(r.s)} · ${esc(r.th)}</small></td><td class="num">${fmtPrice(r.q?.p)}</td><td class="num">${fmtUsd(r.mc)}</td>${['chg', 'w1', 'm1', 'm6', 'ytd', 'y1'].map((k) => `<td class="num">${fmtPct(r.q?.[k])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="10" class="empty">${S.theme === FAV ? '아직 즐겨찾기한 종목이 없습니다. 종목 이름 옆 별(☆)을 눌러 추가하세요.' : '표시할 종목이 없습니다.'}</td></tr>`;
   $('#tbody').onclick = (e) => { const tr = e.target.closest('[data-s]'); if (!tr) return; selectStock(tr.dataset.s); };
   renderPager('#pager', pages, S.page, (p) => { S.page = p; renderTable(); });
 }
@@ -1395,7 +1422,7 @@ function viewStock(arg) {
   const holders = (S.f13?.managers || []).map((m) => ({ m, h: m.top.find((x) => x.t === t), mv: (m.moves || []).find((x) => x.t === t) })).filter((x) => x.h || x.mv)
     .sort((a, b) => (b.h?.w || 0) - (a.h?.w || 0));
   const news = (S.news?.tickers?.[t] || []).slice(0, 12);
-  $('#view').innerHTML = `<div class="card"><div class="card-h"><span>${esc(pretty(u.n))} <span class="mute" style="font-weight:400">${esc(t)} · ${esc(u.th || '')} · ${esc(SECTOR_KO[u.sec] || '')}</span></span><span style="font-weight:400">${fmtPrice(q.p)} ${fmtPct(q.chg)}</span></div>
+  $('#view').innerHTML = `<div class="chips" id="favBar" style="padding:0 0 12px">${favBar()}</div><div class="card"><div class="card-h"><span>${favBtn(t)}${esc(pretty(u.n))} <span class="mute" style="font-weight:400">${esc(t)} · ${esc(u.th || '')} · ${esc(SECTOR_KO[u.sec] || '')}</span></span><span style="font-weight:400">${fmtPrice(q.p)} ${fmtPct(q.chg)}</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px 36px;padding:2px 14px 14px;font-size:14px;font-weight:600">
         ${stat('1주', fmtPct(q.w1))}${stat('1달', fmtPct(q.m1))}${stat('6달', fmtPct(q.m6))}${stat('올해', fmtPct(q.ytd))}${stat('1년', fmtPct(q.y1))}${stat('RSI(14)', isNum(q.rsi) ? Number(q.rsi).toFixed(0) : '-')}${stat('52주 고가', fmtPrice(q.hi))}${stat('52주 저가', fmtPrice(q.lo))}${stat('시가총액', fmtUsd(u.mc))}
       </div></div>
