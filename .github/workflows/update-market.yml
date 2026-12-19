@@ -52,5 +52,7 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "chore: update market_data.json"
-            git push
+            # 그사이 다른 커밋이 올라왔으면 받아서 다시 푸시, 3번 다 안 되면 실패로 남긴다
+            for i in 1 2 3; do git pull --rebase origin main && git push && exit 0 || sleep 5; done
+            exit 1
           fi
