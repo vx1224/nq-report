@@ -18,12 +18,11 @@ PROVIDERS = {  # 회사: (주소, 키 환경변수)
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI_API_KEY"),
     "cerebras": ("https://api.cerebras.ai/v1/chat/completions", "CEREBRAS_API_KEY"),
     "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY"),
-    "github": ("https://models.github.ai/inference/chat/completions", "GITHUB_TOKEN"),  # GitHub Models (Actions 토큰, models: read)
     "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY"),
 }
-# 성능 순 (2026-12 기준 판단): Gemini 3.6 Flash > gpt-oss-120b(Cerebras·Groq 같은 모델, 한도가 따로) > GPT-4.1(GitHub)
+# 성능 순 (2026-12 기준 판단): Gemini 3.6 Flash > gpt-oss-120b(Cerebras·Groq 같은 모델, 한도가 따로)
 # > OpenRouter 무료 모델 > Gemini 3.5 Flash Lite(마지막 예비)
-DEFAULT_CHAIN = ["gemini-3.6-flash", "cerebras:gpt-oss-120b", "groq:openai/gpt-oss-120b", "github:openai/gpt-4.1",
+DEFAULT_CHAIN = ["gemini-3.6-flash", "cerebras:gpt-oss-120b", "groq:openai/gpt-oss-120b",
                  "openrouter:openai/gpt-oss-120b:free", "gemini-3.5-flash-lite"]
 SKIP_CODES = {400, 401, 403, 404, 413, 429}  # 같은 모델로 다시 해도 안 됨 → 다음 모델로
 
@@ -78,7 +77,6 @@ def call(spec: str, messages: list, temperature: float = 0.3, max_tokens: int = 
 def self_check():
     assert split("gemini-3.6-flash") == ("gemini", "gemini-3.6-flash")
     assert split("openrouter:openai/gpt-oss-120b:free") == ("openrouter", "openai/gpt-oss-120b:free")
-    assert split("github:openai/gpt-4.1") == ("github", "openai/gpt-4.1")
     old = dict(os.environ)
     try:
         for _, env in PROVIDERS.values():

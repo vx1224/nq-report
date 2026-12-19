@@ -29,7 +29,7 @@ MARKET_PATH = Path("data/market_data.json")
 UNIVERSE_PATH = Path("data/universe.json")
 OUTPUT_PATH = Path("data/ai_summary.json")
 
-# 모델 순서는 llm.py (Gemini 3.6 Flash → Cerebras → Groq → GitHub Models → OpenRouter → Gemini Lite)
+# 모델 순서는 llm.py (Gemini 3.6 Flash → Cerebras → Groq → OpenRouter → Gemini Lite)
 MAX_ATTEMPTS = 3  # 검증 실패 시 다시 요청하는 횟수
 
 INDEX_LABEL = {
