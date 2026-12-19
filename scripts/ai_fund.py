@@ -384,8 +384,8 @@ def execute(state: dict, weights: dict, prices: dict, day: str) -> None:
         state["positions"][t] = want
         state["trades"].insert(0, {"d": day, "t": t, "side": "buy" if qty > 0 else "sell", "qty": abs(qty), "price": round(fill, 2)})
     state["positions"] = {t: sh for t, sh in state["positions"].items() if sh}
-    # shortcut: 주 20건 안팎이라 2년치쯤. 넘으면 백테스트 화면의 종목별 손익이 잘린 기록으로 계산됨
-    state["trades"] = state["trades"][:2000]
+    # 매매 기록은 자르지 않고 전부 남긴다(운용 현황 화면의 종목별 손익이 전체 기록으로 계산됨).
+    # 매일 20건 안팎 × 건당 약 80바이트라 1년에 0.4MB 정도
 
 
 # ---------------------------------------------------------------- 실행

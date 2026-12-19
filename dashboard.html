@@ -1058,7 +1058,9 @@ function viewOps() {
   const money = (v) => `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : 'mute'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${fmtUsd(Math.abs(v))}</span>`;
   const state = (r) => (r.pos > 0 ? `보유 ${r.pos.toLocaleString()}주` : r.pos < 0 ? `<span class="down">공매도 ${(-r.pos).toLocaleString()}주</span>` : '<span class="mute">정리</span>');
   const days = [...new Set(tr.map((f) => f.d))];  // 최신 순
-  const dayHtml = days.map((d) => {
+  const OPS_DAYS = 20;  // 매일 매매라 길어지므로 최근 20일만 먼저 그리고 나머지는 '더 보기'
+  const shownDays = S.opsAllDays ? days : days.slice(0, OPS_DAYS);
+  const dayHtml = shownDays.map((d) => {
     const fs = tr.filter((f) => f.d === d), amt = (f) => fmtUsd(f.qty * f.price);
     const side = (s, label, cls) => {
       const xs = fs.filter((f) => f.side === s);
@@ -1098,7 +1100,7 @@ function viewOps() {
         <tr><td colspan="8" class="mute">합계 (매매 비용 포함)</td><td class="num"><b>${money(tot)}</b></td><td class="num">${fmtPct(tot / cap * 100)}</td><td></td></tr>
       </tbody></table>` : '<div class="note">아직 체결된 매매가 없습니다.</div>'}</div></div>
     <div class="card"><div class="card-h">리밸런싱 내역 <span class="mute" style="font-weight:400">최신 순 · 종목별 체결 금액 · 마우스를 올리면 체결가</span></div>
-      ${days.length ? dayHtml : '<div class="note">아직 없습니다.</div>'}</div>`;
+      ${days.length ? dayHtml : '<div class="note">아직 없습니다.</div>'}${days.length > shownDays.length ? `<div style="padding:10px 14px;border-top:1px solid var(--line)"><button class="chip" onclick="S.opsAllDays = true; viewOps()">이전 ${days.length - shownDays.length}일 더 보기</button></div>` : ''}</div>`;
 }
 const opsLink = '<div class="note" style="margin-top:14px">AI 펀드의 종목별 손익·리밸런싱 내역은 <a href="#aiops" style="text-decoration:underline">AI 펀드 운용 현황</a>에서 볼 수 있습니다.</div>';
 function viewBacktest() {
