@@ -1,5 +1,14 @@
 {
- "sec_seen": [],
+ "sec_seen": [
+  "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm",
+  "https://www.sec.gov/Archives/edgar/data/1181412/000162828026077534/spcx-20261207.htm",
+  "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm",
+  "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm",
+  "https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-20261214.htm",
+  "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-20261209.htm",
+  "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/mu-20261217.htm",
+  "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm"
+ ],
  "hf_trade_day": "2026-12-18",
  "fg_label": "공포",
  "data_errs": [],
