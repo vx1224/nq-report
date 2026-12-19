@@ -28,6 +28,7 @@ import sys
 import time
 import traceback
 from datetime import date, datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -174,6 +175,51 @@ def ret(series: pd.Series, days: int):
     return num((s.iloc[-1] / s.iloc[-1 - days] - 1) * 100, 2)
 
 
+@lru_cache(maxsize=None)
+def per_usd(cur: str) -> float:
+    """1달러가 그 통화로 얼마인지."""
+    return 1.0 if cur == "USD" else float(yf.Ticker(f"{cur}=X").history(period="5d")["Close"].dropna().iloc[-1])
+
+
+def book_equity(t: str) -> tuple[float | None, float | None]:
+    """(보통주 자본, 총부채) 최근 재무상태표, 재무제표 통화."""
+    tk = yf.Ticker(t)
+    for name in ("quarterly_balance_sheet", "balance_sheet"):
+        bs = getattr(tk, name)
+        for row in ("Common Stock Equity", "Stockholders Equity"):
+            vals = bs.loc[row].dropna() if row in bs.index else []
+            if len(vals):
+                debt = bs.loc["Total Debt"].get(vals.index[0]) if "Total Debt" in bs.index else None
+                return float(vals.iloc[0]), num(debt)
+    return None, None
+
+
+def needs_fix(info: dict) -> bool:
+    """야후가 주가(달러)와 재무제표(자국 통화·원주 기준)를 섞어 PBR·EV·FCF 를 틀리게 주는 종목. BRK-B 는 A주 장부가로 나눈다."""
+    return (info.get("financialCurrency") or "USD") != (info.get("currency") or "USD") \
+        or (info.get("country") or "United States") != "United States" or 0 < (num(info.get("priceToBook")) or 1) < 0.1
+
+
+def fix_foreign(info: dict, fx: float | None, equity: float | None, bs_debt: float | None) -> dict:
+    """PBR·EV/EBITDA·FCF 를 시가총액(달러) 기준으로 다시 계산한 info. 믿을 수 없는 값은 None (AI 에게 안 준다)."""
+    out = {**info, "priceToBook": None, "enterpriseToEbitda": None, "freeCashflow": None}
+    mc = num(info.get("marketCap"))
+    if mc and fx:
+        debt, cash, ebitda, fcf = (num(info.get(k)) for k in ("totalDebt", "totalCash", "ebitda", "freeCashflow"))
+        # 재무상태표가 info 와 다른 통화면(PBR: 달러 보고) 총부채가 몇 배씩 어긋난다 → PBR 을 버린다
+        same_unit = not (debt and bs_debt) or 1 / 3 < bs_debt / debt < 3
+        if equity and same_unit:
+            out["priceToBook"] = mc / (equity / fx)
+        if ebitda and debt is not None and cash is not None:
+            out["enterpriseToEbitda"] = (mc + (debt - cash) / fx) / (ebitda / fx)
+        if fcf:
+            out["freeCashflow"] = fcf / fx
+    te, fe = num(info.get("trailingEps")), num(info.get("forwardEps"))
+    if info.get("financialCurrency") != info.get("currency") and te and fe and te > 0 and not 1 / 3 < fe / te < 3:
+        out["forwardPE"] = None  # 예상 EPS 가 원주 기준이거나 다른 통화 (SNY, SMFG)
+    return out
+
+
 def snapshot(t: str, closes: pd.DataFrame) -> dict:
     """에이전트에게 보여 줄 재무·주가 요약. 없는 값은 빠진다."""
     info = {}
@@ -181,9 +227,19 @@ def snapshot(t: str, closes: pd.DataFrame) -> dict:
         info = yf.Ticker(t).info or {}
     except Exception as exc:
         print(f"[ai_fund] {t} info failed: {exc}")
+    if needs_fix(info):
+        fx, equity, bs_debt = None, None, None
+        try:
+            fx = per_usd(info.get("financialCurrency") or "USD")
+            equity, bs_debt = book_equity(t)
+        except Exception as exc:
+            print(f"[ai_fund] {t} 환율·재무상태표 실패: {exc}")
+        info = fix_foreign(info, fx, equity, bs_debt)
     s = closes[t].dropna()
     px = float(s.iloc[-1]) if len(s) else None
     mc, fcf = num(info.get("marketCap")), num(info.get("freeCashflow"))
+    if fcf and mc and abs(fcf / mc) > 0.25:  # 금융 자회사 현금이 섞인 값(GM) 등은 주지 않는다
+        fcf = None
     target = num(info.get("targetMeanPrice"))
     snap = {
         "ticker": t, "name": info.get("longName") or info.get("shortName"),
@@ -594,6 +650,14 @@ def run_check(tickers: list[str]) -> int:
 
 
 def self_check() -> None:
+    tsm = {"currency": "USD", "financialCurrency": "TWD", "marketCap": 1800e9, "priceToBook": 68.2, "enterpriseToEbitda": 3.3,
+           "totalDebt": 1000e9, "totalCash": 4000e9, "ebitda": 3600e9, "freeCashflow": 1000e9, "trailingEps": 15, "forwardEps": 23, "forwardPE": 15}
+    assert needs_fix(tsm) and not needs_fix({"currency": "USD", "financialCurrency": "USD", "country": "United States", "priceToBook": 5})
+    f = fix_foreign(tsm, 32.0, 6400e9, 1000e9)
+    assert (f["priceToBook"], f["freeCashflow"], f["forwardPE"], round(f["enterpriseToEbitda"], 2)) == (9.0, 31.25e9, 15, 15.17), f
+    assert fix_foreign(tsm, 32.0, 6400e9, 31e9)["priceToBook"] is None  # 재무상태표 통화가 다름
+    f = fix_foreign({**tsm, "forwardEps": 80}, None, None, None)  # 환율을 못 받으면 틀린 값 대신 비운다
+    assert f["priceToBook"] is f["freeCashflow"] is f["enterpriseToEbitda"] is f["forwardPE"] is None
     me = {"as_of": "2026-12-18", "macro": [{"name": "국채 10년", "cur": 4.99}], "indicators": [{"key": "core_pce_yoy", "value": 3.261}],
           "policy_range": {"lower": 4.0, "upper": 4.25, "changes": [{"d": "2026-12-10", "bp": 25}]}}
     day = date(2026, 12, 21)
