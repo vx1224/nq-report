@@ -81,7 +81,7 @@
   #thead th, #tbody td { padding-left: 6px; padding-right: 6px; }
   #thead .fv, #tbody .fv, #favBody .fv { width: 30px; padding: 0 0 0 6px; } #thead .fv + th, #tbody .fv + td { padding-left: 4px; }
   #tbody .nm b, #tbody .nm small { max-width: 160px; overflow: hidden; text-overflow: ellipsis; } #tbody .nm small { display: block; }
-  a.chip { text-decoration: none; }
+  a.chip { text-decoration: none; } .chip[hidden] { display: none; }
   .btn { background: var(--panel2); border: 1px solid var(--line); color: #fff; border-radius: 5px; padding: 5px 10px; font-weight: 600; }
   .btn.ghost { background: var(--panel2); border: 1px solid var(--line); color: var(--text); }
   .pager { display: flex; justify-content: center; gap: 4px; padding: 12px; }
@@ -361,6 +361,22 @@ function favBtn(t) { const on = S.favs.includes(t); return `<button class="fav $
 function favBar() {
   return S.favs.map((t) => `<a class="chip ${t === S.sel ? 'on' : ''}" href="#stock/${esc(t)}">${esc(t)} ${t === S.sel ? '' : fmtPct(S.quotes[t]?.chg)}</a>`).join('') || '<span class="mute" style="font-size:12.5px">종목 이름 옆 별(☆)을 누르면 여기에 모아 볼 수 있습니다.</span>';
 }
+// 두 줄까지만 보이고 나머지는 '더보기'로 접는다. 지금 보는 종목은 접혀도 남긴다
+function drawFavBar() {
+  const el = $('#favBar'); if (!el) return;
+  el.innerHTML = favBar();
+  const chips = [...el.querySelectorAll('a.chip')], lines = () => new Set([...el.children].filter((c) => !c.hidden).map((c) => c.offsetTop)).size;
+  if (lines() <= 2) return;
+  const more = el.appendChild(document.createElement('button'));
+  more.className = 'chip'; more.textContent = '접기';
+  more.setAttribute('aria-expanded', !!S.favOpen);
+  more.onclick = () => { S.favOpen = !S.favOpen; drawFavBar(); $('#favBar > button')?.focus(); };
+  if (S.favOpen) return;
+  const rest = chips.filter((c) => !c.classList.contains('on'));
+  for (let n = 1; rest.length; n++) { rest.pop().hidden = true; more.textContent = `+${n}개 더보기`; if (lines() <= 2) break; }
+}
+let favTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(favTimer); favTimer = setTimeout(drawFavBar, 150); });
 // 표의 줄 클릭(종목 선택)보다 먼저 처리해야 해서 capture 로 받는다
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-fav]'); if (!b) return;
@@ -369,7 +385,7 @@ document.addEventListener('click', (e) => {
   S.favs = S.favs.includes(t) ? S.favs.filter((x) => x !== t) : [...S.favs, t];
   try { localStorage.setItem('favs', JSON.stringify(S.favs)); } catch (err) { /* 이번 화면에서만 유지 */ }
   if ($('#tbody')) renderTable();
-  if ($('#favBar')) $('#favBar').innerHTML = favBar();
+  drawFavBar();
   document.querySelectorAll('[data-fav]').forEach((x) => { if (x.dataset.fav === t) x.outerHTML = favBtn(t); });
 }, true);
 
@@ -1430,7 +1446,7 @@ function viewStock(arg) {
   const holders = (S.f13?.managers || []).map((m) => ({ m, h: m.top.find((x) => x.t === t), mv: (m.moves || []).find((x) => x.t === t) })).filter((x) => x.h || x.mv)
     .sort((a, b) => (b.h?.w || 0) - (a.h?.w || 0));
   const news = (S.news?.tickers?.[t] || []).slice(0, 12);
-  $('#view').innerHTML = `<div class="chips" id="favBar" style="padding:0 0 12px">${favBar()}</div><div class="card"><div class="card-h"><span>${favBtn(t)}${esc(pretty(u.n))} <span class="mute" style="font-weight:400">${esc(t)} · ${esc(u.th || '')} · ${esc(SECTOR_KO[u.sec] || '')}</span></span><span style="font-weight:400">${fmtPrice(q.p)} ${fmtPct(q.chg)}</span></div>
+  $('#view').innerHTML = `<div class="chips" id="favBar" style="padding:0 0 12px"></div><div class="card"><div class="card-h"><span>${favBtn(t)}${esc(pretty(u.n))} <span class="mute" style="font-weight:400">${esc(t)} · ${esc(u.th || '')} · ${esc(SECTOR_KO[u.sec] || '')}</span></span><span style="font-weight:400">${fmtPrice(q.p)} ${fmtPct(q.chg)}</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px 36px;padding:2px 14px 14px;font-size:14px;font-weight:600">
         ${stat('1주', fmtPct(q.w1))}${stat('1달', fmtPct(q.m1))}${stat('6달', fmtPct(q.m6))}${stat('올해', fmtPct(q.ytd))}${stat('1년', fmtPct(q.y1))}${stat('RSI(14)', isNum(q.rsi) ? Number(q.rsi).toFixed(0) : '-')}${stat('52주 고가', fmtPrice(q.hi))}${stat('52주 저가', fmtPrice(q.lo))}${stat('시가총액', fmtUsd(u.mc))}
       </div></div>
@@ -1447,7 +1463,7 @@ function viewStock(arg) {
           ${holders.length ? `<div class="tbl-wrap fill-b"><table><tbody>${holders.map(({ m, h, mv }) => `<tr data-c="${m.cik}" style="cursor:pointer"><td>${esc(m.person)}<div class="mute" style="font-size:11px">${esc(pretty(m.firm))}</div></td><td class="num">${h ? h.w.toFixed(2) + '%' : '-'}</td><td class="num">${mv ? `<span class="${mv.a === 'new' || mv.a === 'add' ? 'up' : 'down'}">${ACTION_KO[mv.a] || esc(mv.a)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
             : '<div class="empty fill-b" style="padding:18px">상위 보유 종목에 넣은 거장이 없습니다.</div>'}</div>
     </div>`;
-  drawChart(); drawFits(); bindVolTip();
+  drawFavBar(); drawChart(); drawFits(); bindVolTip();
   if (S.intra === undefined) loadIntra().then(() => { const el = $('#stVol'); if (el && S.sel === t) { el.innerHTML = volCard(t); drawFits(); } });
   if (S.hfChecks === undefined) loadHfChecks().then(() => { const el = $('#stAi'); if (el && S.sel === t) el.lastElementChild.innerHTML = hfCheckResult(t); });
   $('#view').onclick = (e) => {
