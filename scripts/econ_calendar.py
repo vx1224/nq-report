@@ -264,6 +264,32 @@ def earnings(today: date) -> tuple[list[dict], list[str]]:
     return out, errors
 
 
+def next_earnings(today: date) -> dict[str, list]:
+    """{화면 티커: [다음 실적일, 예상일이면 1]}. 종목 목록 전체를 야후 스크리너 몇 번으로 받는다(종목마다 부르지 않음)."""
+    import yfinance as yf
+    from yfinance import EquityQuery as Q
+
+    stocks = json.loads((OUT.parent / "universe.json").read_text(encoding="utf-8"))["stocks"]
+    want = {(s.get("yf") or s["s"]).replace(".", "-"): s["s"] for s in stocks}
+    # 목록 기준은 500억 달러지만 주가가 빠진 종목도 잡히게 넉넉히
+    q = Q("and", [Q("eq", ["region", "us"]), Q("is-in", ["exchange", "NMS", "NYQ", "NGM", "NCM", "ASE"]), Q("gt", ["intradaymarketcap", 25e9])])
+    out, offset = {}, 0
+    while True:
+        r = yf.screen(q, size=250, offset=offset, sortField="intradaymarketcap", sortAsc=False)
+        rows = r.get("quotes") or []
+        for x in rows:
+            days = sorted(datetime.fromtimestamp(x[k], ET).date() for k in ("earningsTimestampStart", "earningsTimestamp") if x.get(k))
+            days = [d for d in days if d >= today]
+            if x.get("symbol") in want and days:
+                out[want[x["symbol"]]] = [days[0].isoformat(), int(bool(x.get("isEarningsDateEstimate")))]
+        offset += len(rows)
+        if not rows or offset >= (r.get("total") or 0):
+            break
+    if len(out) < len(want) * 0.5:
+        raise RuntimeError(f"{len(want)}종목 중 {len(out)}종목만 받음")
+    return out
+
+
 def main() -> int:
     now = datetime.now(timezone.utc)
     today = now.astimezone(ET).date()
@@ -293,6 +319,12 @@ def main() -> int:
         print(f"[calendar] 실적 0건 → 지난번 {len(evs)}건 유지: {src.get('error', '')}")
     events += evs
     sources["실적(yfinance)"] = src
+    try:
+        nxt = next_earnings(today)
+        sources["종목별 다음 실적일"] = {"ok": True, "n": len(nxt)}
+    except Exception as exc:  # 못 받으면 지난번 값 중 아직 안 지난 것만
+        nxt = {t: v for t, v in (prev.get("next_earnings") or {}).items() if v[0] >= today.isoformat()}
+        sources["종목별 다음 실적일"] = {"ok": False, "error": str(exc)[:300], "kept": len(nxt)}
     future_fomc = [m for m in FOMC_MEETINGS if m[1] >= today.isoformat()]
     if len(future_fomc) <= 2:
         sources["FOMC"]["warning"] = "코드에 넣어 둔 FOMC 일정이 거의 끝났습니다. 연준의 다음 해 일정으로 FOMC_MEETINGS 를 갱신하세요."
@@ -304,7 +336,7 @@ def main() -> int:
             seen.add(k)
             uniq.append(e)
     out = {"updated_at_utc": now.strftime("%Y-%m-%d %H:%M UTC"), "today_et": today.isoformat(), "fomc_source": FOMC_SOURCE,
-           "sources": sources, "events": uniq}
+           "sources": sources, "events": uniq, "next_earnings": nxt}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"[calendar] 일정 {len(uniq)}개 · " + " · ".join(f"{k} {'ok' if v['ok'] else '실패'}" for k, v in sources.items()))

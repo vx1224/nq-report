@@ -21,7 +21,7 @@ GitHub Pages가 `main` 브랜치를 그대로 서빙한다: https://vx1224.githu
 | ai_score.py | ai_calls(판단 기록, 계속 쌓임: 지우지 말 것), ai_score(1주·1개월 성적) | ai-hedge-fund.yml 안에서 펀드 다음에. AI 에게 준 자료는 ai_fund.py 가 data/ai_inputs/월.jsonl 에 남김 |
 | update_news.py | news | news.yml, 3시간마다 |
 | market_env.py | market_env | market-env.yml, 평일 장 마감 후(동부 16:45). 공포·탐욕 지수는 CNN 값 공개 기록(GitHub JakeLaoyu/fear-greed-index)을 update-market.yml 이 30분마다 확인(`--fg`), 못 받으면 자체 계산 |
-| econ_calendar.py | calendar | calendar.yml, 평일은 market-env.yml 이 끝나면·주말 동부 16:45 |
+| econ_calendar.py | calendar (전 종목 다음 실적일 next_earnings 포함) | calendar.yml, 평일은 market-env.yml 이 끝나면·주말 동부 16:45 |
 | update_13f.py | 13f | update-13f.yml, 매일 |
 | backtest_score.py | backtest | backtest.yml, 매주 금 |
 | build_universe.py | universe | update-universe.yml, 매주 일 |
