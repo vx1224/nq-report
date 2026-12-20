@@ -1,11 +1,11 @@
 {
- "updated_at_utc": "2026-12-19 22:39 UTC",
- "today_et": "2026-12-19",
+ "updated_at_utc": "2026-12-20 22:21 UTC",
+ "today_et": "2026-12-20",
  "fomc_source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
  "sources": {
   "BLS": {
    "ok": true,
-   "n": 111,
+   "n": 9,
    "until": "2027-02-12"
   },
   "BEA": {
@@ -25,7 +25,7 @@
   },
   "종목별 다음 실적일": {
    "ok": true,
-   "n": 307
+   "n": 303
   }
  },
  "events": [
@@ -98,7 +98,7 @@
    "eps_est": 1.11
   },
   {
-   "d": "2027-01-22",
+   "d": "2027-01-21",
    "kind": "earnings",
    "title": "NFLX 실적 발표",
    "ticker": "NFLX",
@@ -126,6 +126,33 @@
    "eps_est": 7.02
   },
   {
+   "d": "2027-01-27",
+   "kind": "earnings",
+   "title": "META 실적 발표",
+   "ticker": "META",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 8.72
+  },
+  {
+   "d": "2027-01-27",
+   "kind": "earnings",
+   "title": "MSFT 실적 발표",
+   "ticker": "MSFT",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 4.85
+  },
+  {
+   "d": "2027-01-27",
+   "kind": "earnings",
+   "title": "TSLA 실적 발표",
+   "ticker": "TSLA",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 0.5
+  },
+  {
    "d": "2027-01-28",
    "kind": "macro",
    "title": "GDP",
@@ -148,29 +175,20 @@
   {
    "d": "2027-01-28",
    "kind": "earnings",
-   "title": "META 실적 발표",
-   "ticker": "META",
+   "title": "AAPL 실적 발표",
+   "ticker": "AAPL",
    "imp": 2,
    "tentative": false,
-   "eps_est": 8.72
+   "eps_est": 2.92
   },
   {
    "d": "2027-01-28",
    "kind": "earnings",
-   "title": "MSFT 실적 발표",
-   "ticker": "MSFT",
+   "title": "INTC 실적 발표",
+   "ticker": "INTC",
    "imp": 2,
    "tentative": false,
-   "eps_est": 4.85
-  },
-  {
-   "d": "2027-01-28",
-   "kind": "earnings",
-   "title": "TSLA 실적 발표",
-   "ticker": "TSLA",
-   "imp": 2,
-   "tentative": false,
-   "eps_est": 0.5
+   "eps_est": 0.25
   },
   {
    "d": "2027-01-29",
@@ -183,22 +201,13 @@
    "detail": "BLS 발표 일정"
   },
   {
-   "d": "2027-01-29",
+   "d": "2027-02-01",
    "kind": "earnings",
-   "title": "AAPL 실적 발표",
-   "ticker": "AAPL",
+   "title": "PLTR 실적 발표",
+   "ticker": "PLTR",
    "imp": 2,
    "tentative": false,
-   "eps_est": 2.92
-  },
-  {
-   "d": "2027-01-29",
-   "kind": "earnings",
-   "title": "INTC 실적 발표",
-   "ticker": "INTC",
-   "imp": 2,
-   "tentative": false,
-   "eps_est": 0.25
+   "eps_est": 0.52
   },
   {
    "d": "2027-02-02",
@@ -213,24 +222,6 @@
   {
    "d": "2027-02-02",
    "kind": "earnings",
-   "title": "ETN 실적 발표",
-   "ticker": "ETN",
-   "imp": 2,
-   "tentative": false,
-   "eps_est": 4.14
-  },
-  {
-   "d": "2027-02-02",
-   "kind": "earnings",
-   "title": "PLTR 실적 발표",
-   "ticker": "PLTR",
-   "imp": 2,
-   "tentative": false,
-   "eps_est": 0.52
-  },
-  {
-   "d": "2027-02-03",
-   "kind": "earnings",
    "title": "AMD 실적 발표",
    "ticker": "AMD",
    "imp": 2,
@@ -238,7 +229,16 @@
    "eps_est": 2.93
   },
   {
-   "d": "2027-02-04",
+   "d": "2027-02-02",
+   "kind": "earnings",
+   "title": "ETN 실적 발표",
+   "ticker": "ETN",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 4.14
+  },
+  {
+   "d": "2027-02-03",
    "kind": "earnings",
    "title": "GOOGL 실적 발표",
    "ticker": "GOOGL",
@@ -247,13 +247,22 @@
    "eps_est": 3.25
   },
   {
-   "d": "2027-02-04",
+   "d": "2027-02-03",
    "kind": "earnings",
    "title": "QCOM 실적 발표",
    "ticker": "QCOM",
    "imp": 2,
    "tentative": false,
    "eps_est": 2.25
+  },
+  {
+   "d": "2027-02-04",
+   "kind": "earnings",
+   "title": "AMZN 실적 발표",
+   "ticker": "AMZN",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 2.49
   },
   {
    "d": "2027-02-05",
@@ -266,16 +275,7 @@
    "detail": "BLS 발표 일정"
   },
   {
-   "d": "2027-02-05",
-   "kind": "earnings",
-   "title": "AMZN 실적 발표",
-   "ticker": "AMZN",
-   "imp": 2,
-   "tentative": false,
-   "eps_est": 2.49
-  },
-  {
-   "d": "2027-02-10",
+   "d": "2027-02-09",
    "kind": "earnings",
    "title": "SPCX 실적 발표",
    "ticker": "SPCX",
@@ -1434,6 +1434,10 @@
    "2027-01-28",
    0
   ],
+  "KEYS": [
+   "2027-02-23",
+   1
+  ],
   "OKE": [
    "2027-02-22",
    1
@@ -1494,8 +1498,8 @@
    "2027-02-10",
    0
   ],
-  "ONC": [
-   "2027-02-25",
+  "RBLX": [
+   "2027-02-04",
    1
   ],
   "SRE": [
@@ -1510,32 +1514,12 @@
    "2027-02-18",
    0
   ],
-  "TFC": [
-   "2027-01-20",
-   0
-  ],
-  "OXY": [
-   "2027-02-17",
-   1
-  ],
-  "XEL": [
-   "2027-02-04",
-   1
-  ],
   "INFY": [
    "2027-01-13",
    0
   ],
-  "FANG": [
-   "2027-02-22",
-   1
-  ],
   "NKE": [
    "2027-03-30",
-   1
-  ],
-  "AZO": [
-   "2027-03-02",
    1
   ],
   "MDLN": [
