@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-21 22:17:42 UTC",
+  "updated_at_utc": "2026-12-21 22:59:53 UTC",
   "session": "afterhours",
   "indices": {
     "sp500_spot": {
@@ -16,7 +16,7 @@
       "symbol": "ES=F",
       "session": "afterhours",
       "price": 7416.0,
-      "change_pct": 0.6,
+      "change_pct": 0.02,
       "ma20": 7222.33,
       "ma60": 7508.89,
       "ma120": 7577.68,
@@ -36,7 +36,7 @@
       "symbol": "NQ=F",
       "session": "afterhours",
       "price": 28171.0,
-      "change_pct": 0.19,
+      "change_pct": -0.02,
       "ma20": 26797.98,
       "ma60": 28419.86,
       "ma120": 28929.36,
@@ -85,12 +85,12 @@
     "usdkrw": {
       "symbol": "KRW=X",
       "session": "afterhours",
-      "price": 1332.86,
-      "change_pct": -0.44,
-      "ma20": 1329.76,
+      "price": 1332.34,
+      "change_pct": -0.48,
+      "ma20": 1329.74,
       "ma60": 1335.94,
       "ma120": 1374.86,
-      "rsi14": 55.12
+      "rsi14": 54.79
     }
   },
   "kept_indices": [],
