@@ -1351,7 +1351,7 @@ async function viewStatus() {
       const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/runs?branch=main&per_page=5`);
       if (r.status === 404) return [wf, null];
       if (!r.ok) throw new Error(r.status);
-      const list = (await r.json()).workflow_runs || [], done = list.find((x) => x.status === 'completed');
+      const list = (await r.json()).workflow_runs || [], done = list.find((x) => x.status === 'completed' && x.conclusion !== 'skipped'); // 주말에 일부러 건너뛴 실행은 결과가 아님
       const LBL = { failure: '실패', cancelled: '취소됨(시간 초과 등)', timed_out: '시간 초과', startup_failure: '시작 실패' };
       return [wf, done ? { ok: done.conclusion === 'success', label: LBL[done.conclusion] || done.conclusion, at: done.updated_at, url: done.html_url, running: list.some((x) => x.status !== 'completed') } : null];
     }));

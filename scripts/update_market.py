@@ -108,6 +108,11 @@ def fetch_quote(symbol: str, session: str = "regular", include_premarket: bool =
 
         latest_price = round(float(close.iloc[-1]), 2)
         prev_price = float(close.iloc[-2]) if len(close) >= 2 else latest_price
+        if symbol.endswith("=F"):  # 만기 때 일봉의 전일 종가는 이전 월물 가격이라, 현재 월물의 전일 정산가를 쓴다
+            try:
+                prev_price = float(ticker.info["regularMarketPreviousClose"])
+            except Exception as exc:
+                print(f"{symbol} 전일 정산가 조회 실패, 일봉으로 계산: {exc}")
         change_pct = round(((latest_price - prev_price) / prev_price) * 100, 2) if prev_price else 0.0
 
         ma20 = round(float(close.rolling(20).mean().iloc[-1]), 2) if len(close) >= 20 else None
