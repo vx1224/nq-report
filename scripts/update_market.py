@@ -1,4 +1,5 @@
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -235,11 +236,17 @@ def fetch_universe_quotes(pairs, chunk: int = 100) -> dict:
     return result
 
 
-def read_previous_universe() -> dict:
+def read_previous() -> dict:
     try:
-        return json.loads(OUTPUT_PATH.read_text(encoding="utf-8")).get("universe", {}) or {}
+        return json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
     except Exception:
         return {}
+
+
+def keep_previous(new: dict, old: dict) -> tuple[dict, list]:
+    """가격을 못 받은 항목은 이전 값으로 채운다. (채운 결과, 이전 값을 쓴 키 목록)"""
+    kept = [k for k, q in new.items() if q.get("price") is None and (old.get(k) or {}).get("price") is not None]
+    return {k: old[k] if k in kept else q for k, q in new.items()}, kept
 
 
 def dump_payload(payload: dict) -> str:
@@ -257,7 +264,14 @@ def main():
     session = get_us_market_session(now_utc)
 
     indices = {key: fetch_quote(sym, session=session, include_premarket=False) for key, sym in INDEX_TICKERS.items()}
-    stocks = [fetch_quote(sym, session=session, include_premarket=True) for sym in STOCK_TICKERS]
+    stocks = {sym: fetch_quote(sym, session=session, include_premarket=True) for sym in STOCK_TICKERS}
+    previous = read_previous()
+    old_universe = previous.get("universe") or {}
+    blocked = all(q.get("price") is None for q in [*indices.values(), *stocks.values()])
+    indices, kept = keep_previous(indices, previous.get("indices") or {})
+    stocks, _ = keep_previous(stocks, {q.get("symbol"): q for q in previous.get("stocks") or []})
+    if kept:
+        print(f"못 받은 지수 {', '.join(kept)}는 이전 값을 유지합니다.")
 
     # 시총 상위 종목 시세 (실패해도 위 지수·종목 데이터는 그대로 저장)
     universe = {}
@@ -265,21 +279,27 @@ def main():
         pairs = load_universe_symbols()
         universe = fetch_universe_quotes(pairs)
         if pairs and len(universe) < len(pairs) * 0.5:
-            previous = read_previous_universe()
-            print(f"universe 수집이 부족합니다({len(universe)}/{len(pairs)}). 이전 값 {len(previous)}개를 유지합니다.")
-            if len(previous) > len(universe):
-                universe = previous
+            blocked = blocked and not universe
+            print(f"universe 수집이 부족합니다({len(universe)}/{len(pairs)}). 이전 값 {len(old_universe)}개를 유지합니다.")
+            if len(old_universe) > len(universe):
+                universe = old_universe
         else:
+            blocked = False
             print(f"universe 시세 {len(universe)}/{len(pairs)}개 수집")
     except Exception as exc:
         print(f"universe 수집 실패: {exc}")
-        universe = read_previous_universe()
+        universe = old_universe
+
+    if blocked and previous:
+        print("시세를 하나도 받지 못해 이전 파일을 그대로 둡니다 (갱신 시각도 그대로라 상태 화면에 지연으로 표시됨).")
+        return
 
     payload = {
         "updated_at_utc": now_utc.strftime("%Y-%m-%d %H:%M:%S UTC"),
         "session": session,
         "indices": indices,
-        "stocks": stocks,
+        "kept_indices": kept,  # 이번에 못 받아 이전 값을 쓴 지수 (데이터 상태 화면에 표시)
+        "stocks": list(stocks.values()),
         "universe": universe,
     }
 
@@ -288,5 +308,12 @@ def main():
     print(f"Saved {OUTPUT_PATH} successfully (session={session}).")
 
 
+def self_check() -> None:
+    old = {"a": {"price": 1}, "b": {"price": 2}, "c": {"price": None}}
+    got = keep_previous({"a": {"price": None}, "b": {"price": 3}, "c": {"price": None}, "d": {"price": None}}, old)
+    assert got == ({"a": {"price": 1}, "b": {"price": 3}, "c": {"price": None}, "d": {"price": None}}, ["a"]), got
+    print("self_check ok")
+
+
 if __name__ == "__main__":
-    main()
+    self_check() if "--check" in sys.argv else main()
