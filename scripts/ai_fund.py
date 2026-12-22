@@ -599,9 +599,9 @@ UNIVERSE_PATH = ROOT / "data" / "universe.json"
 
 
 def pick_batch(universe: list[str], checks: dict, skip: set, n: int) -> list[str]:
-    """자동 점검 순서: 한 번도 점검 안 한 종목(시총 순) → 가장 오래전에 점검한 종목. 펀드가 이미 판단한 종목은 뺀다."""
+    """자동 점검 순서: 한 번도 점검 안 한 종목(시총 순) → 다시 점검하라고 표시한 종목(recheck) → 가장 오래전에 점검한 종목. 펀드가 이미 판단한 종목은 뺀다."""
     cands = [t for t in universe if t not in skip]
-    return sorted(cands, key=lambda t: (t in checks, (checks.get(t) or {}).get("checked_at_utc") or ""))[:n]
+    return sorted(cands, key=lambda t: (t in checks, not (checks.get(t) or {}).get("recheck"), (checks.get(t) or {}).get("checked_at_utc") or ""))[:n]
 
 
 def batch_tickers(n: int) -> list[str]:

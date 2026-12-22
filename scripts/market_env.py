@@ -371,7 +371,7 @@ def build() -> dict:
     t5 = total.reindex(five)
     out = {
         "updated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "as_of": str(last.date()),
+        "as_of": str(min(last, d["spx"].index[-1]).date()),  # 주간 칸은 그 주 금요일이라 주중에는 미래 날짜가 된다
         "score": {"now": round(now, 1), "label": label_of(now), "d1w": round(d1, 1), "d4w": round(d4, 1),
                   "direction": "악화 중" if d4 <= -2 else "개선 중" if d4 >= 2 else "횡보",
                   "pct_below_since_1995": round(float((since < now).mean() * 100)),

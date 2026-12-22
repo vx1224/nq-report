@@ -12,6 +12,7 @@ GitHub Actions 에서 실행한다(SEC 도메인 접근 필요).
 import json
 import os
 import re
+import statistics
 import sys
 import time
 import urllib.error
@@ -125,7 +126,6 @@ def _local(tag: str) -> str:
 def parse_info_table(xml_bytes: bytes, report_date: str) -> dict:
     """infotable XML -> {cusip: {n, v(달러), sh}}. 옵션(콜/풋)과 채권(PRN)은 제외한다."""
     root = ET.fromstring(xml_bytes)
-    factor = 1000 if report_date < "2022-12-31" else 1  # 2023년부터 값이 달러 단위
     out = {}
     for node in root.iter():
         if _local(node.tag) != "infoTable":
@@ -142,7 +142,7 @@ def parse_info_table(xml_bytes: bytes, report_date: str) -> dict:
             continue
         cusip = txt("cusip").upper()
         try:
-            value = float(txt("value")) * factor
+            value = float(txt("value"))
             shares = float(txt("sshPrnamt"))
         except ValueError:
             continue
@@ -151,6 +151,10 @@ def parse_info_table(xml_bytes: bytes, report_date: str) -> dict:
         cur = out.setdefault(cusip, {"n": txt("nameOfIssuer"), "v": 0.0, "sh": 0.0})
         cur["v"] += value
         cur["sh"] += shares
+    # 2023년부터 달러 단위지만 아직 천 달러로 내는 곳(Duquesne, Baupost)이 있다. 주당 가격 중앙값이 1달러도 안 되면 천 달러로 본다
+    if out and (report_date < "2022-12-31" or statistics.median(h["v"] / h["sh"] for h in out.values()) < 1):
+        for h in out.values():
+            h["v"] *= 1000
     return out
 
 
@@ -197,6 +201,11 @@ def load_sector_map() -> dict:
     return out
 
 
+def id_type(cusip: str) -> str:
+    """외국 기업 번호(CINS)는 영문자로 시작하고, CUSIP 으로 물으면 못 찾는다."""
+    return "ID_CINS" if cusip[0].isalpha() else "ID_CUSIP"
+
+
 def resolve_cusips(cusips, cache: dict) -> None:
     """OpenFIGI 로 캐시에 없는 CUSIP 의 티커를 채운다. 못 찾은 것은 빈 값으로 캐시해 다시 묻지 않는다."""
     todo = [c for c in sorted(set(cusips)) if c not in cache]
@@ -211,13 +220,15 @@ def resolve_cusips(cusips, cache: dict) -> None:
     print(f"CUSIP 변환 {len(todo)}개")
     for i in range(0, len(todo), batch):
         part = todo[i : i + batch]
-        body = json.dumps([{"idType": "ID_CUSIP", "idValue": c, "exchCode": "US"} for c in part]).encode()
+        body = json.dumps([{"idType": id_type(c), "idValue": c, "exchCode": "US"} for c in part]).encode()
         try:
             res = json.loads(http_get("https://api.openfigi.com/v3/mapping", headers=headers, data=body))
         except Exception as e:  # noqa: BLE001
             print("  OpenFIGI 실패, 이번 실행에서는 건너뜀:", e)
             break
         for cusip, item in zip(part, res):
+            if item.get("error"):  # 일시 오류는 저장하지 않고 다음 실행에서 다시 묻는다
+                continue
             data = item.get("data") or []
             pick = next((d for d in data if d.get("ticker") and d.get("marketSector") == "Equity"), None) or (
                 data[0] if data and data[0].get("ticker") else None
@@ -293,6 +304,17 @@ def normalize(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
+def self_check() -> None:
+    row = "<infoTable><nameOfIssuer>A</nameOfIssuer><cusip>{}</cusip><value>{}</value><sshPrnamt>100</sshPrnamt></infoTable>"
+    xml = lambda *v: ("<t>" + "".join(row.format(i, x) for i, x in enumerate(v)) + "</t>").encode()
+    val = lambda day, *v: [h["v"] for h in parse_info_table(xml(*v), day).values()]
+    assert val("2026-09-30", 25, 8, 40) == [25000, 8000, 40000]  # 천 달러 단위로 낸 공시
+    assert val("2026-09-30", 25000, 80, 4000) == [25000, 80, 4000]  # 동전주가 섞여도 달러 그대로
+    assert val("2022-09-30", 25) == [25000]
+    assert id_type("N07059210") == "ID_CINS" and id_type("02079K305") == "ID_CUSIP"
+    print("self_check ok")
+
+
 def main():
     managers, errors = [], []
     for cik, person, firm, keyword in MANAGERS:
@@ -337,4 +359,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    self_check() if "--check" in sys.argv else main()

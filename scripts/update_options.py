@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import pandas as pd
 import yfinance as yf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -24,13 +25,19 @@ OUT = DATA / "options.json"
 MAX_EXP, KEEP_DAYS = 8, 21
 
 
-def snapshot(t: str) -> tuple[int, int]:
+def traded_on(df: pd.DataFrame, day: str) -> int:
+    """그날 거래된 계약의 거래량 합. Yahoo 는 오늘 거래가 없던 계약에 이전 거래일 거래량을 그대로 준다."""
+    on = pd.to_datetime(df["lastTradeDate"], utc=True).dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d") == day
+    return int(df["volume"].where(on).fillna(0).sum())
+
+
+def snapshot(t: str, day: str) -> tuple[int, int]:
     tk = yf.Ticker(t)
     c = p = 0
     for e in tk.options[:MAX_EXP]:
         oc = tk.option_chain(e)
-        c += int(oc.calls["volume"].fillna(0).sum())
-        p += int(oc.puts["volume"].fillna(0).sum())
+        c += traded_on(oc.calls, day)
+        p += traded_on(oc.puts, day)
     return c, p
 
 
@@ -44,6 +51,8 @@ def add(hist: list, day: str, hhmm: str, c: int, p: int) -> list:
 
 
 def self_check():
+    df = pd.DataFrame({"volume": [5, 7, None], "lastTradeDate": pd.to_datetime(["2026-12-21 14:31", "2026-12-18 20:59", "2026-12-21 15:00"], utc=True)})
+    assert traded_on(df, "2026-12-21") == 5 and traded_on(df.iloc[:0], "2026-12-21") == 0
     h = add([], "2026-12-16", "10:00", 1, 2)
     h = add(h, "2026-12-16", "10:30", 3, 4)
     h = add(h, "2026-12-16", "10:30", 5, 6)
@@ -70,7 +79,7 @@ def main():
     ok = 0
     for t in STOCK_TICKERS:
         try:
-            c, p = snapshot(t)
+            c, p = snapshot(t, today)
             if c + p:
                 data["tickers"][t] = add(data["tickers"].get(t, []), today, hhmm, c, p)
                 ok += 1

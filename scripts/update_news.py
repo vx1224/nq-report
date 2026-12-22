@@ -24,7 +24,7 @@ from update_market import STOCK_TICKERS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "news.json"
-KEEP_DAYS, MAX_PER, MAX_KO = 14, 25, 80
+KEEP_DAYS, MAX_PER, MAX_KO, KO_ROUNDS = 14, 25, 80, 3  # 한 번에 80개씩, 실행마다 최대 3번 (미국장 시간엔 새 기사가 80개를 넘는다)
 
 ITEM_KO = {"1.01": "중요 계약", "1.02": "계약 해지", "1.05": "사이버보안 사고", "2.01": "인수·매각 완료", "2.02": "실적 발표",
            "2.05": "구조조정", "2.06": "자산 손상", "3.01": "상장 관련", "5.02": "임원 변경", "5.03": "정관 변경",
@@ -136,8 +136,13 @@ def main() -> int:
         ok += bool(fresh)
         out[t] = merge(prev.get(t, []), fresh, cutoff)
         time.sleep(1)
-    todo = list(dict.fromkeys(x["t"] for items in out.values() for x in items if x["k"] == "news" and not x.get("ko")))[:MAX_KO]
-    ko = korean_lines(todo)
+    todo = list(dict.fromkeys(x["t"] for items in out.values() for x in items if x["k"] == "news" and not x.get("ko")))
+    ko = {}
+    for i in range(0, min(len(todo), MAX_KO * KO_ROUNDS), MAX_KO):
+        got = korean_lines(todo[i:i + MAX_KO])
+        if not got:  # 모든 모델이 막힌 것 → 나머지는 다음 실행에서
+            break
+        ko.update(got)
     for items in out.values():
         for x in items:
             if not x.get("ko") and x["t"] in ko:
