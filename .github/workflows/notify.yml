@@ -52,6 +52,7 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_TRADES_WEBHOOK_URL: ${{ secrets.DISCORD_TRADES_WEBHOOK_URL }}  # AI 펀드 매매 전용 채널(없으면 기본 채널)
           DISCORD_NEWS_WEBHOOK_URL: ${{ secrets.DISCORD_NEWS_WEBHOOK_URL }}  # 공시·공포탐욕 채널(없으면 기본 채널)
+          DISCORD_POSITIONS_WEBHOOK_URL: ${{ secrets.DISCORD_POSITIONS_WEBHOOK_URL }}  # 선물·옵션 포지션 채널(없으면 안 보냄)
         run: python scripts/notify.py ${{ github.event_name == 'workflow_dispatch' && '--test' || '' }}
 
       - name: Commit and push state

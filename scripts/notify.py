@@ -1,4 +1,4 @@
-"""디스코드 알림, 채널 3개: 오류(작업 실패·데이터 오류) · 매매(AI 펀드 체결·스코어 업데이트) · 공시(SEC 8-K·공포탐욕 극단·매일 경제 일정 요약).
+"""디스코드 알림, 채널 4개: 오류(작업 실패·데이터 오류) · 매매(AI 펀드 체결·스코어 업데이트) · 공시(SEC 8-K·공포탐욕 극단·매일 경제 일정 요약) · 포지션(선물·옵션).
 
 DISCORD_WEBHOOK_URL 시크릿이 없으면 아무것도 하지 않는다. 이미 보낸 것은 data/notify_state.json 에 적어 다시 안 보낸다.
 처음 실행 때는 기존 공시를 '이미 본 것'으로만 적고 보내지 않는다 (옛 공시 수십 개가 한꺼번에 오는 것 방지).
@@ -122,6 +122,45 @@ def cal_msg(cal: dict, now_kst: str | None = None) -> str | None:
     return "\n".join(lines)
 
 
+POS_MK = {"nq": ("나스닥 100", "NQ"), "es": ("S&P 500", "ES"), "rty": ("러셀 2000", "RTY"), "ym": ("다우", "YM")}
+
+
+def pos_day(p: dict) -> str | None:
+    """마지막 미결제약정 기록 날짜(미국 동부)."""
+    return max((m["fut"]["log"][-1][0] for m in (p.get("markets") or {}).values() if m.get("fut")), default=None)
+
+
+def pos_msg(p: dict) -> str:
+    """선물·옵션 포지션 매일 요약: 지수마다 미결제약정 변화 · 풋콜 비율 · 콜과 풋이 가장 많은 가격(선물 환산)."""
+    day = pos_day(p)
+    parts = [f"**[선물·옵션 포지션 · {int(day[5:7])}/{int(day[8:])}](<{SITE}#positions>)**"]
+    for k, (name, root) in POS_MK.items():
+        m = p["markets"].get(k) or {}
+        f, o, lines = m.get("fut"), m.get("opt"), [f"**{name}**"]
+        if f:
+            log = f["log"]
+            lines.append(f"미결제약정 **{f['oi']:,}**" + (f" (지난 기록 대비 {f['oi'] - log[-2][1]:+,})" if len(log) > 1 else ""))
+        if o:
+            at = lambda w: f"**{root} {round(w[0] * o['ratio'] / 5) * 5:,}** ({(w[0] / o['spot'] - 1) * 100:+.1f}%)"
+            lines += [f"풋콜 비율 **{o['put'] / o['call']:.2f}**", f"콜 최다 {at(o['call_wall'])} · 풋 최다 {at(o['put_wall'])}"]
+        parts.append("\n".join(lines if len(lines) > 1 else lines + ["이번에 받지 못했어요"]))
+    return "\n\n".join(parts)
+
+
+def cot_msg(p: dict, day: str) -> str:
+    """CFTC 주간 자료가 새로 나왔을 때: 투자자별 순포지션(지난주 대비)."""
+    parts = [f"**[투자자별 선물 순포지션 · {int(day[5:7])}/{int(day[8:])} 기준](<{SITE}#positions>)** (괄호는 지난주 대비)"]
+    for k, (name, _) in POS_MK.items():
+        g = {x["k"]: x for x in ((p["markets"].get(k) or {}).get("cot") or {}).get("groups") or []}
+        if g:
+            parts.append(f"**{name}**\n" + "\n".join(f"{ko} **{g[x]['net']:+,}** ({g[x]['chg']:+,})" for x, ko in (("am", "자산운용사"), ("lev", "헤지펀드"), ("dealer", "딜러"))))
+    return "\n\n".join(parts)
+
+
+def cot_day(p: dict) -> str | None:
+    return max((m["cot"]["d"] for m in (p.get("markets") or {}).values() if m.get("cot")), default=None)
+
+
 def sec_msg(t: str, x: dict) -> str:
     return f"📄 **{t} 공시(8-K)** {x.get('ko') or x['t']}\n<{x['url']}> · <{SITE}#stock/{t}>"
 
@@ -132,7 +171,7 @@ def sec_items() -> list:
 
 
 def messages(state: dict) -> tuple[list[tuple[str, object]], dict]:
-    """([(채널, 메시지)], 새 상태). 채널: news(공시·공포탐욕) · trade(AI 펀드 매매) · alert(오류).
+    """([(채널, 메시지)], 새 상태). 채널: news(공시·공포탐욕) · trade(AI 펀드 매매) · pos(선물·옵션 포지션) · alert(오류).
     데이터만 보고 판단하므로 네트워크 없이 시험할 수 있다."""
     out, new = [], dict(state)
 
@@ -170,6 +209,16 @@ def messages(state: dict) -> tuple[list[tuple[str, object]], dict]:
             out.append(("cal", msg))
         new["cal_day"] = cal["today_et"]
 
+    pos = load("positions.json") or {}
+    day = pos_day(pos)
+    if day and day != state.get("pos_day"):  # 하루 1번 (금요일 오후에 한 번 더 받아도 다시 안 보냄)
+        out.append(("pos", pos_msg(pos)))
+        new["pos_day"] = day
+    day = cot_day(pos)
+    if day and day != state.get("cot_day"):  # CFTC 주간 자료가 새로 나온 때만
+        out.append(("pos", cot_msg(pos, day)))
+        new["cot_day"] = day
+
     # 데이터 상태 화면의 '오류'와 같은 기준. 작업은 성공했지만 안의 출처가 실패한 경우라 --fail 로는 안 잡힌다.
     errs = {}
     for k, v in ((load("calendar.json") or {}).get("sources") or {}).items():
@@ -179,6 +228,8 @@ def messages(state: dict) -> tuple[list[tuple[str, object]], dict]:
         d = load(f)
         if d and d.get("status") not in (None, "ok"):
             errs[name] = d.get("last_error") or d["status"]
+    if pos.get("errors"):
+        errs["선물·옵션 포지션"] = " / ".join(pos["errors"])
     me = load("market_env.json") or {}
     if "policy_range" in me and not me["policy_range"]:
         errs["시장환경점수"] = "기준금리 목표 범위를 받지 못함"
@@ -236,6 +287,18 @@ def self_check():
         assert "12/17(목)** 미국 날짜 · 오늘" in m and "오늘 실적" in m, m  # 오늘 실적(장 마감 뒤일 수 있음)은 남김
         assert "12/18(금)" in m and m.index("CPI") < m.index("MU") and "`12/18 22:30`" in m and "날짜 미확정" in m, m
         assert "지난 것" not in m and "너무 먼 것" not in m, m
+        mk = {"fut": {"oi": 120, "log": [["2026-12-21", 100], ["2026-12-22", 120]]},
+              "opt": {"spot": 100.0, "ratio": 41.0, "call": 10, "put": 15, "call_wall": [110.0, 5], "put_wall": [90.0, 6]},
+              "cot": {"d": "2026-12-16", "groups": [{"k": x, "net": -5, "chg": 3} for x in ("am", "lev", "dealer")]}}
+        fake["positions.json"] = {"updated_at_utc": "2026-12-22 13:31 UTC", "errors": [], "markets": {"nq": mk, "es": {"fut": None, "cot": None, "opt": None}}}
+        msgs, st5 = messages(st4)
+        assert [c for c, _ in msgs] == ["pos", "pos"] and messages(st5)[0] == [], msgs
+        assert "**120** (지난 기록 대비 +20)" in msgs[0][1] and "NQ 4,510** (+10.0%)" in msgs[0][1] and "받지 못했어요" in msgs[0][1], msgs
+        assert "12/16 기준" in msgs[1][1] and "헤지펀드 **-5** (+3)" in msgs[1][1], msgs
+        fake["positions.json"]["updated_at_utc"] = "2026-12-22 21:20 UTC"
+        assert messages(st5)[0] == []  # 같은 날 다시 받은 것은 안 보냄
+        mk["fut"]["log"].append(["2026-12-23", 120])
+        assert len(messages(st5)[0]) == 1  # 주간 자료가 그대로면 매일 요약만
         assert cal_msg({"today_et": "2026-12-20", "events": cal["events"]}) is None  # 일정 없으면 안 보냄
     finally:
         load = real
@@ -253,6 +316,7 @@ def main():
             "trade": os.environ.get("DISCORD_TRADES_WEBHOOK_URL", "").strip() or url,
             "news": os.environ.get("DISCORD_NEWS_WEBHOOK_URL", "").strip() or url}
     urls["cal"] = urls["news"] if urls["news"] != url else ""  # 매일 오는 일정 요약은 오류 채널로 보내지 않음
+    urls["pos"] = os.environ.get("DISCORD_POSITIONS_WEBHOOK_URL", "").strip()  # 매일 오는 요약이라 전용 채널이 있을 때만
     if not any(urls.values()):
         print("DISCORD_WEBHOOK_URL 없음 → 알림 생략")
         return
@@ -269,6 +333,9 @@ def main():
             cal = load("calendar.json") or {}
             msg = cal_msg(cal) if cal.get("today_et") else None
             post(urls["news"], msg or f"📅 앞으로 {CAL_DAYS}일 안에 경제 일정이 없어요. 일정이 있으면 매일 아침 여기로 정리해서 보내요.")
+        pos = load("positions.json")
+        if urls["pos"] and pos and (load("notify_state.json") or {}).get("pos_day") == pos_day(pos):  # 아직 안 보낸 것이면 아래에서 보낸다
+            post(urls["pos"], pos_msg(pos))
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
     msgs, new = messages(state)
     for ch, m in msgs:
