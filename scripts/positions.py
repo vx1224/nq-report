@@ -34,7 +34,7 @@ GROUPS = {  # 키: CFTC 열 이름 (매수, 매도)
     "other": ("other_rept_positions_long", "other_rept_positions_short"),
     "small": ("nonrept_positions_long_all", "nonrept_positions_short_all"),
 }
-WEEKS, OPT_DAYS, KEEP_LOG = 53, 35, 260
+WEEKS, YEAR, OPT_DAYS, KEEP_LOG = 157, 53, 35, 260  # CFTC 3년치(월별 화면용), 위치는 최근 1년(53주) 안에서
 
 
 def contracts(root: str, today: date, ex: str = "CME", n: int = 2) -> list[str]:
@@ -69,7 +69,7 @@ def cot_summary(rows: list[dict]) -> dict:
     oi = [int(r["open_interest_all"]) for r in rows]
     groups = []
     for k, (a, b) in GROUPS.items():
-        v, lo, hi = net[k], min(net[k]), max(net[k])
+        v, lo, hi = net[k], min(net[k][-YEAR:]), max(net[k][-YEAR:])
         groups.append({"k": k, "long": int(rows[-1][a]), "short": int(rows[-1][b]), "net": v[-1], "chg": v[-1] - v[-2],
                        "pos": round((v[-1] - lo) / (hi - lo) * 100) if hi > lo else None})
     d = [r["report_date_as_yyyy_mm_dd"][:10] for r in rows]
@@ -132,6 +132,9 @@ def self_check() -> None:
                              **{c: v for a, b in GROUPS.values() for c, v in ((a, lo), (b, sh))}}
     g = cot_summary([row("2026-12-16", "30", "20"), row("2026-12-09", "10", "30"), row("2026-12-02", "40", "20")])
     assert g["d"] == "2026-12-16" and (g["groups"][0]["net"], g["groups"][0]["chg"], g["groups"][0]["pos"]) == (10, 30, 75), g
+    old = [row(f"{2020 + i // 28}-02-{i % 28 + 1:02d}", "999", "0") for i in range(3)] + [row(f"2026-{i // 28 + 1:02d}-{i % 28 + 1:02d}", str(i), "0") for i in range(53)]
+    g = cot_summary(old)
+    assert g["groups"][0]["pos"] == 100 and len(g["hist"]["d"]) == 56, g["groups"][0]  # 1년보다 오래된 값은 위치 계산에서 뺀다
     assert max_pain(pd.Series({90.0: 10, 100.0: 50}), pd.Series({100.0: 50, 110.0: 10})) == 100
     print("self_check ok")
 

@@ -131,7 +131,7 @@
   /* trades */
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .pos-s { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-  @media (max-width: 600px) { .pos-t th, .pos-t td { padding-left: 6px; padding-right: 6px; } .pos-t small { white-space: normal; } .pos-t tr > :first-child { padding-left: 14px; } .pos-t tr > :last-child { padding-right: 14px; } }
+  @media (max-width: 600px) { .pos-p { font-size: 11.5px; } .pos-p th, .pos-p td { padding-left: 3px !important; padding-right: 3px !important; } .pos-p tr > :first-child { padding-left: 14px !important; } .pos-p tr > :last-child { padding-right: 12px !important; } .pos-t th, .pos-t td { padding-left: 6px; padding-right: 6px; } .pos-t small { white-space: normal; } .pos-t tr > :first-child { padding-left: 14px; } .pos-t tr > :last-child { padding-right: 14px; } }
   .two.three { grid-template-columns: 1fr minmax(200px, .55fr) 1fr; }
   .rk { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 50%; background: var(--panel2); font-size: 11px; font-weight: 700; }
   .rk.r1 { background: #d9a520; color: #000; } .rk.r2 { background: #9aa1ad; color: #000; } .rk.r3 { background: #b4713a; color: #fff; }
@@ -1278,16 +1278,38 @@ const POS_GR = { am: ['자산운용사', '연기금·펀드 등 장기 자금', 
 const posN = (v) => (isNum(v) ? Number(v).toLocaleString('en-US') : '-');
 const posS = (v) => `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : 'mute'}">${v > 0 ? '+' : ''}${posN(v)}</span>`;
 const posBox = (l, v, sub) => `<div class="card idx"><div class="l">${l}</div><div class="v num" style="text-align:left">${v}</div><div class="mute" style="font-size:11.5px;margin-top:2px">${sub}</div></div>`;
-function posChart(h) {
-  const ks = ['am', 'lev', 'dealer'], all = ks.flatMap((k) => h[k]).concat(0), lo = Math.min(...all), hi = Math.max(...all), H = 260, P = { l: 48, r: 10, t: 12, b: 24 }, n = h.d.length;
-  S.hfg = { lo, hi, H, P, ser: ks.map((k) => ({ v: h[k], c: POS_GR[k][2] })), html: (i) => `<b>${esc(h.d[i])}</b>${ks.map((k) => `<div><span style="color:${POS_GR[k][2]}">━</span> ${POS_GR[k][0]} <b>${h[k][i] > 0 ? '+' : ''}${posN(h[k][i])}</b></div>`).join('')}<div class="mute">미결제약정 ${posN(h.oi[i])}</div>` };
+const POS_LN = { ...POS_GR, oi: ['미결제약정', '', '#4f8cff'] };
+function posChart(h, ks) {
+  const all = ks.flatMap((k) => h[k]).concat(ks[0] === 'oi' ? [] : 0), lo = Math.min(...all), hi = Math.max(...all), H = 260, P = { l: 48, r: 10, t: 12, b: 24 }, n = h.d.length;
+  S.hfg = { lo, hi, H, P, ser: ks.map((k) => ({ v: h[k], c: POS_LN[k][2] })), html: (i) => `<b>${esc(h.d[i])}</b>${ks.map((k) => `<div><span style="color:${POS_LN[k][2]}">━</span> ${POS_LN[k][0]} <b>${k !== 'oi' && h[k][i] > 0 ? '+' : ''}${posN(h[k][i])}</b>${i ? ` (${posS(h[k][i] - h[k][i - 1])})` : ''}</div>`).join('')}` };
   return `<div ${TIP_ON}>${fitSvg(H, (W) => {
-    const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b), step = niceStep((hi - lo) / 5);
+    const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo || 1)) * (H - P.t - P.b), step = niceStep((hi - lo) / 5 || 1);
     let s = '';
     for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#6b6b75' : '#2d2d34'}" /><text x="${P.l - 6}" y="${y(v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${v === 0 ? '0' : `${v / 1000}K`}</text>`;
-    s += ks.map((k) => `<path d="${h[k].map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('')}" fill="none" stroke="${POS_GR[k][2]}" stroke-width="2" />`).join('');
-    return s + `<text x="${P.l}" y="${H - 6}" fill="#9a9aa6" font-size="11">${meYm(h.d[0])}</text><text x="${W - P.r}" y="${H - 6}" fill="#9a9aa6" font-size="11" text-anchor="end">${meYm(h.d[n - 1])}</text>`;
+    s += ks.map((k) => `<path d="${h[k].map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('')}" fill="none" stroke="${POS_LN[k][2]}" stroke-width="2" />`).join('');
+    const dl = (d) => (S.posP === 'd' ? meMd(d) : meYm(d));
+    return s + `<text x="${P.l}" y="${H - 6}" fill="#9a9aa6" font-size="11">${dl(h.d[0])}</text><text x="${W - P.r}" y="${H - 6}" fill="#9a9aa6" font-size="11" text-anchor="end">${dl(h.d[n - 1])}</text>`;
   })}${TIP_HTML}</div>`;
+}
+/* 기간별 자료: 일 = 선물 미결제약정 기록(log), 주 = CFTC 최근 1년, 월 = 달마다 마지막 CFTC 발표 (3년) */
+function posHist(f, c, p) {
+  if (p === 'd') { const lg = f?.log || []; return { d: lg.map((x) => x[0]), oi: lg.map((x) => x[1]) }; }
+  if (!c) return { d: [], oi: [] };
+  const all = c.hist.d.map((_, i) => i), idx = p === 'w' ? all.slice(-53) : all.filter((i) => c.hist.d[i].slice(0, 7) !== c.hist.d[i + 1]?.slice(0, 7));
+  return Object.fromEntries(Object.entries(c.hist).map(([k, v]) => [k, idx.map((i) => v[i])]));
+}
+function posPeriod(f, c) {
+  const p = S.posP ||= 'w', day = p === 'd', mt = day ? 'oi' : (S.posMt || 'net'), h = posHist(f, c, p), n = h.d.length, nets = ['am', 'lev', 'dealer'], cols = day ? ['oi'] : ['oi', ...nets], ks = mt === 'oi' ? ['oi'] : nets;
+  const chip = (a, v, on, t) => `<button class="chip ${on ? 'on' : ''}" data-${a}="${v}">${t}</button>`;
+  const cell = (k, i) => `<td class="num"><b>${k === 'oi' ? posN(h[k][i]) : posS(h[k][i])}</b><br /><small>${i ? posS(h[k][i] - h[k][i - 1]) : '<span class="mute">-</span>'}</small></td>`;
+  const lab = (d, i) => (p === 'm' ? `${meYm(d)}${i === n - 1 ? `<br /><small class="mute">${meMd(d)} 기준</small>` : ''}` : p === 'w' ? `${meMd(d)}<br /><small class="mute">${d.slice(0, 4)}</small>` : meMd(d));
+  const note = day ? '일별은 미결제약정만 볼 수 있습니다. 순포지션은 CFTC가 일주일에 한 번만 공개합니다. 과거 일별 값은 무료 자료가 없어 2026년 12월 21일부터 매일 한 줄씩 쌓고 있으며, 가까운 분기물 2개의 합입니다.'
+    : `${p === 'm' ? '월별은 그 달의 마지막 발표 값이고, 변화는 지난달 마지막 값과 비교한 것입니다.' : '주별은 CFTC가 매주 공개하는 값이고, 변화는 지난주와 비교한 것입니다.'} 미결제약정은 전체 만기를 합한 값이라 일별 값과 다릅니다. 3·6·9·12월에는 만기 교체로 크게 늘었다 줄어듭니다.`;
+  return `<div class="card" style="margin-bottom:14px"><div class="card-h"><span>기간별 변화</span><span class="mute" style="font-weight:400;font-size:11.5px">${n ? `${esc(h.d[0])} ~ ${esc(h.d[n - 1])}` : ''}</span></div>
+    <div class="chips">${[['d', '일별'], ['w', '주별'], ['m', '월별']].map(([v, t]) => chip('posp', v, p === v, t)).join('')}${day ? '' : `<span style="width:10px"></span>${chip('posmt', 'net', mt === 'net', '순포지션')}${chip('posmt', 'oi', mt === 'oi', '미결제약정')}`}</div>
+    ${n ? `<div class="two"><div>${n > 1 ? `${posChart(h, ks)}<div class="mute" style="padding:2px 14px 8px;font-size:11.5px">${ks.map((k) => `<span style="color:${POS_LN[k][2]}">━</span> ${POS_LN[k][0]}`).join(' ')}</div>` : '<div class="empty">차트는 기록이 이틀 이상 쌓이면 나옵니다.</div>'}</div>
+      <div class="tbl-wrap" style="max-height:300px;overflow-y:auto"><table class="pos-t pos-p"><thead><tr><th>${day ? '날짜' : p === 'w' ? '주' : '월'}</th>${cols.map((k) => `<th class="num">${POS_LN[k][0]}</th>`).join('')}</tr></thead><tbody>${h.d.map((d, i) => `<tr><td>${lab(d, i)}</td>${cols.map((k) => cell(k, i)).join('')}</tr>`).reverse().join('')}</tbody></table></div></div>` : '<div class="empty">이번에 받지 못했습니다.</div>'}
+    <div class="note">${note}</div></div>`;
 }
 /* 행사가별 옵션: 가운데 행사가, 왼쪽 풋, 오른쪽 콜. 오른쪽 끝은 선물로 환산한 가격 */
 const posFut = (o, k) => (Math.round((k * o.ratio) / 5) * 5).toLocaleString('en-US');
@@ -1324,11 +1346,9 @@ function viewPositions(arg) {
   const top = o ? [...o.exp].sort((a, b) => b[1] + b[2] - a[1] - a[2]).slice(0, 10).sort((a, b) => a[0].localeCompare(b[0])) : [];
   $('#view').innerHTML = `${posTable(mk)}<div class="chips" style="padding:0 0 12px">${Object.entries(POS_MK).map(([k, [n, r]]) => `<a class="chip ${k === mk ? 'on' : ''}" href="#positions/${k}">${esc(n)} (${r})</a>`).join('')}</div>
     <div class="strip pos-s">${boxes}</div>
-    <div class="two">
-      <div class="card"><div class="card-h"><span>투자자별 선물 포지션</span><span class="mute" style="font-weight:400;font-size:11.5px">${c ? `CFTC · ${esc(c.d)} 기준 · 매주 갱신` : ''}</span></div>${cotHtml}</div>
-      <div class="card"><div class="card-h"><span>순포지션 1년 흐름</span><span class="mute" style="font-weight:400;font-size:11.5px">${['am', 'lev', 'dealer'].map((k) => `<span style="color:${POS_GR[k][2]}">━</span> ${POS_GR[k][0]}`).join(' ')}</span></div>${c ? posChart(c.hist) : none}
-        <div class="note">딜러는 고객 주문을 받아 주는 쪽이라 보통 자산운용사와 반대로 움직입니다. 헤지펀드의 매도에는 현물을 사고 선물을 파는 차익거래도 섞여 있어, 매도가 많다고 꼭 하락에 건 것은 아닙니다.${c ? ` 전체 미결제약정은 ${posN(c.oi)}계약(지난주 대비 ${posS(c.chg)})입니다.` : ''}</div></div>
-    </div>
+    ${posPeriod(f, c)}
+    <div class="card"><div class="card-h"><span>투자자별 선물 포지션</span><span class="mute" style="font-weight:400;font-size:11.5px">${c ? `CFTC · ${esc(c.d)} 기준 · 매주 갱신` : ''}</span></div>${cotHtml}
+      <div class="note">딜러는 고객 주문을 받아 주는 쪽이라 보통 자산운용사와 반대로 움직입니다. 헤지펀드의 매도에는 현물을 사고 선물을 파는 차익거래도 섞여 있어, 매도가 많다고 꼭 하락에 건 것은 아닙니다.</div></div>
     <div class="two" style="margin-top:14px">
       <div class="card"><div class="card-h"><span>가격대별 옵션 미결제약정</span><span class="mute" style="font-weight:400;font-size:11.5px">${o ? `${esc(o.u)} ${o.spot.toLocaleString('en-US')} · 앞으로 5주 만기 합계` : ''}</span></div>${o ? `<div style="padding:0 10px">${posStrikes(o, root)}</div>
         <div class="note">밝은 줄이 지금 가격 부근입니다. 선물 자체의 옵션(CME)은 무료 자료가 없어 ${esc(o.u)} 옵션으로 대신했고, 선물 가격은 두 가격의 비율로 환산한 대략의 값입니다.</div>` : none}</div>
@@ -1336,6 +1356,11 @@ function viewPositions(arg) {
         <div class="note">맥스페인은 그날 만기 때 옵션을 산 쪽이 받는 돈이 가장 적어지는 가격입니다. 참고용 계산일 뿐 가격이 그리로 간다는 뜻은 아닙니다.</div>` : none}</div>
     </div>
     <div class="note">미결제약정은 아직 청산되지 않고 남아 있는 계약 수입니다. 많다고 상승이나 하락을 뜻하지는 않으며, 옵션은 산 쪽과 판 쪽이 구분되지 않습니다. 선물과 옵션 미결제약정은 하루 한 번 갱신되는 전 거래일 기준 값입니다. 자료: Yahoo Finance, 미국 상품선물거래위원회(CFTC) · 업데이트 ${esc(kst(S.pos.updated_at_utc))}</div>`;
+  $('#view').onclick = (e) => {
+    const b = e.target.closest('[data-posp],[data-posmt]'); if (!b) return;
+    if (b.dataset.posp) S.posP = b.dataset.posp; else S.posMt = b.dataset.posmt;
+    FIT.length = 0; viewPositions(arg); drawFits();
+  };
 }
 
 /* ---------------------------------------------------------------- 경제 일정 (scripts/econ_calendar.py) */
