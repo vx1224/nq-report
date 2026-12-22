@@ -130,6 +130,8 @@
 
   /* trades */
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pos-s { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  @media (max-width: 600px) { .pos-t th, .pos-t td { padding-left: 6px; padding-right: 6px; } .pos-t small { white-space: normal; } .pos-t tr > :first-child { padding-left: 14px; } .pos-t tr > :last-child { padding-right: 14px; } }
   .two.three { grid-template-columns: 1fr minmax(200px, .55fr) 1fr; }
   .rk { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 50%; background: var(--panel2); font-size: 11px; font-weight: 700; }
   .rk.r1 { background: #d9a520; color: #000; } .rk.r2 { background: #9aa1ad; color: #000; } .rk.r3 { background: #b4713a; color: #fff; }
@@ -219,6 +221,7 @@
     <a href="#stock" data-v="stock">종목 상세</a>
     <a href="#news" data-v="news">종목 뉴스</a>
     <a href="#heatmap" data-v="heatmap">섹터 히트맵</a>
+    <a href="#positions" data-v="positions">선물·옵션 포지션</a>
     <a href="#calendar" data-v="calendar">경제 일정</a>
     <hr />
     <h4>투자거장 분석</h4>
@@ -302,6 +305,7 @@ async function loadHf() { [S.hf, S.score] = await Promise.all([getJson('data/hed
 function loadHfChecks() { return (S.hfChecksP ||= getJson('data/hf_checks.json', true).then((d) => { S.hfChecks = d; renderStatusBadge(); })); }
 async function loadBt() { S.bt = await getJson('data/backtest.json', true); }
 async function loadMacro() { S.me = await getJson('data/market_env.json', true); }
+async function loadPos() { S.pos = await getJson('data/positions.json', true); }
 async function loadCal() { S.cal = await getJson('data/calendar.json', true); }
 async function loadNews() { S.news = await getJson('data/news.json', true); }
 
@@ -1268,6 +1272,72 @@ function policyCard(m) {
     <div style="padding:0 14px 14px"><div class="mute" style="font-size:11.5px;margin-bottom:4px">최근 변경 (최신 순, 연. 월. 일.)</div>${hist}</div></div>`;
 }
 
+/* ---------------------------------------------------------------- 선물·옵션 포지션 (scripts/positions.py) */
+const POS_MK = { nq: ['나스닥 100', 'NQ'], es: ['S&P 500', 'ES'], rty: ['러셀 2000', 'RTY'], ym: ['다우', 'YM'] };
+const POS_GR = { am: ['자산운용사', '연기금·펀드 등 장기 자금', '#4f8cff'], lev: ['헤지펀드', '레버리지를 쓰는 단기 자금', '#f08a4c'], dealer: ['딜러', '증권사·은행. 고객 주문의 반대편', '#9a9aa6'], other: ['기타 기관', '그 밖의 대형 참가자'], small: ['소액 투자자', '신고 기준에 못 미치는 계좌'] };
+const posN = (v) => (isNum(v) ? Number(v).toLocaleString('en-US') : '-');
+const posS = (v) => `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : 'mute'}">${v > 0 ? '+' : ''}${posN(v)}</span>`;
+const posBox = (l, v, sub) => `<div class="card idx"><div class="l">${l}</div><div class="v num" style="text-align:left">${v}</div><div class="mute" style="font-size:11.5px;margin-top:2px">${sub}</div></div>`;
+function posChart(h) {
+  const ks = ['am', 'lev', 'dealer'], all = ks.flatMap((k) => h[k]).concat(0), lo = Math.min(...all), hi = Math.max(...all), H = 260, P = { l: 48, r: 10, t: 12, b: 24 }, n = h.d.length;
+  S.hfg = { lo, hi, H, P, ser: ks.map((k) => ({ v: h[k], c: POS_GR[k][2] })), html: (i) => `<b>${esc(h.d[i])}</b>${ks.map((k) => `<div><span style="color:${POS_GR[k][2]}">━</span> ${POS_GR[k][0]} <b>${h[k][i] > 0 ? '+' : ''}${posN(h[k][i])}</b></div>`).join('')}<div class="mute">미결제약정 ${posN(h.oi[i])}</div>` };
+  return `<div ${TIP_ON}>${fitSvg(H, (W) => {
+    const x = (i) => P.l + (i / (n - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b), step = niceStep((hi - lo) / 5);
+    let s = '';
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#6b6b75' : '#2d2d34'}" /><text x="${P.l - 6}" y="${y(v) + 4}" fill="#9a9aa6" font-size="11" text-anchor="end">${v === 0 ? '0' : `${v / 1000}K`}</text>`;
+    s += ks.map((k) => `<path d="${h[k].map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('')}" fill="none" stroke="${POS_GR[k][2]}" stroke-width="2" />`).join('');
+    return s + `<text x="${P.l}" y="${H - 6}" fill="#9a9aa6" font-size="11">${meYm(h.d[0])}</text><text x="${W - P.r}" y="${H - 6}" fill="#9a9aa6" font-size="11" text-anchor="end">${meYm(h.d[n - 1])}</text>`;
+  })}${TIP_HTML}</div>`;
+}
+/* 행사가별 옵션: 가운데 행사가, 왼쪽 풋, 오른쪽 콜. 오른쪽 끝은 선물로 환산한 가격 */
+const posFut = (o, k) => (Math.round((k * o.ratio) / 5) * 5).toLocaleString('en-US');
+function posStrikes(o, root) {
+  const rows = [...o.bins].reverse(), max = Math.max(...rows.flatMap((r) => [r[1], r[2]])), RH = 19, T = 22, H = T + rows.length * RH + 6;
+  return fitSvg(H, (W) => {
+    const R = 62, mid = (W - R) / 2, gap = 26, w = mid - gap - 4, near = rows.reduce((a, r) => (Math.abs(r[0] - o.spot) < Math.abs(a - o.spot) ? r[0] : a), rows[0][0]);
+    return `<text x="${mid - gap}" y="13" text-anchor="end" fill="#9a9aa6" font-size="11">풋</text><text x="${mid}" y="13" text-anchor="middle" fill="#9a9aa6" font-size="11">${esc(o.u)}</text><text x="${mid + gap}" y="13" fill="#9a9aa6" font-size="11">콜</text><text x="${W - 6}" y="13" text-anchor="end" fill="#9a9aa6" font-size="11">≈ ${root} 선물</text>`
+      + rows.map(([k, c, p], i) => { const y = T + i * RH, on = k === near, wc = (c / max) * w, wp = (p / max) * w;
+        return `<g><title>${esc(o.u)} ${k} 부근 (≈ ${root} ${posFut(o, k)}) · 콜 ${posN(c)} · 풋 ${posN(p)}</title><rect x="0" y="${y}" width="${W}" height="${RH}" fill="${on ? '#2d2d34' : 'transparent'}" /><rect x="${(mid - gap - wp).toFixed(1)}" y="${y + 3}" width="${wp.toFixed(1)}" height="${RH - 6}" fill="#ef4d4d" opacity=".75" /><rect x="${mid + gap}" y="${y + 3}" width="${wc.toFixed(1)}" height="${RH - 6}" fill="#2fbf71" opacity=".75" /><text x="${mid}" y="${y + 13.5}" text-anchor="middle" fill="${on ? '#fff' : '#cfcfd6'}" font-size="11.5" font-weight="${on ? 700 : 400}">${k}</text><text x="${W - 6}" y="${y + 13.5}" text-anchor="end" fill="#9a9aa6" font-size="11">${posFut(o, k)}</text></g>`; }).join('');
+  });
+}
+/* 네 지수 옵션 비교. 괄호는 지금 가격에서 떨어진 거리 */
+function posTable(mk) {
+  const cell = (o, root, w) => `<td class="num">${root} ${posFut(o, w[0])}<br /><small class="mute">${esc(o.u)} ${w[0]} (${w[0] >= o.spot ? '+' : ''}${((w[0] / o.spot - 1) * 100).toFixed(1)}%)</small></td>`;
+  return `<div class="card" style="margin-bottom:14px"><div class="card-h"><span>주요 지수 옵션 비교</span><span class="mute" style="font-weight:400;font-size:11.5px">앞으로 5주 만기 합계</span></div><div class="tbl-wrap"><table class="pos-t"><thead><tr><th>지수</th><th class="num">풋콜 비율</th><th class="num">위쪽 콜 최다</th><th class="num">아래쪽 풋 최다</th></tr></thead><tbody>${Object.entries(POS_MK).map(([k, [n, root]]) => {
+    const o = S.pos.markets[k]?.opt;
+    return `<tr class="click" onclick="location.hash='#positions/${k}'"${k === mk ? ' style="background:var(--panel2)"' : ''}><td><a href="#positions/${k}"><b>${esc(n)}</b></a><br /><small class="mute">${o ? `${esc(o.u)} ${o.spot.toLocaleString('en-US')}` : ''}</small></td>${o ? `<td class="num"><b>${(o.put / o.call).toFixed(2)}</b></td>${cell(o, root, o.call_wall)}${cell(o, root, o.put_wall)}` : '<td colspan="3" class="mute">이번에 받지 못했습니다</td>'}</tr>`; }).join('')}</tbody></table></div></div>`;
+}
+function viewPositions(arg) {
+  const mk = POS_MK[arg] ? arg : 'nq', [name, root] = POS_MK[mk], m = S.pos?.markets?.[mk];
+  if (!m) { $('#view').innerHTML = '<div class="card"><div class="empty">아직 데이터가 없습니다. 평일 미국장이 열리기 전에 만들어집니다.</div></div>'; return; }
+  const { fut: f, cot: c, opt: o } = m, g = (k) => c.groups.find((x) => x.k === k), none = '<div class="empty">이번에 받지 못했습니다.</div>';
+  const lg = f?.log || [], prev = lg[lg.length - 2], where = (p) => (p == null ? '' : p >= 80 ? '1년 중 매수 쪽 끝부분' : p <= 20 ? '1년 중 매도 쪽 끝부분' : '1년 중 중간 범위');
+  const boxes = [
+    f && posBox(`${root} 선물 미결제약정`, posN(f.oi), prev ? `지난 기록(${meMd(prev[0])}) 대비 ${posS(f.oi - prev[1])}` : '비교는 다음 기록부터'),
+    c && posBox('자산운용사 순포지션', posS(g('am').net), where(g('am').pos)),
+    c && posBox('헤지펀드 순포지션', posS(g('lev').net), where(g('lev').pos)),
+    o && posBox('콜이 가장 많은 위쪽 가격', `${root} ${posFut(o, o.call_wall[0])}`, `${esc(o.u)} ${o.call_wall[0]} · ${posN(o.call_wall[1])}계약`),
+    o && posBox('풋이 가장 많은 아래쪽 가격', `${root} ${posFut(o, o.put_wall[0])}`, `${esc(o.u)} ${o.put_wall[0]} · ${posN(o.put_wall[1])}계약`),
+    o && posBox('풋콜 비율 (미결제약정)', (o.put / o.call).toFixed(2), `${esc(o.u)} · 앞으로 5주 만기 합계`)].filter(Boolean).join('');
+  const cotHtml = c ? `<div class="tbl-wrap"><table class="pos-t"><thead><tr><th>투자자</th><th class="num">순포지션</th><th class="num">지난주 대비</th><th class="num" title="최근 1년 순포지션의 최저를 0, 최고를 100으로 둔 위치">1년 중 위치</th></tr></thead><tbody>${c.groups.map((x) => `<tr><td><b>${POS_GR[x.k][0]}</b><br /><small class="mute">매수 ${posN(x.long)} · 매도 ${posN(x.short)}</small></td><td class="num"><b>${posS(x.net)}</b></td><td class="num">${posS(x.chg)}</td><td class="num">${x.pos == null ? '-' : `${x.pos}<div style="position:relative;height:4px;background:var(--panel2);border-radius:2px;margin-top:5px"><i style="position:absolute;left:${x.pos}%;top:-2px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--accent)"></i></div>`}</td></tr>`).join('')}</tbody></table></div>
+    <div class="note">순포지션 = 매수 계약 − 매도 계약. 위치 0은 최근 1년 중 가장 매도 쪽, 100은 가장 매수 쪽입니다. ${Object.values(POS_GR).slice(0, 3).map((x) => `${x[0]}: ${x[1]}`).join(' / ')}</div>` : none;
+  const top = o ? [...o.exp].sort((a, b) => b[1] + b[2] - a[1] - a[2]).slice(0, 10).sort((a, b) => a[0].localeCompare(b[0])) : [];
+  $('#view').innerHTML = `${posTable(mk)}<div class="chips" style="padding:0 0 12px">${Object.entries(POS_MK).map(([k, [n, r]]) => `<a class="chip ${k === mk ? 'on' : ''}" href="#positions/${k}">${esc(n)} (${r})</a>`).join('')}</div>
+    <div class="strip pos-s">${boxes}</div>
+    <div class="two">
+      <div class="card"><div class="card-h"><span>투자자별 선물 포지션</span><span class="mute" style="font-weight:400;font-size:11.5px">${c ? `CFTC · ${esc(c.d)} 기준 · 매주 갱신` : ''}</span></div>${cotHtml}</div>
+      <div class="card"><div class="card-h"><span>순포지션 1년 흐름</span><span class="mute" style="font-weight:400;font-size:11.5px">${['am', 'lev', 'dealer'].map((k) => `<span style="color:${POS_GR[k][2]}">━</span> ${POS_GR[k][0]}`).join(' ')}</span></div>${c ? posChart(c.hist) : none}
+        <div class="note">딜러는 고객 주문을 받아 주는 쪽이라 보통 자산운용사와 반대로 움직입니다. 헤지펀드의 매도에는 현물을 사고 선물을 파는 차익거래도 섞여 있어, 매도가 많다고 꼭 하락에 건 것은 아닙니다.${c ? ` 전체 미결제약정은 ${posN(c.oi)}계약(지난주 대비 ${posS(c.chg)})입니다.` : ''}</div></div>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div class="card"><div class="card-h"><span>가격대별 옵션 미결제약정</span><span class="mute" style="font-weight:400;font-size:11.5px">${o ? `${esc(o.u)} ${o.spot.toLocaleString('en-US')} · 앞으로 5주 만기 합계` : ''}</span></div>${o ? `<div style="padding:0 10px">${posStrikes(o, root)}</div>
+        <div class="note">밝은 줄이 지금 가격 부근입니다. 선물 자체의 옵션(CME)은 무료 자료가 없어 ${esc(o.u)} 옵션으로 대신했고, 선물 가격은 두 가격의 비율로 환산한 대략의 값입니다.</div>` : none}</div>
+      <div class="card"><div class="card-h"><span>만기별 옵션</span><span class="mute" style="font-weight:400;font-size:11.5px">미결제약정이 많은 만기 ${top.length}개</span></div>${o ? `<div class="tbl-wrap"><table class="pos-t"><thead><tr><th>만기</th><th class="num">콜</th><th class="num">풋</th><th class="num">풋콜</th><th class="num">맥스페인</th></tr></thead><tbody>${top.map(([d, a, b, p]) => `<tr><td>${meMd(d)}</td><td class="num">${fmtVol(a)}</td><td class="num">${fmtVol(b)}</td><td class="num">${(b / a).toFixed(2)}</td><td class="num">${p}<br /><small class="mute">≈ ${root} ${posFut(o, p)}</small></td></tr>`).join('')}</tbody></table></div>
+        <div class="note">맥스페인은 그날 만기 때 옵션을 산 쪽이 받는 돈이 가장 적어지는 가격입니다. 참고용 계산일 뿐 가격이 그리로 간다는 뜻은 아닙니다.</div>` : none}</div>
+    </div>
+    <div class="note">미결제약정은 아직 청산되지 않고 남아 있는 계약 수입니다. 많다고 상승이나 하락을 뜻하지는 않으며, 옵션은 산 쪽과 판 쪽이 구분되지 않습니다. 선물과 옵션 미결제약정은 하루 한 번 갱신되는 전 거래일 기준 값입니다. 자료: Yahoo Finance, 미국 상품선물거래위원회(CFTC) · 업데이트 ${esc(kst(S.pos.updated_at_utc))}</div>`;
+}
+
 /* ---------------------------------------------------------------- 경제 일정 (scripts/econ_calendar.py) */
 const CAL_KIND = { macro: '경제지표', fomc: 'FOMC', earnings: '실적' };
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
@@ -1307,6 +1377,7 @@ function statusSources() {
     { name: 'AI 종목 개별 점검', wf: 'ai-fund-check.yml', sched: '화~토 오전', maxH: 80, has: S.hfChecks !== null, t: S.hfChecks?.updated_at_utc },
     { name: '시장환경점수·경제지표', wf: 'market-env.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.me, t: S.me?.updated_at_utc, err: S.me && 'policy_range' in S.me && !S.me.policy_range ? '기준금리 목표 범위를 받지 못함' : null },
     { name: '경제 일정', wf: 'calendar.yml', sched: '매일', maxH: 30, has: !!S.cal, t: S.cal?.updated_at_utc, err: calBad.length ? calBad.join(' / ') : null, warn: calWarn.join(' ') || null },
+    { name: '선물·옵션 포지션', wf: 'positions.yml', sched: '평일 장 시작 전', maxH: 80, has: !!S.pos, t: S.pos?.updated_at_utc, err: S.pos?.errors?.length ? S.pos.errors.join(' / ') : null },
     { name: '거장 13F', wf: 'update-13f.yml', sched: '매일 (분기마다 새 공시)', maxH: 30, has: !!S.f13, t: S.f13?.generated_at_utc, warn: S.f13?.errors?.length ? `일부 기관 ${S.f13.errors.length}곳 수집 오류` : null },
     { name: '점수 백테스트', wf: 'backtest.yml', sched: '매주 금요일 장 마감 후', maxH: 24 * 8 + 6, has: !!S.bt, t: S.bt?.generated_at_utc },
     { name: '종목 목록 (시총 $50B+)', wf: 'update-universe.yml', sched: '매주 일요일', maxH: 24 * 8 + 6, has: !!S.uniAt, t: S.uniAt },
@@ -1510,7 +1581,7 @@ function route() {
   $('#view').onclick = null;
   window.scrollTo(0, 0);
   FIT.length = 0;
-  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, news: () => viewNews(arg), stock: () => viewStock(arg), aihf: viewHf, aiops: viewOps, backtest: viewBacktest, macro: viewMacro, calendar: viewCalendar, status: viewStatus }[v] || viewMarket)();
+  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, news: () => viewNews(arg), stock: () => viewStock(arg), aihf: viewHf, aiops: viewOps, backtest: viewBacktest, macro: viewMacro, calendar: viewCalendar, positions: () => viewPositions(arg), status: viewStatus }[v] || viewMarket)();
   drawFits();
 }
 window.addEventListener('hashchange', route);
@@ -1529,7 +1600,7 @@ async function refresh() {
 
 (async function init() {
   setupSearch();
-  await Promise.all([loadMarket(), load13f(), loadHf(), loadBt(), loadMacro(), loadCal(), loadNews()]);
+  await Promise.all([loadMarket(), load13f(), loadHf(), loadBt(), loadMacro(), loadCal(), loadPos(), loadNews()]);
   route();
   renderStatusBadge();
   loadHfChecks();

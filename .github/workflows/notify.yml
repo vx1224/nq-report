@@ -13,6 +13,7 @@ on:
       - Update Market Data Every 30 Mins
       - Update 13F Holdings
       - Economic Calendar
+      - Futures Positions
       - Update Stock Universe
       - Score Backtest
     types: [completed]

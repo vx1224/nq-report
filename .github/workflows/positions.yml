@@ -1,0 +1,53 @@
+name: Futures Positions
+
+on:
+  schedule:
+    # 미국장 열리기 전(동부 8:30): 옵션·선물 미결제약정은 밤사이 하루 한 번 갱신된다. 한국 시간 밤 10시 30분(서머타임 9시 30분)
+    - cron: "30 8 * * 1-5"
+      timezone: "America/New_York"
+    # 금요일 15:30 에 나오는 CFTC 주간 포지션
+    - cron: "15 16 * * 5"
+      timezone: "America/New_York"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: positions
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install yfinance pandas
+
+      - name: Collect futures open interest, CFTC positions and index options
+        env:
+          PYTHONUTF8: "1"
+        run: python scripts/positions.py --check && python scripts/positions.py
+
+      - name: Commit and push result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/positions.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update futures positions"
+            # 겹치면 이 작업이 방금 만든 값을 쓰고, 3번 다 안 되면 실패로 남긴다
+            for i in 1 2 3; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push && exit 0 || sleep 5; done
+            exit 1
+          fi
