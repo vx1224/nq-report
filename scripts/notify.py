@@ -341,6 +341,9 @@ def main():
     for ch, m in msgs:
         if urls[ch]:
             post(urls[ch], m)
+    if not urls["pos"]:  # 못 보낸 것은 기록하지 않는다 → 시크릿을 넣으면 그때 보낸다
+        print("DISCORD_POSITIONS_WEBHOOK_URL 없음 → 포지션 알림 생략")
+        new.pop("pos_day", None), new.pop("cot_day", None)
     STATE.write_text(json.dumps(new, ensure_ascii=False, indent=1), encoding="utf-8")  # 다 보낸 뒤에만 기록 → 실패하면 다음에 다시
     print(f"알림 {len(msgs)}건 보냄")
 

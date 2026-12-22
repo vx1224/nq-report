@@ -99,7 +99,7 @@ def get_premarket_price(ticker: yf.Ticker, prev_close: float | None):
 def fetch_quote(symbol: str, session: str = "regular", include_premarket: bool = False) -> dict:
     try:
         ticker = yf.Ticker(symbol)
-        hist = ticker.history(period="6mo", interval="1d")
+        hist = ticker.history(period="6mo", interval="1d", auto_adjust=False)  # 배당 조정 종가로는 배당락일 등락률이 실제와 다르다
         if hist is None or hist.empty or "Close" not in hist:
             return {"symbol": symbol, "session": session, "price": None, "change_pct": None}
 
@@ -131,6 +131,8 @@ def fetch_quote(symbol: str, session: str = "regular", include_premarket: bool =
             "ma120": ma120,
             "rsi14": rsi14,
         }
+        if "=" not in symbol:  # 선물·환율은 거의 24시간 거래라 날짜로 비교하지 않는다
+            result["d"] = f"{close.index[-1]:%Y-%m-%d}"
 
         if include_premarket and session == "premarket":
             pre_price, pre_change_pct = get_premarket_price(ticker, latest_price)
@@ -197,6 +199,7 @@ def quote_from_close(close) -> dict | None:
     first = float(window.iloc[0])
     return {
         "p": round(price, 2),
+        "d": f"{close.index[-1]:%Y-%m-%d}",  # 이 종가의 거래일
         "chg": round((price - prev) / prev * 100, 2) if prev else 0.0,
         "n": len(close),  # 받은 거래일 수(최대 약 1년). 신규 상장 종목은 '상장 n거래일'로 표시
         "w1": ret(5),
@@ -243,9 +246,14 @@ def read_previous() -> dict:
         return {}
 
 
+def is_older(q: dict, prev: dict | None) -> bool:
+    """이미 가진 값보다 전 거래일 값인가. 야후는 미국 밤 8~9시쯤 당일 종가를 잠시 빼고 준다."""
+    return (q.get("d") or "") < ((prev or {}).get("d") or "") and bool(q.get("d"))
+
+
 def keep_previous(new: dict, old: dict) -> tuple[dict, list]:
-    """가격을 못 받은 항목은 이전 값으로 채운다. (채운 결과, 이전 값을 쓴 키 목록)"""
-    kept = [k for k, q in new.items() if q.get("price") is None and (old.get(k) or {}).get("price") is not None]
+    """가격을 못 받았거나 전 거래일로 되돌아간 항목은 이전 값으로 채운다. (채운 결과, 이전 값을 쓴 키 목록)"""
+    kept = [k for k, q in new.items() if (old.get(k) or {}).get("price") is not None and (q.get("price") is None or is_older(q, old[k]))]
     return {k: old[k] if k in kept else q for k, q in new.items()}, kept
 
 
@@ -277,7 +285,7 @@ def main():
     universe = {}
     try:
         pairs = load_universe_symbols()
-        universe = fetch_universe_quotes(pairs)
+        universe = {s: old_universe[s] if is_older(q, old_universe.get(s)) else q for s, q in fetch_universe_quotes(pairs).items()}
         if pairs and len(universe) < len(pairs) * 0.5:
             blocked = blocked and not universe
             print(f"universe 수집이 부족합니다({len(universe)}/{len(pairs)}). 이전 값 {len(old_universe)}개를 유지합니다.")
@@ -312,6 +320,9 @@ def self_check() -> None:
     old = {"a": {"price": 1}, "b": {"price": 2}, "c": {"price": None}}
     got = keep_previous({"a": {"price": None}, "b": {"price": 3}, "c": {"price": None}, "d": {"price": None}}, old)
     assert got == ({"a": {"price": 1}, "b": {"price": 3}, "c": {"price": None}, "d": {"price": None}}, ["a"]), got
+    day = lambda p, d: {"price": p, "d": d}
+    got = keep_previous({"a": day(1, "2026-12-18"), "b": day(3, "2026-12-22"), "c": day(5, "2026-12-18")}, {"a": day(2, "2026-12-21"), "b": day(2, "2026-12-21"), "c": {"price": 4}})
+    assert got == ({"a": day(2, "2026-12-21"), "b": day(3, "2026-12-22"), "c": day(5, "2026-12-18")}, ["a"]), got
     print("self_check ok")
 
 
