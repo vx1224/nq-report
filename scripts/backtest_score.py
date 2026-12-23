@@ -22,7 +22,7 @@ import yfinance as yf
 
 ROOT = Path(__file__).resolve().parent.parent
 WEIGHTS = {"short": 25, "mid": 35, "long": 40}  # index.html 기본 가중치
-COST_BPS = 5  # 편도 매매 비용, ai_fund.py 와 같다
+COST_BPS = 12  # 편도 매매 비용, ai_fund.py 와 같다
 REBALANCE = 5
 WARMUP = 252  # 52주 고저·120일선 계산에 필요한 기간
 

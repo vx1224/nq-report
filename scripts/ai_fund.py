@@ -53,7 +53,7 @@ MAX_CATCHUP = 10                # 한 번에 따라잡는 최대 거래일 수
 LEGENDS_WEIGHT, PEAD_WEIGHT = 0.7, 0.3
 MAX_POSITION = 0.25             # 종목당 최대 비중
 MAX_GROSS = 1.0                 # 레버리지 없음
-COST_BPS = 5                    # 매매 비용 (편도)
+COST_BPS = 12                   # 매매 비용 (편도): 메리츠 Super365 수수료 7 + 불리한 체결 5(가정). 2026-12-22 체결분까지는 5
 PEAD_WINDOW_DAYS = 60           # 실적 발표 후 이 기간 안에서만 PEAD 신호를 낸다
 
 # gemini-2.5-flash / 2.5-flash-lite 는 새 사용자에게 404(사용 중단). 3.6-flash 는 자주 503(과부하) → 기다렸다 재시도
@@ -740,6 +740,8 @@ def self_check() -> None:
     o = st["open"]
     assert (st["positions"], o["positions"]) == ({"B": 27}, {"B": 52}), (st["positions"], o["positions"])  # 종가 1100달러의 절반 / 20, 시가 1050달러의 절반 / 10
     assert abs(o["trades"][0]["price"] - 10) < 0.02, o["trades"]  # 시가 + 매매 비용
+    c = COST_BPS / 1e4
+    assert abs(o["cash"] - (500 + 550 * (1 - c) - 520 * (1 + c))) < 1e-6, o["cash"]  # 매도·매수 모두 비용만큼 불리하게
     assert o["nav_history"][-1]["nav"] > st["nav_history"][-1]["nav"] and len(o["nav_history"]) == 2
     start_open_book(st)
     assert st["open"] is o  # 두 번 시작하지 않는다

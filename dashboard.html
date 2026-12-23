@@ -1199,6 +1199,7 @@ function viewOps(arg) {
   $('#view').innerHTML = `<div class="note" style="padding-top:0">${esc(isOpen ? HF_DISCLAIMER.replace('종가에 체결', '시가에 체결') : HF_DISCLAIMER)}</div>${kinds}
     <div class="card ai-card"><div class="card-h"><span>AI 펀드 모의 운용 기록 · ${OPS_KIND[kind][0]} · ${esc(h.mandate?.name || h.fund)}</span><span class="mute" style="font-weight:400;font-size:11.5px">${esc(sm.since || h.created || '-')} ~ ${esc(sm.session || '-')} · <a href="#aihf">에이전트 판단 보기 →</a></span></div>
       <div class="note" style="padding-top:0"><b>체결 방식:</b> ${OPS_KIND[kind][1]}${isOpen ? ` ${esc(h.start.d)} 장 마감 때 종가 체결 펀드의 보유 종목·현금·순자산(${fmtPrice(h.start.nav)})을 그대로 복사해 시작했으므로, 그 뒤 벌어지는 차이는 체결 시점 때문입니다.` : ''}</div>
+      <div class="note" style="padding-top:0"><b>매매 비용:</b> 사고팔 때마다 0.12%(메리츠 Super365 수수료 0.07% + 불리한 체결 0.05% 가정)를 뺍니다.${isOpen ? '' : ' 2026-12-22까지의 매매에는 0.05%를 적용했습니다.'} 배당·공매도 대여료·세금·환전 비용은 넣지 않았습니다.</div>
       <div class="note" style="padding-top:0">AI가 과거 결과를 이미 알고 있어 과거로 돌려보는 백테스트가 의미 없으므로, 시작일부터 매일 쌓아 온 모의 운용 기록입니다. 매매 ${tr.length}건 · 리밸런싱 ${days.length}회 · 업데이트 ${esc(kst(h.updated_at_utc))}</div></div>
     <div class="strip">${strip}</div>
     <div class="two" style="margin-bottom:14px">
@@ -1234,7 +1235,7 @@ function viewBacktest() {
       <div class="note" style="padding-top:0">${beat ? `점수 상위 ${pr.top}종목이 같은 종목군 동일비중보다 연 ${((st[mine].cagr - st[eq].cagr) * 100).toFixed(1)}%p 앞섰습니다.` : `점수 상위 ${pr.top}종목은 같은 종목군을 똑같이 나눠 산 것보다 연 ${((st[eq].cagr - st[mine].cagr) * 100).toFixed(1)}%p 뒤졌습니다. 이 점수로 종목을 고르는 것은 효과가 없었습니다.`}
       점수 상위 20% 종목이 하위 20%보다 다음 1주 수익이 높았던 주는 ${Math.round(b.quintile_win_rate * 100)}%(${b.weeks}주 중)입니다.</div></div>
     <div class="strip">${strip}</div>
-    <div class="card" style="margin-bottom:14px"><div class="card-h">누적 수익률 <span class="mute" style="font-weight:400">${esc(pr.start)} ~ ${esc(pr.end)} · 주 1회 리밸런싱 · 비용 편도 ${pr.cost_bps}bp</span></div>${btChart(b.curve, names)}</div>
+    <div class="card" style="margin-bottom:14px"><div class="card-h">누적 수익률 <span class="mute" style="font-weight:400">${esc(pr.start)} ~ ${esc(pr.end)} · 주 1회 리밸런싱 · 비용 편도 ${pr.cost_bps / 100}%</span></div>${btChart(b.curve, names)}</div>
     <div class="two">
       <div class="card"><div class="card-h">성과 요약</div><div class="tbl-wrap"><table class="bt-t"><thead><tr><th></th>${names.map((k) => `<th class="num">${esc(k)}</th>`).join('')}</tr></thead><tbody>
         ${rows.map(([l, sub, k, f]) => `<tr>${label(l, sub)}${names.map((n) => `<td class="num">${f(st[n][k])}</td>`).join('')}</tr>`).join('')}
@@ -1248,7 +1249,7 @@ function viewBacktest() {
       ${quintChart(b.quintiles)}</div>
     <div class="card" style="margin-top:14px"><div class="card-h">읽을 때 주의할 점</div><div class="note" style="padding-top:0">
       · 종목군(${pr.stocks}개)은 <b>지금</b> 시총 상위 종목이라, 과거에 망하거나 밀려난 종목이 빠져 있습니다(생존 편향). 그래서 '${esc(eq)}' 수익은 실제보다 부풀려져 있고, 점수의 실력은 QQQ보다 '${esc(eq)}'과 비교하는 것이 맞습니다.<br />
-      · 점수 계산 다음 거래일 종가에 체결해 미래 정보를 쓰지 않았습니다. 세금·호가 차이는 반영하지 않았습니다.<br />
+      · 점수 계산 다음 거래일 종가에 체결해 미래 정보를 쓰지 않았습니다. 비용은 증권사 수수료와 불리한 체결을 합친 값이고, 세금·환전 비용은 넣지 않았습니다.<br />
       · AI 펀드(Gemini 에이전트)는 AI 모델이 과거 결과를 이미 알고 있어 과거로 돌려보는 백테스트가 의미 없습니다. 그래서 시작일부터 쌓아 온 모의 운용 기록을 <a href="#aiops" style="text-decoration:underline">AI 펀드 운용 현황</a>에서 따로 보여줍니다.<br />
       · 계산 코드: scripts/backtest_score.py</div></div>`;
 }
