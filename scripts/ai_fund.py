@@ -12,7 +12,8 @@ github.com/virattt/ai-hedge-fund 의 구조(거장 페르소나 LLM 에이전트
    전날 내린 판단이 있으면 그날 종가로 체결하고, 순자산(NAV)을 기록한다.
 2. 마지막 판단 후 REBALANCE_SESSIONS 거래일이 지났으면(매일) 최신 데이터로 새 판단을 내린다.
    판단은 다음 거래일 종가에 체결된다.
-3. 상태는 ai_fund/state.json, 대시보드용 결과는 data/hedge_fund.json 에 쓴다.
+3. 시가 체결 펀드(state["open"]): 같은 판단을 다음 거래일 종가 대신 시가에 체결하는 비교용 장부. AI 를 더 부르지 않는다.
+4. 상태는 ai_fund/state.json, 대시보드용 결과는 data/hedge_fund.json 에 쓴다.
 
 선택 환경변수: HF_UNIVERSE (예: "AAPL,MSFT,NVDA"; 처음 시작할 때만 적용), LLM_CHAIN (모델 순서, llm.py 참고)
 무료 등급에서는 보낸 데이터(공개 재무·주가 수치)가 Google 제품 개선에 쓰일 수 있다.
@@ -136,10 +137,10 @@ def write_json(path: Path, data) -> None:
 
 
 # ---------------------------------------------------------------- 데이터 (yfinance)
-def download_closes(tickers: list[str]) -> pd.DataFrame:
+def download_closes(tickers: list[str], field: str = "Close", period: str = "14mo") -> pd.DataFrame:
     try:
-        df = yf.download(tickers, period="14mo", interval="1d", auto_adjust=True, progress=False, threads=False)
-        closes = df["Close"] if isinstance(df.columns, pd.MultiIndex) else df[["Close"]].rename(columns={"Close": tickers[0]})
+        df = yf.download(tickers, period=period, interval="1d", auto_adjust=True, progress=False, threads=False)
+        closes = df[field] if isinstance(df.columns, pd.MultiIndex) else df[[field]].rename(columns={field: tickers[0]})
     except Exception as exc:
         print(f"[ai_fund] bulk download failed: {exc}")
         closes = pd.DataFrame()
@@ -149,7 +150,7 @@ def download_closes(tickers: list[str]) -> pd.DataFrame:
             continue
         for attempt in range(3):
             try:
-                h = yf.Ticker(t).history(period="14mo", interval="1d", auto_adjust=True)["Close"]
+                h = yf.Ticker(t).history(period=period, interval="1d", auto_adjust=True)[field]
                 if len(h):
                     h.index = h.index.tz_localize(None) if getattr(h.index, "tz", None) else h.index
                     closes = closes.drop(columns=[t], errors="ignore").join(h.rename(t), how="outer") if len(closes.columns) else h.rename(t).to_frame()
@@ -166,6 +167,17 @@ def download_closes(tickers: list[str]) -> pd.DataFrame:
     if len(closes) and closes.index[-1] == ny.date() and (ny.hour, ny.minute) < (16, 20):
         closes = closes.iloc[:-1]
     return closes
+
+
+def fill_last_close(closes: pd.DataFrame, mk: dict | None) -> pd.DataFrame:
+    """야후 일봉에 마지막 거래일 종가가 비어 있으면 market_data.json 의 종가로 채운다 (밤부터 다음 날 아침까지 자주 빈다)."""
+    if (mk or {}).get("session") not in ("closed", "afterhours"):  # 장중 값은 종가가 아니다
+        return closes
+    for t in closes.columns:
+        q, have = (mk.get("universe") or {}).get(t.replace("-", ".")) or {}, closes[t].dropna()
+        if q.get("d") and q.get("p") and len(have) and date.fromisoformat(q["d"]) > have.index[-1]:
+            closes.loc[date.fromisoformat(q["d"]), t] = q["p"]
+    return closes.sort_index()
 
 
 def ret(series: pd.Series, days: int):
@@ -503,6 +515,36 @@ def new_state(universe: list[str]) -> dict:
             "trades": [], "last_marks": {}}
 
 
+def start_open_book(state: dict) -> None:
+    """시가 체결 펀드를 지금 펀드의 보유 종목·현금·순자산을 그대로 복사해 시작한다 (한 번만)."""
+    if state.get("open") or not state["nav_history"]:
+        return
+    h, marks = state["nav_history"][-1], state["last_marks"]
+    state["open"] = {"cash": state["cash"], "positions": dict(state["positions"]), "trades": [], "nav_history": [dict(h)],
+                     "start": {"d": h["d"], "nav": h["nav"], "positions": {t: [sh, marks[t]] for t, sh in state["positions"].items()}}}
+
+
+def settle(state: dict, ds: str, closes: dict, opens: dict, bench: float) -> list[str]:
+    """하루 처리: 대기 중인 판단을 본 펀드는 종가, 시가 체결 펀드는 시가에 체결하고 둘 다 종가로 순자산을 적는다. 시가가 없던 종목을 돌려준다."""
+    books, no_open = [(state, closes)], []
+    if state.get("open"):
+        books.append((state["open"], {**closes, **opens}))  # 시가가 빈 종목만 그날 종가
+    if state["pending"]:
+        weights = state["pending"]["final_weights"]
+        for book, px in books:
+            execute(book, weights, px, ds)
+        if len(books) > 1:
+            no_open = sorted(t for t in set(weights) | {f["t"] for f in state["open"]["trades"] if f["d"] == ds} if t in closes and t not in opens)
+        print(f"[ai_fund] {ds} executed decision from {state['pending']['as_of']}")
+        state["pending"] = None
+    for book, _ in books:
+        nav = book["cash"] + sum(sh * closes.get(t, 0.0) for t, sh in book["positions"].items())
+        book["nav_history"].append({"d": ds, "nav": round(nav, 2), "bench": bench})
+        print(f"[ai_fund] {ds} NAV ${nav:,.2f}{'' if book is state else ' (시가 체결)'}")
+    state["last_marks"] = {t: round(p, 4) for t, p in closes.items()}
+    return no_open
+
+
 def run(state: dict) -> list[str]:
     universe, bench = state["universe"], state["benchmark"]
     closes = download_closes(universe + [bench])
@@ -518,6 +560,8 @@ def run(state: dict) -> list[str]:
     todo = todo[-MAX_CATCHUP:]
     if not todo:
         print("[ai_fund] no new session")
+    start_open_book(state)
+    opens = download_closes(sorted(set(universe) | set(state["positions"])), "Open", "3mo") if todo and state["pending"] else pd.DataFrame()
     for d in todo:
         ds = d.isoformat()
         prices = {}
@@ -526,14 +570,10 @@ def run(state: dict) -> list[str]:
                 prev = closes[t].loc[:d].dropna()  # 그날 값이 비면 직전 종가
                 if len(prev):
                     prices[t] = float(prev.iloc[-1])
-        if state["pending"]:
-            execute(state, state["pending"]["final_weights"], prices, ds)
-            print(f"[ai_fund] {ds} executed decision from {state['pending']['as_of']}")
-            state["pending"] = None
-        nav = state["cash"] + sum(sh * prices.get(t, 0.0) for t, sh in state["positions"].items())
-        state["nav_history"].append({"d": ds, "nav": round(nav, 2), "bench": round(float(closes.loc[d, bench]), 4)})
-        state["last_marks"] = {t: round(p, 4) for t, p in prices.items()}
-        print(f"[ai_fund] {ds} NAV ${nav:,.2f}")
+        o = opens.loc[d].dropna() if d in opens.index else {}
+        no_open = settle(state, ds, prices, {t: float(o[t]) for t in prices if t in o}, round(float(closes.loc[d, bench]), 4))
+        if no_open:
+            errors.append(f"{ds} 시가 없음, 시가 체결 펀드도 종가로 체결: {', '.join(no_open)}")
 
     # 판단: 최신 장 마감일에만. 첫 실행, 마지막 판단 후 REBALANCE_SESSIONS 거래일 경과,
     # 또는 지난번에 AI 의견을 못 받은 종목이 있을 때(같은 장 마감일이라도 다시 판단).
@@ -561,6 +601,23 @@ def run(state: dict) -> list[str]:
     return errors
 
 
+def book_view(book: dict, marks: dict, base: float) -> tuple[dict, list]:
+    """장부 하나의 (요약, 보유 종목). base: 수익률을 재는 시작 금액"""
+    hist = book["nav_history"]
+    nav = hist[-1]["nav"]
+    summary = {
+        "session": hist[-1]["d"], "nav": nav, "cash": round(book["cash"], 2),
+        "return_pct": round((nav / base - 1) * 100, 3),
+        "bench_return_pct": round((hist[-1]["bench"] / hist[0]["bench"] - 1) * 100, 3), "since": hist[0]["d"],
+    }
+    positions = sorted(
+        [{"t": t, "shares": sh, "mark": round(marks.get(t, 0.0), 2), "value": round(sh * marks.get(t, 0.0), 2),
+          "weight_pct": round(sh * marks.get(t, 0.0) / nav * 100, 2) if nav else None}
+         for t, sh in book["positions"].items()],
+        key=lambda p: -abs(p["value"]))
+    return summary, positions
+
+
 def export(state: dict, error: str | None, previous: dict | None) -> dict:
     hist, marks = state["nav_history"], state.get("last_marks", {})
     out = {
@@ -579,17 +636,13 @@ def export(state: dict, error: str | None, previous: dict | None) -> dict:
     elif not error:
         out["last_success_utc"] = out["updated_at_utc"]
     if hist:
-        nav = hist[-1]["nav"]
-        out["summary"] = {
-            "session": hist[-1]["d"], "nav": nav, "cash": round(state["cash"], 2),
-            "return_pct": round((nav / state["capital"] - 1) * 100, 3),
-            "bench_return_pct": round((hist[-1]["bench"] / hist[0]["bench"] - 1) * 100, 3), "since": hist[0]["d"],
-        }
-        out["positions"] = sorted(
-            [{"t": t, "shares": sh, "mark": round(marks.get(t, 0.0), 2), "value": round(sh * marks.get(t, 0.0), 2),
-              "weight_pct": round(sh * marks.get(t, 0.0) / nav * 100, 2) if nav else None}
-             for t, sh in state["positions"].items()],
-            key=lambda p: -abs(p["value"]))
+        out["summary"], out["positions"] = book_view(state, marks, state["capital"])
+    o = state.get("open")
+    if o:
+        summary, positions = book_view(o, marks, o["start"]["nav"])
+        base = next((h["nav"] for h in hist if h["d"] == o["start"]["d"]), None)
+        summary["close_return_pct"] = round((hist[-1]["nav"] / base - 1) * 100, 3) if base else None  # 종가 체결 펀드의 같은 기간
+        out["open"] = {"start": o["start"], "nav_history": o["nav_history"][-400:], "trades": o["trades"], "summary": summary, "positions": positions}
     return out
 
 
@@ -629,7 +682,7 @@ def run_check(tickers: list[str]) -> int:
         return 1
     models = llm.chain()
     token = "llm" if models else None  # 쓸 수 있는 모델이 하나라도 있으면 AI 판단
-    closes = download_closes(tickers)
+    closes = fill_last_close(download_closes(tickers), load_json(ROOT / "data" / "market_data.json"))
     data = load_json(CHECK_PATH) or {"checks": {}}
     done = 0
 
@@ -675,6 +728,25 @@ def self_check() -> None:
     assert m == {"as_of": "2026-12-18", "fed_funds_target_pct": "4.00-4.25", "last_fed_move": "+25bp on 2026-12-10",
                  "treasury_10y_pct": 4.98, "core_pce_yoy_pct": 3.3}, m
     assert macro_backdrop(me, None, day)["treasury_10y_pct"] == 4.99  # 시세가 없으면 FRED 값
+    c = pd.DataFrame({"BRK-B": [570.0], "A": [1.0]}, index=[date(2026, 12, 21)])
+    mk = {"session": "closed", "universe": {"BRK.B": {"p": 577.0, "d": "2026-12-22"}, "A": {"p": 9.0, "d": "2026-12-21"}}}
+    assert len(fill_last_close(c.copy(), {**mk, "session": "regular"})) == 1
+    c = fill_last_close(c, mk)
+    assert c["BRK-B"].iloc[-1] == 577.0 and c["A"].dropna().tolist() == [1.0], c
+    st = {**new_state(["A", "B"]), "cash": 500.0, "capital": 1000.0, "positions": {"A": 5}, "last_marks": {"A": 100.0, "B": 10.0},
+          "nav_history": [{"d": "2026-12-22", "nav": 1000.0, "bench": 50.0}], "pending": {"as_of": "2026-12-22", "final_weights": {"B": 0.5}}}
+    start_open_book(st)
+    assert settle(st, "2026-12-23", {"A": 120.0, "B": 20.0}, {"A": 110.0, "B": 10.0}, 51.0) == [] and st["pending"] is None
+    o = st["open"]
+    assert (st["positions"], o["positions"]) == ({"B": 27}, {"B": 52}), (st["positions"], o["positions"])  # 종가 1100달러의 절반 / 20, 시가 1050달러의 절반 / 10
+    assert abs(o["trades"][0]["price"] - 10) < 0.02, o["trades"]  # 시가 + 매매 비용
+    assert o["nav_history"][-1]["nav"] > st["nav_history"][-1]["nav"] and len(o["nav_history"]) == 2
+    start_open_book(st)
+    assert st["open"] is o  # 두 번 시작하지 않는다
+    v = export(st, None, None)
+    assert v["open"]["start"]["positions"] == {"A": [5, 100.0]} and v["open"]["summary"]["close_return_pct"] == v["summary"]["return_pct"], v["open"]
+    st["pending"] = {"as_of": "2026-12-23", "final_weights": {"A": 0.5}}
+    assert settle(st, "2026-12-24", {"A": 120.0, "B": 20.0}, {"B": 21.0}, 51.0) == ["A"]  # 시가가 없으면 종가로 체결하고 알린다
     assert macro_backdrop(me, None, date(2027, 1, 15)) == {} == macro_backdrop(None, None, day)  # 묵었거나 없으면 금리 없이
 
 

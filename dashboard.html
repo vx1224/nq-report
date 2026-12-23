@@ -698,7 +698,7 @@ function viewCommon() {
 }
 
 /* ---------------------------------------------------------------- AI 헤지펀드 (virattt/ai-hedge-fund) */
-const HF_DISCLAIMER = 'github.com/virattt/ai-hedge-fund 방식으로, 투자 거장 페르소나 AI 에이전트(Gemini)와 실적 모멘텀 계량 모델이 yfinance 무료 데이터를 보고(2026-12-21 판단부터 금리·물가도 함께 반영) 매일 미국장 마감 후 판단해 다음 장 마감 가격에 매매하고 순자산을 기록하는 모의투자 펀드입니다. 실제 주문은 나가지 않으며, AI 의견은 틀릴 수 있고 투자 권유가 아닙니다. 투자 판단의 책임은 본인에게 있습니다.';
+const HF_DISCLAIMER = 'github.com/virattt/ai-hedge-fund 방식으로, 투자 거장 페르소나 AI 에이전트(Gemini)와 실적 모멘텀 계량 모델이 yfinance 무료 데이터를 보고(2026-12-21 판단부터 금리·물가도 함께 반영) 매일 미국장 마감 후 그날 종가를 보고 판단해 다음 거래일 종가에 체결하고 순자산을 기록하는 모의투자 펀드입니다. 실제 주문은 나가지 않으며, AI 의견은 틀릴 수 있고 투자 권유가 아닙니다. 투자 판단의 책임은 본인에게 있습니다.';
 const HF_AGENT = { buffett: '워런 버핏', munger: '찰리 멍거', graham: '벤저민 그레이엄', lynch: '피터 린치', druckenmiller: '스탠리 드러켄밀러', pead: '실적 모멘텀(PEAD)' };
 const HF_SIG = { bullish: '매수', bearish: '매도', neutral: '중립' };
 const agentKo = (a) => HF_AGENT[a] || a;
@@ -710,14 +710,16 @@ function sigCell(s, t) {
   const conf = isNum(s.confidence) ? ` ${Math.round(s.confidence)}` : ` ${v > 0 ? '+' : ''}${v.toFixed(2)}`;
   return `<span class="sig" data-hft="${esc(t)}" style="background:${s.signal === 'neutral' || v === 0 ? 'var(--panel2)' : heatColor(v * 100, 100)};color:#fff" title="확신도 ${esc(s.confidence ?? v)}">${label}${conf}</span>`;
 }
-function hfChart(hist, bench = 'QQQ') {
+/* open: 시가 체결 펀드의 순자산 기록. 시작 금액이 종가 체결 펀드와 같아 같은 축에 그린다 */
+function hfChart(hist, bench = 'QQQ', open = null) {
   if (!hist || hist.length < 2) return '<div class="note">기록이 2일 이상 쌓이면 수익률 차트가 표시됩니다.</div>';
   const f0 = hist[0].nav, b0 = hist[0].bench;
   const fund = hist.map((h) => (h.nav / f0 - 1) * 100), benchR = hist.map((h) => (b0 ? (h.bench / b0 - 1) * 100 : 0));
-  const all = fund.concat(benchR); let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
+  const oNav = Object.fromEntries((open || []).map((h) => [h.d, h.nav])), openR = hist.map((h) => (oNav[h.d] ? (oNav[h.d] / f0 - 1) * 100 : null));
+  const all = fund.concat(benchR, openR.filter((v) => v != null)); let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
   const H = 220, P = { l: 44, r: 10, t: 10, b: 22 };
-  S.hfg = { lo, hi, H, P, ser: [{ v: benchR, c: '#9a9aa6' }, { v: fund, c: '#4f8cff' }],
-    html: (i) => `<b>${esc(hist[i].d)}</b><div><span style="color:#4f8cff">━</span> AI 펀드 <b>${fmtPrice(hist[i].nav)}</b> ${fmtPct(fund[i])}</div><div><span style="color:#9a9aa6">━</span> ${esc(bench)} <b>${fmtPrice(hist[i].bench)}</b> ${fmtPct(benchR[i])}</div><div class="mute">초과 수익 ${fmtPct(fund[i] - benchR[i])}</div>` };
+  S.hfg = { lo, hi, H, P, ser: [{ v: benchR, c: '#9a9aa6' }, { v: fund, c: '#4f8cff' }, { v: openR, c: '#f08a4c' }],
+    html: (i) => `<b>${esc(hist[i].d)}</b><div><span style="color:#4f8cff">━</span> ${open ? '종가 체결' : 'AI 펀드'} <b>${fmtPrice(hist[i].nav)}</b> ${fmtPct(fund[i])}</div>${openR[i] == null ? '' : `<div><span style="color:#f08a4c">━</span> 시가 체결 <b>${fmtPrice(oNav[hist[i].d])}</b> ${fmtPct(openR[i])}</div>`}<div><span style="color:#9a9aa6">━</span> ${esc(bench)} <b>${fmtPrice(hist[i].bench)}</b> ${fmtPct(benchR[i])}</div><div class="mute">${open ? '종가 체결 ' : ''}초과 수익 ${fmtPct(fund[i] - benchR[i])}</div>` };
   return `<div ${TIP_ON}>${fitSvg(H, (W) => {
     const x = (i) => P.l + (i / (hist.length - 1)) * (W - P.l - P.r), y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
     const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
@@ -726,6 +728,7 @@ function hfChart(hist, bench = 'QQQ') {
     <line x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}" stroke="#55555f" stroke-dasharray="3 3" />
     <path d="${path(benchR)}" fill="none" stroke="#9a9aa6" stroke-width="1.5" />
     <path d="${path(fund)}" fill="none" stroke="#4f8cff" stroke-width="2.2" />
+    <path d="${openR.map((v, i) => (v == null ? '' : `${openR[i - 1] == null ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`)).join('')}" fill="none" stroke="#f08a4c" stroke-width="2.2" />
     <text x="${P.l}" y="${H - 5}" fill="#9a9aa6" font-size="11">${esc(hist[0].d)}</text><text x="${W - P.r}" y="${H - 5}" fill="#9a9aa6" font-size="11" text-anchor="end">${esc(hist[hist.length - 1].d)}</text>`;
   })}${TIP_HTML}</div>`;
 }
@@ -741,7 +744,7 @@ function hfTip(e, box) {
   if (i < 0 || i >= n) return show('none');
   const x = r.left - b.left + g.P.l + (i / (n - 1)) * w, top = r.top - b.top + g.P.t;
   ln.style.left = `${x}px`; ln.style.top = `${top}px`; ln.style.height = `${h}px`;
-  dots.innerHTML = g.ser.map((a) => `<i style="position:absolute;left:${x}px;top:${top + (1 - (a.v[i] - g.lo) / (g.hi - g.lo || 1)) * h}px;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:${a.c}"></i>`).join('');
+  dots.innerHTML = g.ser.filter((a) => a.v[i] != null).map((a) => `<i style="position:absolute;left:${x}px;top:${top + (1 - (a.v[i] - g.lo) / (g.hi - g.lo || 1)) * h}px;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:${a.c}"></i>`).join('');
   tip.innerHTML = g.html(i);
   show('block');
   tip.style.left = `${x + 12 + tip.offsetWidth > b.width ? Math.max(0, x - 12 - tip.offsetWidth) : x + 12}px`;
@@ -1113,10 +1116,15 @@ function quintChart(q) {
     }).join('')}`;
   })}</div>`;
 }
+/* 같은 AI 판단을 체결 시점만 다르게 적용하는 두 펀드 (h = 종가 체결, h.open = 시가 체결) */
+const OPS_KIND = {
+  close: ['종가 체결', '미국장이 끝난 뒤 그날 종가를 기준으로 AI가 판단하고, <b>다음 거래일 종가</b>에 체결합니다. 판단할 때는 이미 장이 끝나 그날 가격으로는 살 수 없기 때문입니다.'],
+  open: ['시가 체결', 'AI 판단은 종가 체결 펀드와 똑같고, <b>다음 거래일 시가</b>(장이 열리는 가격, 한국 시간 밤 11시 30분·서머타임 10시 30분)에 체결하는 점만 다릅니다. 체결 내역은 그날 장이 끝난 뒤 한국 시간 아침에 올라옵니다.'],
+};
 /* AI 펀드 모의 운용 기록: 체결 기록(평균단가법)으로 종목별 실현·평가 손익. 공매도(음수 보유)도 처리. */
 function hfLedger(h) {
   const mark = Object.fromEntries((h.positions || []).map((p) => [p.t, p.mark]));
-  const L = {};
+  const L = Object.fromEntries(Object.entries(h.start?.positions || {}).map(([t, [pos, avg]]) => [t, { t, pos, avg, real: 0, buys: 0, sells: 0, buyQ: 0, sellQ: 0, first: h.start.d, last: h.start.d }]));
   for (const f of [...(h.trades || [])].reverse()) {  // 기록은 최신 순 → 오래된 것부터
     const r = (L[f.t] ||= { t: f.t, pos: 0, avg: 0, real: 0, buys: 0, sells: 0, buyQ: 0, sellQ: 0, first: f.d, last: f.d });
     const q = f.side === 'buy' ? f.qty : -f.qty;
@@ -1138,10 +1146,10 @@ function hfLedger(h) {
     return { ...r, mark: m, unreal, pnl: r.real + unreal };
   }).sort((a, b) => b.pnl - a.pnl);
 }
-function viewOps() {
-  const h = S.hf;
+function viewOps(arg) {
+  const hf = S.hf, kind = arg === 'open' && hf?.open ? 'open' : 'close', isOpen = kind === 'open', h = isOpen ? { ...hf, ...hf.open } : hf;
   if (!h || !h.fund) { $('#view').innerHTML = '<div class="card"><div class="card-h">AI 펀드 운용 현황</div><div class="empty">아직 펀드 데이터가 없습니다. AI 펀드 스코어 화면의 안내를 확인하세요.</div></div>'; return; }
-  const sm = h.summary || {}, cap = h.mandate?.capital || h.capital || 100000, bench = h.mandate?.benchmark || 'QQQ';
+  const sm = h.summary || {}, cap = isOpen ? h.start.nav : h.mandate?.capital || h.capital || 100000, bench = h.mandate?.benchmark || 'QQQ';
   const rows = hfLedger(h), tr = h.trades || [];
   const money = (v) => `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : 'mute'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${fmtUsd(Math.abs(v))}</span>`;
   const state = (r) => (r.pos > 0 ? `보유 ${r.pos.toLocaleString()}주` : r.pos < 0 ? `<span class="down">공매도 ${(-r.pos).toLocaleString()}주</span>` : '<span class="mute">정리</span>');
@@ -1170,7 +1178,7 @@ function viewOps() {
     ch.forEach((r) => { plan[r.t] = r.to; });
     const pill = (r) => `<span class="pill"><a href="#stock/${esc(r.t)}">${esc(r.t)}</a> <span class="mute">현재 ${tgt(r.from)} → 목표</span> ${tgt(r.to)}</span>`;
     const grp = (xs, label, cls) => xs.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:6px"><b class="${cls}" style="white-space:nowrap;min-width:118px">${label} ${xs.length}종목</b><div style="flex:1 1 300px;min-width:0">${xs.map(pill).join('')}</div></div>` : '';
-    pendHtml = `<div style="padding:10px 14px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)"><div><b>다음 매매 예정 · 아직 체결 안 됨</b> <span class="mute">${esc(pend.as_of)} 장 마감 뒤 판단 · 다음 거래일 종가에 체결되면 아래 매매 기록으로 옮겨집니다 · 수량은 그날 가격으로 정해짐</span></div>${ch.length ? grp(ch.filter((r) => r.d > 0), '늘릴 예정', 'up') + grp(ch.filter((r) => r.d < 0), '줄일 예정', 'down') : '<div class="mute" style="margin-top:6px">비중 변화 없음</div>'}</div>`;
+    pendHtml = `<div style="padding:10px 14px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)"><div><b>다음 매매 예정 · 아직 체결 안 됨</b> <span class="mute">${esc(pend.as_of)} 장 마감 뒤 판단 · 다음 거래일 ${isOpen ? '시가' : '종가'}에 체결되면 아래 매매 기록으로 옮겨집니다 · 수량은 그날 가격으로 정해짐</span></div>${ch.length ? grp(ch.filter((r) => r.d > 0), '늘릴 예정', 'up') + grp(ch.filter((r) => r.d < 0), '줄일 예정', 'down') : '<div class="mute" style="margin-top:6px">비중 변화 없음</div>'}</div>`;
   }
   const tot = rows.reduce((a, r) => a + r.pnl, 0);
   const pos = [...(h.positions || [])].sort((a, b) => Math.abs(b.weight_pct) - Math.abs(a.weight_pct));
@@ -1180,29 +1188,32 @@ function viewOps() {
   const bar = (label, pct, col, link, sub) => `<tr${link ? ` class="click" onclick="location.hash='#stock/${esc(label)}'"` : ''}><td style="width:64px"><b>${esc(label)}</b></td><td><div style="height:10px;border-radius:3px;width:${(Math.abs(pct) / wMax * 100).toFixed(1)}%;background:${col}"></div></td><td class="num mute" style="width:1%;white-space:nowrap;font-size:11.5px">${sub}</td><td class="num" style="width:56px;white-space:nowrap">${pct.toFixed(1)}%${label in plan ? `<br /><small class="mute">→ ${tgt(plan[label])} 예정</small>` : ''}</td></tr>`;
   const strip = [
     ['순자산(NAV)', fmtPrice(sm.nav)],
-    ['누적 수익률', fmtPct(sm.return_pct)],
+    [isOpen ? `${meMd(h.start.d)} 이후 수익률` : '누적 수익률', fmtPct(sm.return_pct)],
     [`${esc(bench)} 같은 기간`, fmtPct(sm.bench_return_pct)],
-    ['초과 수익', isNum(sm.return_pct) && isNum(sm.bench_return_pct) ? fmtPct(sm.return_pct - sm.bench_return_pct) : '-'],
+    isOpen ? ['종가 체결 같은 기간', fmtPct(sm.close_return_pct)] : ['초과 수익', isNum(sm.return_pct) && isNum(sm.bench_return_pct) ? fmtPct(sm.return_pct - sm.bench_return_pct) : '-'],
     ['현금 비중', cashPct == null ? '-' : cashPct.toFixed(1) + '%'],
     ['보유 / 공매도', `${longs.length} / ${shorts.length}종목`],
   ].map(([l, v]) => `<div class="card idx"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
-  $('#view').innerHTML = `<div class="note" style="padding-top:0">${esc(HF_DISCLAIMER)}</div>
-    <div class="card ai-card"><div class="card-h"><span>AI 펀드 모의 운용 기록 · ${esc(h.mandate?.name || h.fund)}</span><span class="mute" style="font-weight:400;font-size:11.5px">${esc(sm.since || h.created || '-')} ~ ${esc(sm.session || '-')} · <a href="#aihf">에이전트 판단 보기 →</a></span></div>
+  const kinds = hf.open ? `<div class="chips" style="padding:0 0 12px">${Object.entries(OPS_KIND).map(([k, [n]]) => `<a class="chip ${k === kind ? 'on' : ''}" href="#aiops${k === 'open' ? '/open' : ''}">${n} 펀드</a>`).join('')}</div>` : '';
+  const line = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
+  $('#view').innerHTML = `<div class="note" style="padding-top:0">${esc(isOpen ? HF_DISCLAIMER.replace('종가에 체결', '시가에 체결') : HF_DISCLAIMER)}</div>${kinds}
+    <div class="card ai-card"><div class="card-h"><span>AI 펀드 모의 운용 기록 · ${OPS_KIND[kind][0]} · ${esc(h.mandate?.name || h.fund)}</span><span class="mute" style="font-weight:400;font-size:11.5px">${esc(sm.since || h.created || '-')} ~ ${esc(sm.session || '-')} · <a href="#aihf">에이전트 판단 보기 →</a></span></div>
+      <div class="note" style="padding-top:0"><b>체결 방식:</b> ${OPS_KIND[kind][1]}${isOpen ? ` ${esc(h.start.d)} 장 마감 때 종가 체결 펀드의 보유 종목·현금·순자산(${fmtPrice(h.start.nav)})을 그대로 복사해 시작했으므로, 그 뒤 벌어지는 차이는 체결 시점 때문입니다.` : ''}</div>
       <div class="note" style="padding-top:0">AI가 과거 결과를 이미 알고 있어 과거로 돌려보는 백테스트가 의미 없으므로, 시작일부터 매일 쌓아 온 모의 운용 기록입니다. 매매 ${tr.length}건 · 리밸런싱 ${days.length}회 · 업데이트 ${esc(kst(h.updated_at_utc))}</div></div>
     <div class="strip">${strip}</div>
     <div class="two" style="margin-bottom:14px">
-      <div class="card"><div class="card-h">누적 수익률 <span class="mute" style="font-weight:400">펀드 vs ${esc(bench)}</span></div>
-        <div class="hf-legend"><span><i style="background:#4f8cff"></i>AI 펀드</span><span><i style="background:#9a9aa6"></i>${esc(bench)}</span></div>${hfChart(h.nav_history, bench)}</div>
+      <div class="card"><div class="card-h">누적 수익률 <span class="mute" style="font-weight:400">${isOpen ? `${esc(h.start.d)}부터` : `펀드 vs ${esc(bench)}`}</span></div>
+        <div class="hf-legend">${line('#4f8cff', hf.open ? '종가 체결' : 'AI 펀드')}${hf.open ? line('#f08a4c', '시가 체결') : ''}${line('#9a9aa6', esc(bench))}</div>${hfChart(isOpen ? hf.nav_history.filter((x) => x.d >= h.start.d) : h.nav_history, bench, hf.open?.nav_history)}</div>
       <div class="card fill"><div class="card-h">현재 비중 <span class="mute" style="font-weight:400">보유 수량 · 평가액 · 순자산 대비 · 빨강은 공매도</span></div>
         <div class="tbl-wrap fill-b"><table><tbody>${pos.map((p) => bar(p.t, p.weight_pct, p.shares > 0 ? 'var(--accent)' : 'var(--down)', true, `${Math.abs(p.shares).toLocaleString()}주 · ${fmtUsd(Math.abs(p.value))}`)).join('')}${cashPct == null ? '' : bar('현금', cashPct, '#55555f', false, fmtUsd(sm.cash))}</tbody></table></div></div>
     </div>
-    <div class="card" style="margin-bottom:14px"><div class="card-h">종목별 운용 결과 <span class="mute" style="font-weight:400">손익 큰 순 · 평균단가 기준 · 기여도 = 손익 ÷ 시작 자금 ${fmtUsd(cap)}</span></div>
+    <div class="card" style="margin-bottom:14px"><div class="card-h">종목별 운용 결과 <span class="mute" style="font-weight:400">손익 큰 순 · 평균단가 기준${isOpen ? `(시작 때 보유분은 ${meMd(h.start.d)} 종가)` : ''} · 기여도 = 손익 ÷ 시작 자금 ${fmtUsd(cap)}</span></div>
       <div class="tbl-wrap">${rows.length ? `<table><thead><tr><th>종목</th><th>현재</th><th class="num">평균단가</th><th class="num">현재가</th><th class="num">실현 손익</th><th class="num">평가 손익</th><th class="num">합계</th><th class="num">기여도</th><th>매매</th></tr></thead><tbody>
-        ${rows.map((r) => `<tr class="click" onclick="location.hash='#stock/${esc(r.t)}'"><td><b>${esc(r.t)}</b></td><td>${state(r)}</td><td class="num">${r.pos ? fmtPrice(r.avg) : '-'}</td><td class="num">${r.pos && isNum(r.mark) ? fmtPrice(r.mark) : '-'}</td><td class="num">${money(r.real)}</td><td class="num">${r.pos ? money(r.unreal) : '-'}</td><td class="num"><b>${money(r.pnl)}</b></td><td class="num">${fmtPct(r.pnl / cap * 100)}</td><td class="mute" style="white-space:nowrap" title="${[r.buys && `매수 ${r.buys}회 ${r.buyQ.toLocaleString()}주`, r.sells && `매도 ${r.sells}회 ${r.sellQ.toLocaleString()}주`].filter(Boolean).join(' · ')}"><b style="color:var(--text)">${r.buys + r.sells}회</b> · ${esc(r.first.slice(5))}~${esc(r.last.slice(5))}</td></tr>`).join('')}
+        ${rows.map((r) => `<tr class="click" onclick="location.hash='#stock/${esc(r.t)}'"><td><b>${esc(r.t)}</b></td><td>${state(r)}</td><td class="num">${r.pos ? fmtPrice(r.avg) : '-'}</td><td class="num">${r.pos && isNum(r.mark) ? fmtPrice(r.mark) : '-'}</td><td class="num">${money(r.real)}</td><td class="num">${r.pos ? money(r.unreal) : '-'}</td><td class="num"><b>${money(r.pnl)}</b></td><td class="num">${fmtPct(r.pnl / cap * 100)}</td><td class="mute" style="white-space:nowrap" title="${[r.buys && `매수 ${r.buys}회 ${r.buyQ.toLocaleString()}주`, r.sells && `매도 ${r.sells}회 ${r.sellQ.toLocaleString()}주`].filter(Boolean).join(' · ')}">${r.buys + r.sells ? `<b style="color:var(--text)">${r.buys + r.sells}회</b> · ${esc(r.first.slice(5))}~${esc(r.last.slice(5))}` : '시작 때 보유'}</td></tr>`).join('')}
         <tr><td colspan="6" class="mute">합계 (매매 비용 포함)</td><td class="num"><b>${money(tot)}</b></td><td class="num">${fmtPct(tot / cap * 100)}</td><td></td></tr>
       </tbody></table>` : '<div class="note">아직 체결된 매매가 없습니다.</div>'}</div></div>
     <div class="card"><div class="card-h">리밸런싱 내역 <span class="mute" style="font-weight:400">최신 순 · 종목별 체결 금액 · 마우스를 올리면 체결가</span></div>
-      ${pendHtml}${days.length ? dayHtml : (pendHtml ? '' : '<div class="note">아직 없습니다.</div>')}${days.length > shownDays.length ? `<div style="padding:10px 14px;border-top:1px solid var(--line)"><button class="chip" onclick="S.opsAllDays = true; viewOps()">이전 ${days.length - shownDays.length}일 더 보기</button></div>` : ''}</div>`;
+      ${pendHtml}${days.length ? dayHtml : (pendHtml ? '' : '<div class="note">아직 없습니다.</div>')}${days.length > shownDays.length ? `<div style="padding:10px 14px;border-top:1px solid var(--line)"><button class="chip" onclick="S.opsAllDays = true; const y = scrollY; route(); scrollTo(0, y)">이전 ${days.length - shownDays.length}일 더 보기</button></div>` : ''}</div>`;
 }
 const opsLink = '<div class="note" style="margin-top:14px">AI 펀드의 종목별 손익·리밸런싱 내역은 <a href="#aiops" style="text-decoration:underline">AI 펀드 운용 현황</a>에서 볼 수 있습니다.</div>';
 function viewBacktest() {
@@ -1608,7 +1619,7 @@ function route() {
   $('#view').onclick = null;
   window.scrollTo(0, 0);
   FIT.length = 0;
-  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, news: () => viewNews(arg), stock: () => viewStock(arg), aihf: viewHf, aiops: viewOps, backtest: viewBacktest, macro: viewMacro, calendar: viewCalendar, positions: () => viewPositions(arg), status: viewStatus }[v] || viewMarket)();
+  ({ market: viewMarket, heatmap: viewHeatmap, gurus: () => viewGurus(arg), trades: viewTrades, common: viewCommon, news: () => viewNews(arg), stock: () => viewStock(arg), aihf: viewHf, aiops: () => viewOps(arg), backtest: viewBacktest, macro: viewMacro, calendar: viewCalendar, positions: () => viewPositions(arg), status: viewStatus }[v] || viewMarket)();
   drawFits();
 }
 window.addEventListener('hashchange', route);
