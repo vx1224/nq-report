@@ -3,7 +3,7 @@
 hedge_fund.json(펀드)과 hf_checks.json(종목 점검)의 의견을 data/ai_calls.json 에 계속 쌓고, 결과를 data/ai_score.json 에 쓴다.
 - 판단 다음 거래일 종가에 사서 5·21·63거래일 뒤 종가에 판 것으로 친다(펀드 체결 방식과 같고, 미래 정보를 쓰지 않는다).
 - 같은 사람이 같은 종목에 같은 의견을 매일 반복하면 기간이 겹치므로, 채점 기간이 끝날 때까지는 한 번만 센다.
-- 거장 5명 평균의 매도 의견은 판단하기 전 3개월 동안 QQQ 보다 약했던 종목(weak)과 강했던 종목(strong)으로 나눠서도 채점한다.
+- 거장 5명 평균의 매수·매도 의견은 판단하기 전 3개월 동안 QQQ 보다 약했던 종목(weak)과 강했던 종목(strong)으로 나눠서도 채점한다.
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ def score(calls: list[dict], closes: dict, days: list[str]) -> dict:
     for h in HORIZONS:
         got: dict = {w: {1: [], -1: [], 0: []} for w in WHO}
         base, last, waiting = [], {}, 0
-        split = {g: {"all": [], "base": []} for g in ("weak", "strong")}
+        split = {g: {1: [], -1: [], "base": []} for g in ("weak", "strong")}
         for c in sorted(calls, key=lambda c: (c["d"], c["t"])):
             i, px = idx.get(c["d"]), closes.get(c["t"], {})
             if i is None:
@@ -91,15 +91,15 @@ def score(calls: list[dict], closes: dict, days: list[str]) -> dict:
                     continue
                 last[(w, c["t"])] = (s, i)
                 (base if w == "base" else got[w][s]).append(ex)
-                if group and (w == "base" or (w == "all" and s == -1)):
-                    split[group][w].append(ex)
+                if group and (w == "base" or (w == "all" and s)):
+                    split[group][s or "base"].append(ex)
 
         def stat(xs, side=1):
             return {"n": len(xs), "avg": round(sum(xs) / len(xs), 2) if xs else None,
                     "hit": round(sum(x * side > 0 for x in xs) / len(xs) * 100, 1) if xs else None}
 
         out[str(h)] = {"base": stat(base), "waiting": waiting,
-                       "sell_split": {g: {"sell": stat(x["all"], -1), "base": stat(x["base"])} for g, x in split.items()},
+                       "split": {g: {"buy": stat(x[1]), "sell": stat(x[-1], -1), "base": stat(x["base"])} for g, x in split.items()},
                        "who": {w: {"buy": stat(g[1]), "sell": stat(g[-1], -1), "hold": len(g[0])} for w, g in got.items()}}
     return out
 
@@ -120,8 +120,9 @@ def self_check() -> None:
               "B": {d: 100.0 + i if i <= 65 else 160.0 for i, d in enumerate(days)}, "C": {d: 50.0 for d in days[30:]}}
     closes["A"][days[66]], closes["B"][days[66]] = 35.0, 165.0
     r = score([{"d": "d065", "t": t, "v": {"buffett": x}} for t, x in (("A", -0.7), ("B", -0.7), ("C", -0.7))] + [{"d": "d064", "t": "A", "v": {"buffett": 0.7}}], closes, days)["5"]
-    w, s = r["sell_split"]["weak"], r["sell_split"]["strong"]
+    w, s = r["split"]["weak"], r["split"]["strong"]
     assert r["who"]["all"]["sell"]["n"] == 3 and (w["sell"]["n"], w["sell"]["hit"], s["sell"]["n"], s["sell"]["hit"], w["base"]["n"]) == (1, 0.0, 1, 100.0, 1), r
+    assert (w["buy"]["n"], w["buy"]["hit"], s["buy"]["n"]) == (1, 100.0, 0), r
     got = harvest({"decision": {"as_of": "d1", "signals": [{"t": "A", "agent": "buffett", "value": 0.0, "abstained": True}]}},
                   {"checks": {"B": {"as_of": "d1", "model": "m", "signals": [{"agent": "lynch", "value": 0.5, "abstained": False}]}}})
     assert list(got) == [("d1", "B")]
