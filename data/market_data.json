@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-22 23:58:42 UTC",
+  "updated_at_utc": "2026-12-23 00:45:09 UTC",
   "session": "afterhours",
   "indices": {
     "sp500_spot": {
@@ -16,12 +16,12 @@
     "sp500_futures": {
       "symbol": "ES=F",
       "session": "afterhours",
-      "price": 7393.5,
-      "change_pct": 0.14,
-      "ma20": 7229.22,
-      "ma60": 7502.98,
-      "ma120": 7576.55,
-      "rsi14": 49.08
+      "price": 7390.75,
+      "change_pct": 0.1,
+      "ma20": 7229.08,
+      "ma60": 7502.94,
+      "ma120": 7576.52,
+      "rsi14": 48.96
     },
     "nasdaq_spot": {
       "symbol": "^IXIC",
@@ -37,12 +37,12 @@
     "nasdaq_futures": {
       "symbol": "NQ=F",
       "session": "afterhours",
-      "price": 27895.0,
-      "change_pct": 0.29,
-      "ma20": 26852.66,
-      "ma60": 28375.44,
-      "ma120": 28915.57,
-      "rsi14": 53.81
+      "price": 27880.75,
+      "change_pct": 0.24,
+      "ma20": 26851.95,
+      "ma60": 28375.21,
+      "ma120": 28915.45,
+      "rsi14": 53.69
     },
     "qqq": {
       "symbol": "QQQ",
@@ -91,15 +91,17 @@
     "usdkrw": {
       "symbol": "KRW=X",
       "session": "afterhours",
-      "price": 1336.97,
-      "change_pct": -0.4,
-      "ma20": 1330.04,
-      "ma60": 1335.73,
-      "ma120": 1373.34,
-      "rsi14": 55.5
+      "price": 1338.35,
+      "change_pct": 0.51,
+      "ma20": 1329.55,
+      "ma60": 1335.43,
+      "ma120": 1371.79,
+      "rsi14": 56.6
     }
   },
-  "kept_indices": [],
+  "kept_indices": [
+    "sp500_spot"
+  ],
   "stocks": [
     {
       "symbol": "NVDA",
