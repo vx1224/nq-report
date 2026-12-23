@@ -1409,7 +1409,7 @@ function statusSources() {
   const calBad = S.cal ? Object.entries(S.cal.sources || {}).filter(([, v]) => !v.ok).map(([k, v]) => `${k}: ${v.error || '실패'}`) : [];
   const calWarn = S.cal ? Object.entries(S.cal.sources || {}).filter(([, v]) => v.warning).map(([, v]) => v.warning) : [];
   return [
-    { name: '시세 (지수·종목)', wf: 'update-market.yml', sched: '30분마다', maxH: 2, has: !!S.updated, t: S.updated, warn: S.idxKept?.length ? `이번에 못 받아 이전 값을 쓰는 지수: ${S.idxKept.map((k) => IDX_LABEL[k] || k).join(', ')}` : null },
+    { name: '시세 (지수·종목)', wf: 'update-market.yml', sched: '30분마다', maxH: 2, has: !!S.updated, t: S.updated, warn: S.idxKept?.length ? `이번에 못 받아 이전 값을 쓰는 지수: ${S.idxKept.map((k) => IDX_LABEL[k] || k.toUpperCase()).join(', ')}` : null },
     { name: 'AI 시장 요약', wf: 'ai-summary.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.ai, t: S.ai?.generated_at_utc, err: S.ai && S.ai.status !== 'ok' ? `${S.ai.status === 'stale' ? '최근 시도 실패, 이전 요약 표시 중' : '실패'}: ${S.ai.last_error || ''}` : null },
     { name: 'AI 펀드 스코어', wf: 'ai-hedge-fund.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.hf, t: S.hf?.last_success_utc || S.hf?.updated_at_utc, err: S.hf && S.hf.status !== 'ok' ? S.hf.last_error : null },
     { name: 'AI 종목 개별 점검', wf: 'ai-fund-check.yml', sched: '화~토 오후', maxH: 80, has: S.hfChecks !== null, t: S.hfChecks?.updated_at_utc },

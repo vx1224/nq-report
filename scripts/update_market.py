@@ -3,6 +3,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+import pandas as pd
 import yfinance as yf
 
 OUTPUT_PATH = Path("data/market_data.json")
@@ -96,14 +97,34 @@ def get_premarket_price(ticker: yf.Ticker, prev_close: float | None):
     return pre_price, pre_change_pct
 
 
-def fetch_quote(symbol: str, session: str = "regular", include_premarket: bool = False) -> dict:
+def fill_close(close, saved):
+    """야후 일봉에 최근 거래일 종가가 비어 있으면 저장해 둔 종가 [[날짜, 값], ...]로 채운다. 안 채우면 등락률이 이틀치가 된다.
+    shortcut: 빈 날 바로 다음 날 액면분할이 겹치면 분할 전 값이 들어간다, 그런 종목이 생기면 비율로 거를 것."""
+    if not saved or len(close) < 2:
+        return close
+    have = [f"{x:%Y-%m-%d}" for x in close.index[-10:]]
+    miss = [(d, p) for d, p in saved if d > have[0] and d not in have]
+    if not miss:
+        return close
+    return pd.concat([close, pd.Series([p for _, p in miss], index=[pd.Timestamp(d, tz=close.index.tz) for d, _ in miss])]).sort_index()
+
+
+def save_closes(old: dict, quotes: dict, session: str, now_et: datetime) -> dict:
+    """장이 끝난 뒤 새로 받은 종가를 종목별로 최근 이틀치 [[날짜, 값], ...] 남긴다. quotes: 티커 → (날짜, 가격)"""
+    if session not in ("closed", "afterhours"):  # 장중·프리마켓 값은 종가가 아니다
+        return old
+    today = f"{now_et:%Y-%m-%d}"
+    return {**old, **{t: [list(x) for x in sorted({**dict(old.get(t) or []), d: p}.items())[-2:]] for t, (d, p) in quotes.items() if d and p and (d < today or (d == today and now_et.hour >= 16))}}
+
+
+def fetch_quote(symbol: str, session: str = "regular", include_premarket: bool = False, saved=None) -> dict:
     try:
         ticker = yf.Ticker(symbol)
         hist = ticker.history(period="6mo", interval="1d", auto_adjust=False)  # 배당 조정 종가로는 배당락일 등락률이 실제와 다르다
         if hist is None or hist.empty or "Close" not in hist:
             return {"symbol": symbol, "session": session, "price": None, "change_pct": None}
 
-        close = hist["Close"].dropna()
+        close = fill_close(hist["Close"].dropna(), saved)
         if close.empty:
             return {"symbol": symbol, "session": session, "price": None, "change_pct": None}
 
@@ -216,7 +237,7 @@ def quote_from_close(close) -> dict | None:
     }
 
 
-def fetch_universe_quotes(pairs, chunk: int = 100) -> dict:
+def fetch_universe_quotes(pairs, closes: dict, chunk: int = 100) -> dict:
     """종목 수백 개를 100개씩 묶어 한 번에 받는다(개별 호출보다 빠르고 요청이 적다)."""
     result = {}
     for i in range(0, len(pairs), chunk):
@@ -231,7 +252,7 @@ def fetch_universe_quotes(pairs, chunk: int = 100) -> dict:
             continue
         for symbol, yf_symbol in part:
             try:
-                quote = quote_from_close(_close_series(df, yf_symbol))
+                quote = quote_from_close(fill_close(_close_series(df, yf_symbol), closes.get(symbol)))
             except Exception:
                 quote = None
             if quote:
@@ -259,21 +280,23 @@ def keep_previous(new: dict, old: dict) -> tuple[dict, list]:
 
 def dump_payload(payload: dict) -> str:
     """universe 는 종목당 한 줄로 써서 파일 크기와 git diff 를 작게 유지한다."""
-    universe = payload.pop("universe", {})
+    universe, closes = payload.pop("universe", {}), payload.pop("closes", {})
     head = json.dumps(payload, ensure_ascii=False, indent=2)[:-2]  # 끝의 "\n}" 제거
     rows = ",\n".join(
         f"    {json.dumps(sym)}: {json.dumps(q, separators=(',', ':'))}" for sym, q in universe.items()
     )
-    return head + ',\n  "universe": {\n' + rows + "\n  }\n}\n"
+    return head + ',\n  "closes": ' + json.dumps(closes, separators=(",", ":")) + ',\n  "universe": {\n' + rows + "\n  }\n}\n"
 
 
 def main():
     now_utc = datetime.now(timezone.utc)
     session = get_us_market_session(now_utc)
 
-    indices = {key: fetch_quote(sym, session=session, include_premarket=False) for key, sym in INDEX_TICKERS.items()}
-    stocks = {sym: fetch_quote(sym, session=session, include_premarket=True) for sym in STOCK_TICKERS}
     previous = read_previous()
+    closes = previous.get("closes") or {}  # 최근에 끝난 이틀의 종가
+    indices = {key: fetch_quote(sym, session=session, include_premarket=False, saved=closes.get(sym)) for key, sym in INDEX_TICKERS.items()}
+    stocks = {sym: fetch_quote(sym, session=session, include_premarket=True, saved=closes.get(sym)) for sym in STOCK_TICKERS}
+    fresh = {q["symbol"]: (q.get("d"), q.get("price")) for q in [*indices.values(), *stocks.values()]}  # 이전 값으로 채우기 전, 이번에 받은 것만
     old_universe = previous.get("universe") or {}
     blocked = all(q.get("price") is None for q in [*indices.values(), *stocks.values()])
     indices, kept = keep_previous(indices, previous.get("indices") or {})
@@ -285,7 +308,9 @@ def main():
     universe = {}
     try:
         pairs = load_universe_symbols()
-        universe = {s: old_universe[s] if is_older(q, old_universe.get(s)) else q for s, q in fetch_universe_quotes(pairs).items()}
+        got = fetch_universe_quotes(pairs, closes)
+        fresh.update({s: (q["d"], q["p"]) for s, q in got.items()})
+        universe = {s: old_universe[s] if is_older(q, old_universe.get(s)) else q for s, q in got.items()}
         if pairs and len(universe) < len(pairs) * 0.5:
             blocked = blocked and not universe
             print(f"universe 수집이 부족합니다({len(universe)}/{len(pairs)}). 이전 값 {len(old_universe)}개를 유지합니다.")
@@ -308,6 +333,7 @@ def main():
         "indices": indices,
         "kept_indices": kept,  # 이번에 못 받아 이전 값을 쓴 지수 (데이터 상태 화면에 표시)
         "stocks": list(stocks.values()),
+        "closes": save_closes(closes, fresh, session, now_utc.astimezone(ZoneInfo("America/New_York"))),
         "universe": universe,
     }
 
@@ -323,6 +349,19 @@ def self_check() -> None:
     day = lambda p, d: {"price": p, "d": d}
     got = keep_previous({"a": day(1, "2026-12-18"), "b": day(3, "2026-12-22"), "c": day(5, "2026-12-18")}, {"a": day(2, "2026-12-21"), "b": day(2, "2026-12-21"), "c": {"price": 4}})
     assert got == ({"a": day(2, "2026-12-21"), "b": day(3, "2026-12-22"), "c": day(5, "2026-12-18")}, ["a"]), got
+    ix = lambda *ds: pd.DatetimeIndex(ds, tz="America/New_York")
+    c = fill_close(pd.Series([90.0, 100.0, 121.0], index=ix("2026-12-18", "2026-12-21", "2026-12-23")), [["2026-12-22", 110.0]])
+    assert quote_from_close(c)["chg"] == 10.0, c  # 12/22 종가와 비교 (안 채우면 21%)
+    c = fill_close(pd.Series([90.0, 100.0], index=ix("2026-12-18", "2026-12-21")), [["2026-12-22", 110.0], ["2026-12-23", 99.0]])  # 이틀이 다 빈 경우
+    assert (quote_from_close(c)["p"], quote_from_close(c)["d"], quote_from_close(c)["chg"]) == (99.0, "2026-12-23", -10.0), c
+    full = pd.Series([100.0, 111.0], index=ix("2026-12-21", "2026-12-22"))
+    assert fill_close(full, [["2026-12-18", 1.0], ["2026-12-22", 110.0]]) is full and fill_close(full, None) is full
+    et = lambda h: datetime(2026, 12, 23, h, 30, tzinfo=ZoneInfo("America/New_York"))
+    q, old_c = {"A": ("2026-12-22", 5.0), "^VIX": ("2026-12-23", 17.0), "X": (None, None)}, {"A": [["2026-12-18", 3.0], ["2026-12-21", 4.0]]}
+    assert save_closes(old_c, q, "closed", et(3)) == {"A": [["2026-12-21", 4.0], ["2026-12-22", 5.0]]}  # 새벽에 도는 VIX 는 아직 종가가 아니다
+    assert save_closes(old_c, q, "premarket", et(5)) == old_c == save_closes(old_c, q, "regular", et(11))
+    assert save_closes({}, q, "afterhours", et(16))["^VIX"] == [["2026-12-23", 17.0]]
+    assert json.loads(dump_payload({"a": 1, "closes": {"A": [["2026-12-22", 5.0]]}, "universe": {"A": {"p": 1}}}))["closes"]["A"][0][1] == 5.0
     print("self_check ok")
 
 
