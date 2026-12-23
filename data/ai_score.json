@@ -1,5 +1,5 @@
 {
- "updated_at_utc": "2026-12-22 22:32:26 UTC",
+ "updated_at_utc": "2026-12-23 14:40:41 UTC",
  "since": "2026-12-04",
  "until": "2026-12-22",
  "calls": 331,
@@ -13,11 +13,37 @@
     "hit": 32.9
    },
    "waiting": 165,
+   "sell_split": {
+    "weak": {
+     "sell": {
+      "n": 18,
+      "avg": 2.53,
+      "hit": 44.4
+     },
+     "base": {
+      "n": 61,
+      "avg": 0.8,
+      "hit": 47.5
+     }
+    },
+    "strong": {
+     "sell": {
+      "n": 26,
+      "avg": -2.62,
+      "hit": 69.2
+     },
+     "base": {
+      "n": 95,
+      "avg": -3.34,
+      "hit": 23.2
+     }
+    }
+   },
    "who": {
     "buffett": {
      "buy": {
       "n": 35,
-      "avg": -2.07,
+      "avg": -2.09,
       "hit": 31.4
      },
      "sell": {
@@ -30,12 +56,12 @@
     "munger": {
      "buy": {
       "n": 47,
-      "avg": -1.66,
+      "avg": -1.68,
       "hit": 36.2
      },
      "sell": {
       "n": 42,
-      "avg": 0.56,
+      "avg": 0.55,
       "hit": 52.4
      },
      "hold": 73
@@ -43,7 +69,7 @@
     "graham": {
      "buy": {
       "n": 22,
-      "avg": -2.58,
+      "avg": -2.62,
       "hit": 18.2
      },
      "sell": {
@@ -74,7 +100,7 @@
      },
      "sell": {
       "n": 58,
-      "avg": -0.17,
+      "avg": -0.18,
       "hit": 58.6
      },
      "hold": 31
@@ -82,12 +108,12 @@
     "all": {
      "buy": {
       "n": 31,
-      "avg": -0.84,
+      "avg": -0.86,
       "hit": 41.9
      },
      "sell": {
       "n": 46,
-      "avg": -0.18,
+      "avg": -0.19,
       "hit": 58.7
      },
      "hold": 83
@@ -100,7 +126,7 @@
      },
      "sell": {
       "n": 46,
-      "avg": -1.02,
+      "avg": -1.04,
       "hit": 56.5
      },
      "hold": 11
@@ -114,6 +140,159 @@
     "hit": null
    },
    "waiting": 331,
+   "sell_split": {
+    "weak": {
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "base": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     }
+    },
+    "strong": {
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "base": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     }
+    }
+   },
+   "who": {
+    "buffett": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "munger": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "graham": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "lynch": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "druckenmiller": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "all": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    },
+    "pead": {
+     "buy": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "hold": 0
+    }
+   }
+  },
+  "63": {
+   "base": {
+    "n": 0,
+    "avg": null,
+    "hit": null
+   },
+   "waiting": 331,
+   "sell_split": {
+    "weak": {
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "base": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     }
+    },
+    "strong": {
+     "sell": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     },
+     "base": {
+      "n": 0,
+      "avg": null,
+      "hit": null
+     }
+    }
+   },
    "who": {
     "buffett": {
      "buy": {

@@ -1,20 +1,22 @@
-"""AI 거장 판단 성적표: 매수·매도 의견을 낸 종목이 1주·1개월 뒤 실제로 QQQ 를 이겼는지 채점한다.
+"""AI 거장 판단 성적표: 매수·매도 의견을 낸 종목이 1주·1개월·3개월 뒤 실제로 QQQ 를 이겼는지 채점한다.
 
 hedge_fund.json(펀드)과 hf_checks.json(종목 점검)의 의견을 data/ai_calls.json 에 계속 쌓고, 결과를 data/ai_score.json 에 쓴다.
-- 판단 다음 거래일 종가에 사서 5·21거래일 뒤 종가에 판 것으로 친다(펀드 체결 방식과 같고, 미래 정보를 쓰지 않는다).
+- 판단 다음 거래일 종가에 사서 5·21·63거래일 뒤 종가에 판 것으로 친다(펀드 체결 방식과 같고, 미래 정보를 쓰지 않는다).
 - 같은 사람이 같은 종목에 같은 의견을 매일 반복하면 기간이 겹치므로, 채점 기간이 끝날 때까지는 한 번만 센다.
+- 거장 5명 평균의 매도 의견은 판단하기 전 3개월 동안 QQQ 보다 약했던 종목(weak)과 강했던 종목(strong)으로 나눠서도 채점한다.
 """
 
 from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CALLS, SCORE = ROOT / "data" / "ai_calls.json", ROOT / "data" / "ai_score.json"
-BENCH, HORIZONS = "QQQ", (5, 21)
+BENCH, HORIZONS = "QQQ", (5, 21, 63)
+PAST = 63  # 이미 떨어진 종목인지 보는 기간(거래일)
 LEGENDS = ("buffett", "munger", "graham", "lynch", "druckenmiller")
 WHO = (*LEGENDS, "all", "pead")  # all = 거장 5명 평균
 # 이 날짜까지의 기록은 git 이력에서 한 번에 옮겨 뒀다. 그때는 외국 기업 재무 숫자가 틀려 있어 그 종목들은 뺐으므로 다시 담지 않는다
@@ -66,6 +68,7 @@ def score(calls: list[dict], closes: dict, days: list[str]) -> dict:
     for h in HORIZONS:
         got: dict = {w: {1: [], -1: [], 0: []} for w in WHO}
         base, last, waiting = [], {}, 0
+        split = {g: {"all": [], "base": []} for g in ("weak", "strong")}
         for c in sorted(calls, key=lambda c: (c["d"], c["t"])):
             i, px = idx.get(c["d"]), closes.get(c["t"], {})
             if i is None:
@@ -79,6 +82,8 @@ def score(calls: list[dict], closes: dict, days: list[str]) -> dict:
                 continue
             q = closes[BENCH]
             ex = ((px[b] / px[a]) - (q[b] / q[a])) * 100
+            p = days[i - PAST] if i >= PAST else None
+            group = ("weak" if px[c["d"]] / px[p] < q[c["d"]] / q[p] else "strong") if px.get(p) and px.get(c["d"]) else None  # 상장 3개월이 안 됐으면 나누지 않는다
             for w in (*WHO, "base"):
                 s = 0 if w == "base" else signal(w, c["v"])
                 prev = last.get((w, c["t"]))
@@ -86,12 +91,15 @@ def score(calls: list[dict], closes: dict, days: list[str]) -> dict:
                     continue
                 last[(w, c["t"])] = (s, i)
                 (base if w == "base" else got[w][s]).append(ex)
+                if group and (w == "base" or (w == "all" and s == -1)):
+                    split[group][w].append(ex)
 
         def stat(xs, side=1):
             return {"n": len(xs), "avg": round(sum(xs) / len(xs), 2) if xs else None,
                     "hit": round(sum(x * side > 0 for x in xs) / len(xs) * 100, 1) if xs else None}
 
         out[str(h)] = {"base": stat(base), "waiting": waiting,
+                       "sell_split": {g: {"sell": stat(x["all"], -1), "base": stat(x["base"])} for g, x in split.items()},
                        "who": {w: {"buy": stat(g[1]), "sell": stat(g[-1], -1), "hold": len(g[0])} for w, g in got.items()}}
     return out
 
@@ -107,6 +115,13 @@ def self_check() -> None:
     assert b["n"] == 3 and b["hit"] == 66.7 and r["waiting"] == 1, r  # d01 은 d00 과 기간이 겹쳐 세지 않는다
     assert r["who"]["munger"]["sell"] == {"n": 3, "avg": b["avg"], "hit": 33.3}
     assert r["who"]["all"]["hold"] == 3 and r["who"]["lynch"]["buy"]["n"] == 0
+    days = [f"d{i:03d}" for i in range(80)]  # 앞 3개월 동안 A 는 QQQ 보다 약했고 B 는 강했다. 판단 뒤에는 A 가 오르고 B 가 내린다. C 는 상장한 지 얼마 안 됐다
+    closes = {BENCH: {d: 100.0 for d in days}, "A": {d: 100.0 - i if i <= 65 else 40.0 for i, d in enumerate(days)},
+              "B": {d: 100.0 + i if i <= 65 else 160.0 for i, d in enumerate(days)}, "C": {d: 50.0 for d in days[30:]}}
+    closes["A"][days[66]], closes["B"][days[66]] = 35.0, 165.0
+    r = score([{"d": "d065", "t": t, "v": {"buffett": x}} for t, x in (("A", -0.7), ("B", -0.7), ("C", -0.7))] + [{"d": "d064", "t": "A", "v": {"buffett": 0.7}}], closes, days)["5"]
+    w, s = r["sell_split"]["weak"], r["sell_split"]["strong"]
+    assert r["who"]["all"]["sell"]["n"] == 3 and (w["sell"]["n"], w["sell"]["hit"], s["sell"]["n"], s["sell"]["hit"], w["base"]["n"]) == (1, 0.0, 1, 100.0, 1), r
     got = harvest({"decision": {"as_of": "d1", "signals": [{"t": "A", "agent": "buffett", "value": 0.0, "abstained": True}]}},
                   {"checks": {"B": {"as_of": "d1", "model": "m", "signals": [{"agent": "lynch", "value": 0.5, "abstained": False}]}}})
     assert list(got) == [("d1", "B")]
@@ -132,7 +147,7 @@ def main() -> int:
         return 0
     CALLS.write_text('{"calls": [\n' + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]}\n", encoding="utf-8")
 
-    px = yf.download(sorted({r["t"] for r in rows} | {BENCH}), start=rows[0]["d"], interval="1d", auto_adjust=True, progress=False)["Close"]
+    px = yf.download(sorted({r["t"] for r in rows} | {BENCH}), start=str(date.fromisoformat(rows[0]["d"]) - timedelta(days=110)), interval="1d", auto_adjust=True, progress=False)["Close"]
     closes = {t: {d.strftime("%Y-%m-%d"): float(x) for d, x in px[t].dropna().items()} for t in px.columns}
     days = sorted(closes.get(BENCH) or {})
     if not days:
