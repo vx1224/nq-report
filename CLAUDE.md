@@ -15,7 +15,7 @@ GitHub Pages가 `main` 브랜치를 그대로 서빙한다: https://vx1224.githu
 
 | 스크립트 | 출력 | 워크플로 / 주기 |
 |---|---|---|
-| update_market.py, update_intraday.py, update_options.py | market_data, intraday, options | update-market.yml, 30분마다 |
+| update_market.py, update_intraday.py, update_options.py | market_data, intraday, options | update-market.yml, 프리마켓·정규장 10분마다(한 작업이 되풀이), 그 외 약 1시간마다. 옵션은 30분마다 |
 | ai_summary.py | ai_summary | ai-summary.yml, calendar.yml 이 끝나면 |
 | ai_fund.py | hedge_fund, hf_checks, ai_fund/state | ai-hedge-fund.yml (market-env.yml 이 끝나면), ai-fund-check.yml. 금리·물가는 market_env.json 을 읽어 판단에 함께 넣음. state/hedge_fund 의 `open` 은 같은 판단을 다음 날 시가에 체결하는 비교용 펀드(2026-12-22 시작, AI 추가 호출 없음) |
 | ai_score.py | ai_calls(판단 기록, 계속 쌓임: 지우지 말 것), ai_score(1주·1개월 성적) | ai-hedge-fund.yml 안에서 펀드 다음에. AI 에게 준 자료는 ai_fund.py 가 data/ai_inputs/월.jsonl 에 남김 |
@@ -37,7 +37,7 @@ GitHub Pages가 `main` 브랜치를 그대로 서빙한다: https://vx1224.githu
 
 - 설명과 UI 문구는 한국어
 - 유료 API 금지: 무료 티어만 쓴다
-- 푸시 전에 `git pull --rebase`: 봇이 30분마다 `data/`를 커밋하므로 `main`이 자주 앞서 있다
+- 푸시 전에 `git pull --rebase`: 봇이 10~60분마다 `data/`를 커밋하므로 `main`이 자주 앞서 있다
 - 화면을 바꾸면 PC와 모바일(375px) 둘 다 확인. 로컬 미리보기: `py -m http.server 8765` 후 `http://127.0.0.1:8765/index.html`
 - 디자인: 무채색 그래파이트 배경, 강조색은 파랑 하나, 색은 상승/하락과 차트에만. 한글은 Pretendard, 숫자는 JetBrains Mono. 그라데이션·글로우·이모지 아이콘 금지
 - 이 PC에서 `python`은 Windows Store 껍데기라 `py`를 쓴다. 테스트·린터 설정은 없다

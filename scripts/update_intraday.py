@@ -1,7 +1,7 @@
 """장중 거래량: 대시보드 종목의 오늘 5분봉 누적 거래량을 지난 20거래일 같은 시각 평균과 비교 (종목 상세 화면용).
 
 데이터: yfinance 5분봉 (정규장 09:30~16:00 ET, 약 15분 지연). 결과는 data/intraday.json.
-실행: python scripts/update_intraday.py  (update-market 워크플로가 30분마다)
+실행: python scripts/update_intraday.py  (update-market 워크플로가 시세와 함께)
 """
 
 from __future__ import annotations

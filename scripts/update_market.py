@@ -1,13 +1,19 @@
 import json
+import pickle
 import sys
+import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import pandas as pd
 import yfinance as yf
+from yfinance.data import YfData
 
 OUTPUT_PATH = Path("data/market_data.json")
 UNIVERSE_PATH = Path("data/universe.json")  # scripts/build_universe.py 가 만든 종목 목록
+HIST_PATH = Path(tempfile.gettempdir()) / "nq_hist.pkl"  # 같은 작업 안에서 10분 뒤 다시 돌 때 쓰는 종가 기록
+HIST_MAX_AGE = 55 * 60  # 초. 이보다 오래되면 일봉을 전부 다시 받는다
 
 INDEX_TICKERS = {
     "sp500_spot": "^GSPC",
@@ -54,47 +60,49 @@ def calc_rsi(close_series, period: int = 14):
     return round(float(100 - (100 / (1 + rs))), 2)
 
 
-def get_premarket_price(ticker: yf.Ticker, prev_close: float | None):
-    pre_price = None
-
+def batch_quotes(symbols: list) -> dict:
+    """야후 묶음 시세. 150종목이 요청 1번이라 10분마다 받아도 부담이 작다. {야후 티커: 시세}
+    shortcut: yfinance 내부 함수를 쓴다, 막히거나 바뀌면 빈 값이 되고 일봉으로 계산한다."""
+    out = {}
     try:
-        pre_hist = ticker.history(period="1d", interval="1m", prepost=True)
-        if pre_hist is not None and not pre_hist.empty and "Close" in pre_hist:
-            now_et = datetime.now(timezone.utc).astimezone(ZoneInfo("America/New_York"))
-            et_idx = pre_hist.index.tz_convert("America/New_York") if pre_hist.index.tzinfo else pre_hist.index.tz_localize("UTC").tz_convert("America/New_York")
-            pre_rows = pre_hist[
-                (et_idx.date() == now_et.date())
-                & ((et_idx.hour * 60 + et_idx.minute) >= 4 * 60)
-                & ((et_idx.hour * 60 + et_idx.minute) < 9 * 60 + 30)
-            ]["Close"].dropna()
-            if not pre_rows.empty:
-                pre_price = round(float(pre_rows.iloc[-1]), 2)
-    except Exception:
-        pre_price = None
+        for _ in range(3):  # 가끔 한두 종목(특히 KRW=X)의 값을 비워서 준다 → 빠진 것만 다시
+            for i in range(0, len(symbols), 150):
+                got = YfData().get_raw_json("https://query1.finance.yahoo.com/v7/finance/quote", params={"symbols": ",".join(symbols[i:i + 150]), "formatted": "false"})
+                out.update({r["symbol"]: r for r in got["quoteResponse"]["result"] if r.get("regularMarketPrice")})
+            symbols = [x for x in symbols if x not in out]
+            if not symbols:
+                break
+            time.sleep(2)
+    except Exception as exc:
+        print(f"묶음 시세 실패: {exc}")
+    return out
 
-    if pre_price is None:
-        try:
-            info = ticker.fast_info or {}
-            cand = info.get("preMarketPrice") or info.get("pre_market_price")
-            if cand and float(cand) > 0:
-                pre_price = round(float(cand), 2)
-        except Exception:
-            pass
 
-    if pre_price is None:
-        try:
-            info = ticker.info or {}
-            cand = info.get("preMarketPrice")
-            if cand and float(cand) > 0:
-                pre_price = round(float(cand), 2)
-        except Exception:
-            pass
+def with_quote(close, r: dict | None):
+    """받아 둔 종가의 마지막 날을 지금 시세로 바꾼다. 새 거래일이면 뒤에 붙인다."""
+    price, at = (r or {}).get("regularMarketPrice"), (r or {}).get("regularMarketTime")
+    if not price or not at:
+        return close
+    day = datetime.fromtimestamp(at, ZoneInfo(r.get("exchangeTimezoneName") or "America/New_York")).strftime("%Y-%m-%d")
+    last = f"{close.index[-1]:%Y-%m-%d}"
+    if day < last:
+        return close
+    return pd.concat([close.iloc[:-1] if day == last else close, pd.Series([float(price)], index=[pd.Timestamp(day, tz=close.index.tz)])])
 
-    pre_change_pct = None
-    if pre_price is not None and prev_close and prev_close > 0:
-        pre_change_pct = round(((pre_price - prev_close) / prev_close) * 100, 2)
 
-    return pre_price, pre_change_pct
+def cross_check(rows: list, raw: dict, session: str) -> dict:
+    """일봉으로 계산한 (이름, 야후 티커, 가격, 등락률)을 야후 묶음 시세와 대조한다.
+    등락률은 1%p 넘게 다를 때만 센다: 배당락일에는 야후가 전일 종가를 배당만큼 낮춰 조금 다르다."""
+    tol, n, bad = 1.0 if session == "regular" else 0.1, 0, []  # 장중에는 두 번 받는 사이에도 값이 움직인다
+    for name, sym, price, chg in rows:
+        r = raw.get(sym) or {}
+        p, c = r.get("regularMarketPrice"), r.get("regularMarketChangePercent")
+        if not p or c is None or price is None:
+            continue
+        n += 1
+        if abs(price / p - 1) * 100 > tol or abs((chg or 0) - c) > 1:
+            bad.append(name)
+    return {"n": n, "bad": bad}
 
 
 def fill_close(close, saved):
@@ -117,25 +125,27 @@ def save_closes(old: dict, quotes: dict, session: str, now_et: datetime) -> dict
     return {**old, **{t: [list(x) for x in sorted({**dict(old.get(t) or []), d: p}.items())[-2:]] for t, (d, p) in quotes.items() if d and p and (d < today or (d == today and now_et.hour >= 16))}}
 
 
-def fetch_quote(symbol: str, session: str = "regular", include_premarket: bool = False, saved=None) -> dict:
+def fetch_quote(symbol: str, session: str = "regular", include_premarket: bool = False, saved=None, raw: dict | None = None, hist: dict | None = None) -> dict:
+    hist, no_quote = {} if hist is None else hist, bool(raw) and symbol not in raw
+    raw = (raw or {}).get(symbol) or {}
+    if no_quote and (symbol in hist or "=" in symbol):  # 옛 종가로 계산하지 않고, 부른 쪽이 직전 값을 유지하게 한다
+        return {"symbol": symbol, "session": session, "price": None, "change_pct": None}
     try:
-        ticker = yf.Ticker(symbol)
-        hist = ticker.history(period="6mo", interval="1d", auto_adjust=False)  # 배당 조정 종가로는 배당락일 등락률이 실제와 다르다
-        if hist is None or hist.empty or "Close" not in hist:
-            return {"symbol": symbol, "session": session, "price": None, "change_pct": None}
-
-        close = fill_close(hist["Close"].dropna(), saved)
+        if symbol in hist:
+            close = with_quote(hist[symbol], raw)
+        else:
+            df = yf.Ticker(symbol).history(period="6mo", interval="1d", auto_adjust=False)  # 배당 조정 종가로는 배당락일 등락률이 실제와 다르다
+            if df is None or df.empty or "Close" not in df:
+                return {"symbol": symbol, "session": session, "price": None, "change_pct": None}
+            close = hist[symbol] = fill_close(df["Close"].dropna(), saved)
         if close.empty:
             return {"symbol": symbol, "session": session, "price": None, "change_pct": None}
 
         latest_price = round(float(close.iloc[-1]), 2)
         prev_price = float(close.iloc[-2]) if len(close) >= 2 else latest_price
-        if symbol.endswith("=F"):  # 만기 때 일봉의 전일 종가는 이전 월물 가격이라, 현재 월물의 전일 정산가를 쓴다
-            try:
-                prev_price = float(ticker.info["regularMarketPreviousClose"])
-            except Exception as exc:
-                print(f"{symbol} 전일 정산가 조회 실패, 일봉으로 계산: {exc}")
-        change_pct = round(((latest_price - prev_price) / prev_price) * 100, 2) if prev_price else 0.0
+        if "=" in symbol:  # 일봉의 전일 종가는 선물 만기 때 이전 월물 가격이고, 환율은 실제 마감과 몇 원씩 다르다
+            prev_price = float(raw.get("regularMarketPreviousClose") or prev_price)
+        change_pct = round((float(close.iloc[-1]) / prev_price - 1) * 100, 2) + 0.0 if prev_price else 0.0  # + 0.0: "-0.0" 방지
 
         ma20 = round(float(close.rolling(20).mean().iloc[-1]), 2) if len(close) >= 20 else None
         ma60 = round(float(close.rolling(60).mean().iloc[-1]), 2) if len(close) >= 60 else None
@@ -156,13 +166,10 @@ def fetch_quote(symbol: str, session: str = "regular", include_premarket: bool =
             result["d"] = f"{close.index[-1]:%Y-%m-%d}"
 
         if include_premarket and session == "premarket":
-            pre_price, pre_change_pct = get_premarket_price(ticker, latest_price)
-            if pre_price is not None:
-                result["premarket_price"] = pre_price
-                result["price"] = pre_price
-            if pre_change_pct is not None:
-                result["premarket_change_pct"] = pre_change_pct
-                result["change_pct"] = pre_change_pct
+            if raw.get("preMarketPrice"):
+                pre = float(raw["preMarketPrice"])
+                result["premarket_price"] = result["price"] = round(pre, 2)
+                result["premarket_change_pct"] = result["change_pct"] = round((pre / latest_price - 1) * 100, 2)
 
         return result
     except Exception as exc:
@@ -237,11 +244,12 @@ def quote_from_close(close) -> dict | None:
     }
 
 
-def fetch_universe_quotes(pairs, closes: dict, chunk: int = 100) -> dict:
+def fetch_universe_quotes(pairs, closes: dict, raw: dict, hist: dict, chunk: int = 100) -> dict:
     """종목 수백 개를 100개씩 묶어 한 번에 받는다(개별 호출보다 빠르고 요청이 적다)."""
-    result = {}
-    for i in range(0, len(pairs), chunk):
-        part = pairs[i:i + chunk]
+    result = {s: quote_from_close(with_quote(hist[s], raw[y])) for s, y in pairs if s in hist and y in raw}
+    todo = [x for x in pairs if x[0] not in hist]
+    for i in range(0, len(todo), chunk):
+        part = todo[i:i + chunk]
         try:
             df = yf.download(
                 [y for _, y in part], period="1y", interval="1d", group_by="ticker",
@@ -252,12 +260,23 @@ def fetch_universe_quotes(pairs, closes: dict, chunk: int = 100) -> dict:
             continue
         for symbol, yf_symbol in part:
             try:
-                quote = quote_from_close(fill_close(_close_series(df, yf_symbol), closes.get(symbol)))
+                close = fill_close(_close_series(df, yf_symbol), closes.get(symbol))
+                quote = quote_from_close(close)
             except Exception:
                 quote = None
             if quote:
-                result[symbol] = quote
-    return result
+                hist[symbol], result[symbol] = close, quote
+    return {s: q for s, q in result.items() if q}
+
+
+def load_hist() -> dict:
+    """{"q": 지수·상단 종목 6개월, "u": 전 종목 1년}. 파일이 없거나 오래됐으면 빈 값(= 일봉을 전부 새로 받음)."""
+    try:
+        if time.time() - HIST_PATH.stat().st_mtime < HIST_MAX_AGE:
+            return pickle.loads(HIST_PATH.read_bytes())
+    except Exception:
+        pass
+    return {"q": {}, "u": {}}
 
 
 def read_previous() -> dict:
@@ -294,8 +313,12 @@ def main():
 
     previous = read_previous()
     closes = previous.get("closes") or {}  # 최근에 끝난 이틀의 종가
-    indices = {key: fetch_quote(sym, session=session, include_premarket=False, saved=closes.get(sym)) for key, sym in INDEX_TICKERS.items()}
-    stocks = {sym: fetch_quote(sym, session=session, include_premarket=True, saved=closes.get(sym)) for sym in STOCK_TICKERS}
+    pairs = load_universe_symbols()
+    raw = batch_quotes(list(dict.fromkeys([*INDEX_TICKERS.values(), *STOCK_TICKERS, *(y for _, y in pairs)])))
+    hist = load_hist() if raw else {"q": {}, "u": {}}
+    full = not hist["q"]
+    indices = {key: fetch_quote(sym, session=session, include_premarket=False, saved=closes.get(sym), raw=raw, hist=hist["q"]) for key, sym in INDEX_TICKERS.items()}
+    stocks = {sym: fetch_quote(sym, session=session, include_premarket=True, saved=closes.get(sym), raw=raw, hist=hist["q"]) for sym in STOCK_TICKERS}
     fresh = {q["symbol"]: (q.get("d"), q.get("price")) for q in [*indices.values(), *stocks.values()]}  # 이전 값으로 채우기 전, 이번에 받은 것만
     old_universe = previous.get("universe") or {}
     blocked = all(q.get("price") is None for q in [*indices.values(), *stocks.values()])
@@ -307,18 +330,15 @@ def main():
     # 시총 상위 종목 시세 (실패해도 위 지수·종목 데이터는 그대로 저장)
     universe = {}
     try:
-        pairs = load_universe_symbols()
-        got = fetch_universe_quotes(pairs, closes)
+        got = fetch_universe_quotes(pairs, closes, raw, hist["u"])
         fresh.update({s: (q["d"], q["p"]) for s, q in got.items()})
-        universe = {s: old_universe[s] if is_older(q, old_universe.get(s)) else q for s, q in got.items()}
-        if pairs and len(universe) < len(pairs) * 0.5:
-            blocked = blocked and not universe
-            print(f"universe 수집이 부족합니다({len(universe)}/{len(pairs)}). 이전 값 {len(old_universe)}개를 유지합니다.")
-            if len(old_universe) > len(universe):
-                universe = old_universe
+        universe = {s: old_universe[s] if s not in got or is_older(got[s], old_universe.get(s)) else got[s] for s, _ in pairs if s in got or s in old_universe}
+        if pairs and len(got) < len(pairs) * 0.5:
+            blocked = blocked and not got
+            print(f"universe 수집이 부족합니다({len(got)}/{len(pairs)}). 나머지는 이전 값을 유지합니다.")
         else:
             blocked = False
-            print(f"universe 시세 {len(universe)}/{len(pairs)}개 수집")
+            print(f"universe 시세 {len(got)}/{len(pairs)}개 수집")
     except Exception as exc:
         print(f"universe 수집 실패: {exc}")
         universe = old_universe
@@ -327,11 +347,20 @@ def main():
         print("시세를 하나도 받지 못해 이전 파일을 그대로 둡니다 (갱신 시각도 그대로라 상태 화면에 지연으로 표시됨).")
         return
 
+    check = previous.get("check")
+    if full:
+        HIST_PATH.write_bytes(pickle.dumps(hist))
+        yf_of = dict(pairs)
+        rows = [(k, q["symbol"], q.get("price"), q.get("change_pct")) for k, q in indices.items()] + [(s, yf_of.get(s, s), q["p"], q["chg"]) for s, q in universe.items()]
+        check = {"at": now_utc.strftime("%Y-%m-%d %H:%M UTC"), **cross_check(rows, raw, session)}
+        print(f"시세 대조 {check['n']}개 중 다른 값 {len(check['bad'])}개 {check['bad'][:10]}")
+
     payload = {
         "updated_at_utc": now_utc.strftime("%Y-%m-%d %H:%M:%S UTC"),
         "session": session,
         "indices": indices,
         "kept_indices": kept,  # 이번에 못 받아 이전 값을 쓴 지수 (데이터 상태 화면에 표시)
+        "check": check,  # 일봉 계산값과 묶음 시세 대조 결과 (데이터 상태 화면에 표시)
         "stocks": list(stocks.values()),
         "closes": save_closes(closes, fresh, session, now_utc.astimezone(ZoneInfo("America/New_York"))),
         "universe": universe,
@@ -362,6 +391,15 @@ def self_check() -> None:
     assert save_closes(old_c, q, "premarket", et(5)) == old_c == save_closes(old_c, q, "regular", et(11))
     assert save_closes({}, q, "afterhours", et(16))["^VIX"] == [["2026-12-23", 17.0]]
     assert json.loads(dump_payload({"a": 1, "closes": {"A": [["2026-12-22", 5.0]]}, "universe": {"A": {"p": 1}}}))["closes"]["A"][0][1] == 5.0
+    at = lambda d, h: datetime(2026, 12, d, h, tzinfo=ZoneInfo("America/New_York")).timestamp()
+    assert list(with_quote(full, {"regularMarketPrice": 120, "regularMarketTime": at(22, 15)})) == [100.0, 120.0]  # 같은 날: 마지막 값만 바뀜
+    assert list(with_quote(full, {"regularMarketPrice": 120, "regularMarketTime": at(23, 10)})) == [100.0, 111.0, 120.0]  # 새 거래일: 뒤에 붙음
+    assert with_quote(full, {"regularMarketPrice": 9, "regularMarketTime": at(18, 10)}) is full and with_quote(full, None) is full
+    q = {"A": {"regularMarketPrice": 100, "regularMarketChangePercent": 0.0}, "B": {"regularMarketPrice": 50, "regularMarketChangePercent": 1.0}}
+    assert cross_check([("A", "A", 100, -4.6), ("B", "B", 50.0, 1.3), ("C", "C", 1, 1)], q, "closed") == {"n": 2, "bad": ["A"]}  # 이틀치 등락률을 잡아낸다
+    fx = {"KRW=X": pd.Series([1342.4, 1331.51, 1339.0], index=ix("2026-12-21", "2026-12-22", "2026-12-23"))}
+    assert fetch_quote("KRW=X", raw={"KRW=X": {"regularMarketPreviousClose": 1336.6}}, hist=fx)["change_pct"] == 0.18
+    assert fetch_quote("KRW=X", raw={"AAPL": {}}, hist=fx)["price"] is None  # 시세가 비면 틀린 일봉 대신 직전 값을 쓰게 한다
     print("self_check ok")
 
 

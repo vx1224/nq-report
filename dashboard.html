@@ -296,7 +296,7 @@ async function loadMarket() {
   const [uni, mk, ai] = await Promise.all([S.uni.length ? null : getJson('data/universe.json'), getJson('data/market_data.json'), getJson('data/ai_summary.json', true)]);
   S.ai = ai;
   if (uni) { S.uni = uni.stocks || []; S.uniAt = uni.generated_at_utc; }
-  if (mk) { S.quotes = mk.universe || {}; S.idx = mk.indices || {}; S.updated = mk.updated_at_utc || ''; S.idxKept = mk.kept_indices || []; }
+  if (mk) { S.quotes = mk.universe || {}; S.idx = mk.indices || {}; S.updated = mk.updated_at_utc || ''; S.idxKept = mk.kept_indices || []; S.check = mk.check; }
   if (!S.sel && S.uni.length) S.sel = [...S.uni].sort((a, b) => b.mc - a.mc)[0].s;
 }
 async function load13f() { S.f13 = await getJson('data/13f.json', true); }
@@ -1405,11 +1405,16 @@ function viewCalendar() {
 /* ---------------------------------------------------------------- 데이터 상태 */
 const REPO = 'vx1224/nq-report';
 const parseUtc = (t) => { if (!t) return null; const v = Date.parse(String(t).replace(' UTC', 'Z').replace(' ', 'T')); return Number.isFinite(v) ? v : null; };
+function checkTxt() {
+  const c = S.check;
+  if (!c?.n) return null;
+  return `자동 대조: 시세 ${c.n}개 ${c.bad.length ? `중 ${c.bad.length}개가 다름 (${c.bad.slice(0, 10).map((k) => IDX_LABEL[k] || k.toUpperCase()).join(', ')})` : '모두 일치'} · ${c.at}`;
+}
 function statusSources() {
   const calBad = S.cal ? Object.entries(S.cal.sources || {}).filter(([, v]) => !v.ok).map(([k, v]) => `${k}: ${v.error || '실패'}`) : [];
   const calWarn = S.cal ? Object.entries(S.cal.sources || {}).filter(([, v]) => v.warning).map(([, v]) => v.warning) : [];
   return [
-    { name: '시세 (지수·종목)', wf: 'update-market.yml', sched: '30분마다', maxH: 2, has: !!S.updated, t: S.updated, warn: S.idxKept?.length ? `이번에 못 받아 이전 값을 쓰는 지수: ${S.idxKept.map((k) => IDX_LABEL[k] || k.toUpperCase()).join(', ')}` : null },
+    { name: '시세 (지수·종목)', wf: 'update-market.yml', sched: '프리마켓·장중 10분마다, 그 외 약 1시간마다', maxH: 2, note: checkTxt(), has: !!S.updated, t: S.updated, warn: S.idxKept?.length ? `이번에 못 받아 이전 값을 쓰는 지수: ${S.idxKept.map((k) => IDX_LABEL[k] || k.toUpperCase()).join(', ')}` : null },
     { name: 'AI 시장 요약', wf: 'ai-summary.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.ai, t: S.ai?.generated_at_utc, err: S.ai && S.ai.status !== 'ok' ? `${S.ai.status === 'stale' ? '최근 시도 실패, 이전 요약 표시 중' : '실패'}: ${S.ai.last_error || ''}` : null },
     { name: 'AI 펀드 스코어', wf: 'ai-hedge-fund.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.hf, t: S.hf?.last_success_utc || S.hf?.updated_at_utc, err: S.hf && S.hf.status !== 'ok' ? S.hf.last_error : null },
     { name: 'AI 종목 개별 점검', wf: 'ai-fund-check.yml', sched: '화~토 오후', maxH: 80, has: S.hfChecks !== null, t: S.hfChecks?.updated_at_utc },
@@ -1445,7 +1450,7 @@ async function viewStatus() {
       : `<a href="${esc(r.url)}" target="_blank" rel="noopener" style="text-decoration:underline"><span class="${r.ok ? 'up' : 'down'}">${r.ok ? '성공' : r.label}</span></a> <span class="mute">${ageTxt((now - Date.parse(r.at)) / 36e5)}</span>${r.running ? ' <span class="mute">· 지금 실행 중</span>' : ''}`;
     const runBad = r && !r.ok;
     const lv = j.lv === 'ok' && runBad ? 'late' : j.lv;
-    return `<tr><td><span class="st-dot st-${lv}"></span> <b>${esc(s.name)}</b><br /><small class="mute">${esc(s.sched)}</small></td><td>${j.txt}${j.lv === 'ok' && runBad ? '<br /><small class="mute">마지막 실행은 실패, 데이터는 이전 성공분</small>' : ''}</td><td class="num">${ageTxt(j.ageH)}<br /><small class="mute">${esc(s.t || '')}</small></td><td>${run}</td><td style="max-width:360px;white-space:normal;font-size:12px">${s.err ? `<span class="down">${esc(String(s.err).slice(0, 220))}</span>` : ''}${s.warn ? `<span class="mute">${s.err ? '<br />' : ''}${esc(s.warn)}</span>` : ''}</td></tr>`;
+    return `<tr><td><span class="st-dot st-${lv}"></span> <b>${esc(s.name)}</b><br /><small class="mute">${esc(s.sched)}</small></td><td>${j.txt}${j.lv === 'ok' && runBad ? '<br /><small class="mute">마지막 실행은 실패, 데이터는 이전 성공분</small>' : ''}</td><td class="num">${ageTxt(j.ageH)}<br /><small class="mute">${esc(s.t || '')}</small></td><td>${run}</td><td style="max-width:360px;white-space:normal;font-size:12px">${s.err ? `<span class="down">${esc(String(s.err).slice(0, 220))}</span>` : ''}${s.warn ? `<span class="mute">${s.err ? '<br />' : ''}${esc(s.warn)}</span>` : ''}${s.note ? `<span class="mute">${s.err || s.warn ? '<br />' : ''}${esc(s.note)}</span>` : ''}</td></tr>`;
   }).join('');
   const draw = (runs) => {
     if (location.hash !== '#status') return;
@@ -1515,7 +1520,7 @@ function optLine(o) {
 function volCard(t) {
   const v = S.intra?.tickers?.[t];
   const head = (sub) => `<div class="card-h"><span>장중 거래량 <span class="mute" style="font-weight:400;font-size:12px">${sub}</span></span></div>`;
-  if (!v) return head('') + `<div class="empty" style="padding:18px">${S.intra === undefined ? '불러오는 중…' : S.intra ? '장중 거래량은 대시보드 상단 종목만 모읍니다.' : '아직 데이터가 없습니다. 시세 갱신 작업이 30분마다 만듭니다.'}</div>`;
+  if (!v) return head('') + `<div class="empty" style="padding:18px">${S.intra === undefined ? '불러오는 중…' : S.intra ? '장중 거래량은 대시보드 상단 종목만 모읍니다.' : '아직 데이터가 없습니다. 시세 갱신 작업이 만듭니다.'}</div>`;
   const i = v.cum.length - 1, d = v.avg[i] ? (v.cum[i] / v.avg[i] - 1) * 100 : 0, cum = volSeries(v).m === 'cum', o = optInfo(t, v.d);
   return head(`${esc(meMd(v.d))} 기준 · ${v.days}거래일 같은 시각 평균 대비`)
     + `<div style="display:flex;gap:6px;padding:0 14px 8px">${VOL_MODES.map(([k, l]) => `<button class="chip${(S.volMode || 'cum') === k ? ' on' : ''}" data-vm="${k}">${l}</button>`).join('')}</div>

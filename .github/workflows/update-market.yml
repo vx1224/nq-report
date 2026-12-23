@@ -1,4 +1,7 @@
-name: Update Market Data Every 30 Mins
+name: Update Market Data
+
+# 프리마켓·정규장(동부 04:00~16:00)에는 한 번 시작한 작업이 10분마다 되풀이해서 갱신한다. 그 밖의 시간에는 한 번만 갱신하고 끝난다.
+# GitHub 예약은 */30 으로 적어도 실제로는 30~110분 간격이라, 예약만 촘촘히 적어서는 10분 간격이 나오지 않는다.
 
 on:
   schedule:
@@ -7,10 +10,12 @@ on:
 
 permissions:
   contents: write
+  actions: read # 새 작업이 시작됐는지 확인
 
 jobs:
   update-market:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,34 +30,34 @@ jobs:
           python -m pip install --upgrade pip
           pip install yfinance pandas
 
-      - name: Run market update script
-        run: python scripts/update_market.py
-
-      - name: Intraday volume (stock detail page)
-        continue-on-error: true # 실패해도 시세 갱신은 커밋
-        run: python scripts/update_intraday.py
-
-      - name: Options volume & put/call snapshot (stock detail page)
-        continue-on-error: true
-        run: python scripts/update_options.py
-
-      - name: CNN Fear & Greed (macro page)
-        continue-on-error: true
+      - name: Update (every 10 min while the US market is open)
         env:
+          GH_TOKEN: ${{ github.token }}
           PYTHONUTF8: "1"
-        run: python scripts/market_env.py --fg
-
-      - name: Commit and push if data changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/market_data.json data/market_env.json
-          git add data/intraday.json data/options.json 2>/dev/null || git add data/intraday.json 2>/dev/null || true
-          if git diff --staged --quiet; then
-            echo "No changes to commit."
-          else
-            git commit -m "chore: update market_data.json"
-            # 겹치면 먼저 올라온 값을 쓴다(시장환경점수를 옛 값으로 되돌리지 않게). 3번 다 안 되면 실패로 남긴다
-            for i in 1 2 3; do git pull --rebase -X ours origin main && git push && exit 0 || sleep 5; done
-            exit 1
-          fi
+          for i in $(seq 0 29); do
+            next=$((SECONDS + 600))
+            python scripts/update_market.py
+            # 아래 셋은 실패해도 시세 갱신은 커밋한다. 옵션은 종목당 요청이 많아 30분마다만 받는다
+            python scripts/update_intraday.py || echo "::warning::장중 거래량 갱신 실패"
+            if [ $((i % 3)) = 0 ]; then
+              python scripts/update_options.py || echo "::warning::옵션 거래량 갱신 실패"
+              python scripts/market_env.py --fg || echo "::warning::공포·탐욕 지수 갱신 실패"
+            fi
+            git add data/market_data.json data/market_env.json
+            for f in data/intraday.json data/options.json; do [ -f "$f" ] && git add "$f"; done
+            if ! git diff --staged --quiet; then
+              git commit -qm "chore: update market_data.json"
+              # 겹치면 먼저 올라온 값을 쓴다(시장환경점수를 옛 값으로 되돌리지 않게). 3번 다 안 되면 실패로 남긴다
+              ok=; for k in 1 2 3; do git pull -q --rebase -X ours origin main && git push -q && ok=1 && break || sleep 5; done
+              [ "$ok" ] || exit 1
+            fi
+            grep -qE '"session": "(premarket|regular)"' data/market_data.json || break
+            [ $SECONDS -lt $next ] && sleep $((next - SECONDS))
+            # 새 작업이 시작됐으면 넘겨주고 끝낸다
+            newer=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/update-market.yml/runs?status=in_progress" --jq "[.workflow_runs[] | select(.run_number > $GITHUB_RUN_NUMBER)] | length" || echo 0)
+            [ "$newer" = 0 ] || break
+            git pull -q --rebase -X ours origin main
+          done

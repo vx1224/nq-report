@@ -228,6 +228,9 @@ def messages(state: dict) -> tuple[list[tuple[str, object]], dict]:
         d = load(f)
         if d and d.get("status") not in (None, "ok"):
             errs[name] = d.get("last_error") or d["status"]
+    bad = ((load("market_data.json") or {}).get("check") or {}).get("bad") or []
+    if len(bad) >= 5:  # 한두 종목은 배당·분할로 다를 수 있다
+        errs["시세 대조"] = f"야후의 다른 시세와 값이 다른 항목 {len(bad)}개: {', '.join(bad[:10])}"
     if pos.get("errors"):
         errs["선물·옵션 포지션"] = " / ".join(pos["errors"])
     me = load("market_env.json") or {}
