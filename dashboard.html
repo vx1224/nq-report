@@ -1204,7 +1204,7 @@ function viewOps(arg) {
     <div class="two" style="margin-bottom:14px">
       <div class="card"><div class="card-h">누적 수익률 <span class="mute" style="font-weight:400">${isOpen ? `${esc(h.start.d)}부터` : `펀드 vs ${esc(bench)}`}</span></div>
         <div class="hf-legend">${line('#4f8cff', hf.open ? '종가 체결' : 'AI 펀드')}${hf.open ? line('#f08a4c', '시가 체결') : ''}${line('#9a9aa6', esc(bench))}</div>${hfChart(isOpen ? hf.nav_history.filter((x) => x.d >= h.start.d) : h.nav_history, bench, hf.open?.nav_history)}</div>
-      <div class="card fill"><div class="card-h">현재 비중 <span class="mute" style="font-weight:400">보유 수량 · 평가액 · 순자산 대비 · 빨강은 공매도</span></div>
+      <div class="card fill" style="min-height:300px"><div class="card-h">현재 비중 <span class="mute" style="font-weight:400">보유 수량 · 평가액 · 순자산 대비 · 빨강은 공매도</span></div>
         <div class="tbl-wrap fill-b"><table><tbody>${pos.map((p) => bar(p.t, p.weight_pct, p.shares > 0 ? 'var(--accent)' : 'var(--down)', true, `${Math.abs(p.shares).toLocaleString()}주 · ${fmtUsd(Math.abs(p.value))}`)).join('')}${cashPct == null ? '' : bar('현금', cashPct, '#55555f', false, fmtUsd(sm.cash))}</tbody></table></div></div>
     </div>
     <div class="card" style="margin-bottom:14px"><div class="card-h">종목별 운용 결과 <span class="mute" style="font-weight:400">손익 큰 순 · 평균단가 기준${isOpen ? `(시작 때 보유분은 ${meMd(h.start.d)} 종가)` : ''} · 기여도 = 손익 ÷ 시작 자금 ${fmtUsd(cap)}</span></div>
