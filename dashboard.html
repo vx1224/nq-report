@@ -1160,22 +1160,24 @@ function viewOps() {
   }).join('');
   // 판단은 내렸지만 아직 체결 전인 주문(다음 거래일 종가에 체결): 지금 비중 → 목표 비중
   let pendHtml = '';
+  const plan = {}, tgt = (v) => (Math.abs(v) < 0.05 ? '0%' : v.toFixed(1) + '%');  // plan: 티커 → 체결 예정 목표 비중(%)
   const pend = h.pending;
   if (pend && pend.final_weights) {
     const cur = Object.fromEntries((h.positions || []).map((p) => [p.t, p.weight_pct]));
     const ch = [...new Set([...Object.keys(pend.final_weights), ...Object.keys(cur)])]
       .map((t) => { const from = cur[t] || 0, to = (pend.final_weights[t] || 0) * 100; return { t, from, to, d: to - from }; })
       .filter((r) => Math.abs(r.d) >= 0.05).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
-    const pill = (r) => `<span class="pill" title="지금 ${r.from.toFixed(1)}% → 목표 ${r.to.toFixed(1)}%"><a href="#stock/${esc(r.t)}">${esc(r.t)}</a> <span class="mute">${r.from.toFixed(1)}→${r.to.toFixed(1)}%</span></span>`;
+    ch.forEach((r) => { plan[r.t] = r.to; });
+    const pill = (r) => `<span class="pill"><a href="#stock/${esc(r.t)}">${esc(r.t)}</a> <span class="mute">현재 ${tgt(r.from)} → 목표</span> ${tgt(r.to)}</span>`;
     const grp = (xs, label, cls) => xs.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:6px"><b class="${cls}" style="white-space:nowrap;min-width:118px">${label} ${xs.length}종목</b><div style="flex:1 1 300px;min-width:0">${xs.map(pill).join('')}</div></div>` : '';
-    pendHtml = `<div style="padding:10px 14px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)"><div><b>${esc(pend.as_of)} 판단 · 체결 대기</b> <span class="mute">다음 거래일 종가에 체결되면 아래 매매 기록으로 옮겨집니다 · 수량은 그날 가격으로 정해짐</span></div>${ch.length ? grp(ch.filter((r) => r.d > 0), '비중 늘림', 'up') + grp(ch.filter((r) => r.d < 0), '비중 줄임', 'down') : '<div class="mute" style="margin-top:6px">비중 변화 없음</div>'}</div>`;
+    pendHtml = `<div style="padding:10px 14px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)"><div><b>다음 매매 예정 · 아직 체결 안 됨</b> <span class="mute">${esc(pend.as_of)} 장 마감 뒤 판단 · 다음 거래일 종가에 체결되면 아래 매매 기록으로 옮겨집니다 · 수량은 그날 가격으로 정해짐</span></div>${ch.length ? grp(ch.filter((r) => r.d > 0), '늘릴 예정', 'up') + grp(ch.filter((r) => r.d < 0), '줄일 예정', 'down') : '<div class="mute" style="margin-top:6px">비중 변화 없음</div>'}</div>`;
   }
   const tot = rows.reduce((a, r) => a + r.pnl, 0);
   const pos = [...(h.positions || [])].sort((a, b) => Math.abs(b.weight_pct) - Math.abs(a.weight_pct));
   const longs = pos.filter((p) => p.shares > 0), shorts = pos.filter((p) => p.shares < 0);
   const cashPct = isNum(sm.cash) && sm.nav ? sm.cash / sm.nav * 100 : null;
   const wMax = Math.max(cashPct || 0, ...pos.map((p) => Math.abs(p.weight_pct))) || 1;
-  const bar = (label, pct, col, link, sub) => `<tr${link ? ` class="click" onclick="location.hash='#stock/${esc(label)}'"` : ''}><td style="width:64px"><b>${esc(label)}</b></td><td><div style="height:10px;border-radius:3px;width:${(Math.abs(pct) / wMax * 100).toFixed(1)}%;background:${col}"></div></td><td class="num mute" style="width:1%;white-space:nowrap;font-size:11.5px">${sub}</td><td class="num" style="width:56px">${pct.toFixed(1)}%</td></tr>`;
+  const bar = (label, pct, col, link, sub) => `<tr${link ? ` class="click" onclick="location.hash='#stock/${esc(label)}'"` : ''}><td style="width:64px"><b>${esc(label)}</b></td><td><div style="height:10px;border-radius:3px;width:${(Math.abs(pct) / wMax * 100).toFixed(1)}%;background:${col}"></div></td><td class="num mute" style="width:1%;white-space:nowrap;font-size:11.5px">${sub}</td><td class="num" style="width:56px;white-space:nowrap">${pct.toFixed(1)}%${label in plan ? `<br /><small class="mute">→ ${tgt(plan[label])} 예정</small>` : ''}</td></tr>`;
   const strip = [
     ['순자산(NAV)', fmtPrice(sm.nav)],
     ['누적 수익률', fmtPct(sm.return_pct)],
