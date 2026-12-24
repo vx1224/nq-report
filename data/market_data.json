@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-24 18:22:00 UTC",
+  "updated_at_utc": "2026-12-24 18:32:01 UTC",
   "session": "regular",
   "indices": {
     "sp500_spot": {
@@ -69,34 +69,34 @@
     "vix": {
       "symbol": "^VIX",
       "session": "regular",
-      "price": 14.85,
-      "change_pct": -5.29,
+      "price": 14.82,
+      "change_pct": -5.48,
       "ma20": 20.76,
       "ma60": 20.39,
       "ma120": 18.22,
-      "rsi14": 36.88,
+      "rsi14": 36.84,
       "d": "2026-12-24"
     },
     "us10y": {
       "symbol": "^TNX",
       "session": "regular",
       "price": 5.03,
-      "change_pct": 0.04,
+      "change_pct": 0.0,
       "ma20": 4.97,
       "ma60": 5.03,
       "ma120": 4.9,
-      "rsi14": 51.07,
+      "rsi14": 50.81,
       "d": "2026-12-24"
     },
     "usdkrw": {
       "symbol": "KRW=X",
       "session": "regular",
-      "price": 1334.27,
-      "change_pct": -0.2,
-      "ma20": 1329.01,
-      "ma60": 1335.02,
-      "ma120": 1370.36,
-      "rsi14": 60.21
+      "price": 1333.47,
+      "change_pct": -0.26,
+      "ma20": 1328.97,
+      "ma60": 1335.01,
+      "ma120": 1370.35,
+      "rsi14": 59.66
     }
   },
   "kept_indices": [],
