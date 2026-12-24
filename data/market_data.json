@@ -1,11 +1,11 @@
 {
-  "updated_at_utc": "2026-12-24 18:01:58 UTC",
+  "updated_at_utc": "2026-12-24 18:11:59 UTC",
   "session": "regular",
   "indices": {
     "sp500_spot": {
       "symbol": "^GSPC",
       "session": "regular",
-      "price": 7430.95,
+      "price": 7430.93,
       "change_pct": 0.71,
       "ma20": 7241.39,
       "ma60": 7466.28,
@@ -16,12 +16,12 @@
     "sp500_futures": {
       "symbol": "ES=F",
       "session": "regular",
-      "price": 7489.25,
-      "change_pct": 0.64,
-      "ma20": 7254.59,
-      "ma60": 7494.21,
-      "ma120": 7574.7,
-      "rsi14": 57.97
+      "price": 7497.0,
+      "change_pct": 0.75,
+      "ma20": 7254.98,
+      "ma60": 7494.33,
+      "ma120": 7574.76,
+      "rsi14": 58.25
     },
     "nasdaq_spot": {
       "symbol": "^IXIC",
@@ -37,12 +37,12 @@
     "nasdaq_futures": {
       "symbol": "NQ=F",
       "session": "regular",
-      "price": 28281.25,
-      "change_pct": 0.49,
-      "ma20": 27051.02,
-      "ma60": 28292.63,
-      "ma120": 28890.66,
-      "rsi14": 61.42
+      "price": 28290.0,
+      "change_pct": 0.52,
+      "ma20": 27051.46,
+      "ma60": 28292.78,
+      "ma120": 28890.73,
+      "rsi14": 61.48
     },
     "qqq": {
       "symbol": "QQQ",
@@ -69,34 +69,34 @@
     "vix": {
       "symbol": "^VIX",
       "session": "regular",
-      "price": 15.02,
-      "change_pct": -4.21,
+      "price": 14.91,
+      "change_pct": -4.91,
       "ma20": 20.77,
       "ma60": 20.39,
       "ma120": 18.22,
-      "rsi14": 37.13,
+      "rsi14": 36.97,
       "d": "2026-12-24"
     },
     "us10y": {
       "symbol": "^TNX",
       "session": "regular",
       "price": 5.03,
-      "change_pct": 0.0,
+      "change_pct": 0.04,
       "ma20": 4.97,
       "ma60": 5.03,
       "ma120": 4.9,
-      "rsi14": 50.81,
+      "rsi14": 51.07,
       "d": "2026-12-24"
     },
     "usdkrw": {
       "symbol": "KRW=X",
       "session": "regular",
-      "price": 1332.98,
-      "change_pct": -0.29,
-      "ma20": 1328.95,
+      "price": 1333.13,
+      "change_pct": -0.28,
+      "ma20": 1328.96,
       "ma60": 1335.0,
       "ma120": 1370.35,
-      "rsi14": 59.33
+      "rsi14": 59.43
     }
   },
   "kept_indices": [],
