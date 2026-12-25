@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-25 18:27:27 UTC",
+  "updated_at_utc": "2026-12-25 18:37:27 UTC",
   "session": "regular",
   "indices": {
     "sp500_spot": {
@@ -91,12 +91,12 @@
     "usdkrw": {
       "symbol": "KRW=X",
       "session": "regular",
-      "price": 1342.14,
-      "change_pct": 0.69,
-      "ma20": 1329.04,
-      "ma60": 1334.75,
-      "ma120": 1369.01,
-      "rsi14": 64.41
+      "price": 1339.17,
+      "change_pct": 0.46,
+      "ma20": 1328.89,
+      "ma60": 1334.7,
+      "ma120": 1368.99,
+      "rsi14": 63.21
     }
   },
   "kept_indices": [],
