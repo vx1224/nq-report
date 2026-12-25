@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-25 12:13:32 UTC",
+  "updated_at_utc": "2026-12-25 12:23:33 UTC",
   "session": "premarket",
   "indices": {
     "sp500_spot": {
@@ -91,12 +91,12 @@
     "usdkrw": {
       "symbol": "KRW=X",
       "session": "premarket",
-      "price": 1334.06,
-      "change_pct": 0.08,
-      "ma20": 1328.64,
-      "ma60": 1334.61,
-      "ma120": 1368.95,
-      "rsi14": 60.39
+      "price": 1340.39,
+      "change_pct": 0.56,
+      "ma20": 1328.96,
+      "ma60": 1334.72,
+      "ma120": 1369.0,
+      "rsi14": 63.71
     }
   },
   "kept_indices": [],
