@@ -1,6 +1,6 @@
 {
- "updated_at_utc": "2026-12-26 01:46 UTC",
- "today_et": "2026-12-25",
+ "updated_at_utc": "2026-12-26 22:10 UTC",
+ "today_et": "2026-12-26",
  "fomc_source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
  "sources": {
   "BLS": {
@@ -311,6 +311,24 @@
    "kst": "2027-02-12 22:30",
    "source": "BLS",
    "detail": "BLS 발표 일정"
+  },
+  {
+   "d": "2027-02-24",
+   "kind": "earnings",
+   "title": "CRM 실적 발표",
+   "ticker": "CRM",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 3.43
+  },
+  {
+   "d": "2027-02-24",
+   "kind": "earnings",
+   "title": "NVDA 실적 발표",
+   "ticker": "NVDA",
+   "imp": 2,
+   "tentative": false,
+   "eps_est": 2.87
   }
  ],
  "next_earnings": {
@@ -510,13 +528,13 @@
    "2027-01-26",
    1
   ],
-  "HSBC": [
-   "2027-02-23",
-   0
-  ],
   "CRWD": [
    "2027-03-02",
    1
+  ],
+  "HSBC": [
+   "2027-02-23",
+   0
   ],
   "MS": [
    "2027-01-14",
