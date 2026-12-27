@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-27 02:42:10 UTC",
+  "updated_at_utc": "2026-12-27 09:41:00 UTC",
   "session": "closed",
   "indices": {
     "sp500_spot": {
@@ -16,12 +16,12 @@
     "sp500_futures": {
       "symbol": "ES=F",
       "session": "closed",
-      "price": 7494.25,
-      "change_pct": 0.0,
-      "ma20": 7254.84,
-      "ma60": 7494.29,
-      "ma120": 7574.74,
-      "rsi14": 58.15
+      "price": 7490.25,
+      "change_pct": -0.05,
+      "ma20": 7254.64,
+      "ma60": 7494.22,
+      "ma120": 7574.71,
+      "rsi14": 58.0
     },
     "nasdaq_spot": {
       "symbol": "^IXIC",
@@ -37,12 +37,12 @@
     "nasdaq_futures": {
       "symbol": "NQ=F",
       "session": "closed",
-      "price": 28272.5,
-      "change_pct": 0.0,
-      "ma20": 27050.58,
-      "ma60": 28292.49,
-      "ma120": 28890.59,
-      "rsi14": 61.37
+      "price": 28246.5,
+      "change_pct": -0.09,
+      "ma20": 27049.28,
+      "ma60": 28292.05,
+      "ma120": 28890.37,
+      "rsi14": 61.19
     },
     "qqq": {
       "symbol": "QQQ",
@@ -101,7 +101,7 @@
   },
   "kept_indices": [],
   "check": {
-    "at": "2026-12-27 02:42 UTC",
+    "at": "2026-12-27 09:41 UTC",
     "n": 313,
     "bad": [
       "vix"
