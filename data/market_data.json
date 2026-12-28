@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-28 01:26:41 UTC",
+  "updated_at_utc": "2026-12-28 08:33:03 UTC",
   "session": "closed",
   "indices": {
     "sp500_spot": {
@@ -16,12 +16,12 @@
     "sp500_futures": {
       "symbol": "ES=F",
       "session": "closed",
-      "price": 7472.5,
-      "change_pct": -0.29,
-      "ma20": 7263.05,
-      "ma60": 7490.1,
-      "ma120": 7574.27,
-      "rsi14": 60.87
+      "price": 7453.5,
+      "change_pct": -0.54,
+      "ma20": 7262.1,
+      "ma60": 7489.78,
+      "ma120": 7574.11,
+      "rsi14": 59.85
     },
     "nasdaq_spot": {
       "symbol": "^IXIC",
@@ -37,12 +37,12 @@
     "nasdaq_futures": {
       "symbol": "NQ=F",
       "session": "closed",
-      "price": 28114.5,
-      "change_pct": -0.56,
-      "ma20": 27118.06,
-      "ma60": 28248.39,
-      "ma120": 28879.3,
-      "rsi14": 64.54
+      "price": 27954.75,
+      "change_pct": -1.12,
+      "ma20": 27110.07,
+      "ma60": 28245.72,
+      "ma120": 28877.97,
+      "rsi14": 62.75
     },
     "qqq": {
       "symbol": "QQQ",
@@ -69,13 +69,13 @@
     "vix": {
       "symbol": "^VIX",
       "session": "closed",
-      "price": 14.82,
-      "change_pct": -5.48,
-      "ma20": 20.76,
-      "ma60": 20.39,
-      "ma120": 18.22,
-      "rsi14": 36.84,
-      "d": "2026-12-24"
+      "price": 17.13,
+      "change_pct": 15.59,
+      "ma20": 20.43,
+      "ma60": 20.42,
+      "ma120": 18.24,
+      "rsi14": 38.54,
+      "d": "2026-12-28"
     },
     "us10y": {
       "symbol": "^TNX",
@@ -91,21 +91,19 @@
     "usdkrw": {
       "symbol": "KRW=X",
       "session": "closed",
-      "price": 1338.08,
-      "change_pct": 0.4,
-      "ma20": 1328.84,
-      "ma60": 1334.68,
-      "ma120": 1368.98,
-      "rsi14": 62.75
+      "price": 1339.08,
+      "change_pct": 0.47,
+      "ma20": 1328.89,
+      "ma60": 1334.7,
+      "ma120": 1368.99,
+      "rsi14": 63.17
     }
   },
   "kept_indices": [],
   "check": {
-    "at": "2026-12-28 01:26 UTC",
+    "at": "2026-12-28 08:33 UTC",
     "n": 313,
-    "bad": [
-      "vix"
-    ]
+    "bad": []
   },
   "stocks": [
     {
