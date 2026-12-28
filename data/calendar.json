@@ -1,6 +1,6 @@
 {
- "updated_at_utc": "2026-12-26 22:10 UTC",
- "today_et": "2026-12-26",
+ "updated_at_utc": "2026-12-28 01:41 UTC",
+ "today_et": "2026-12-27",
  "fomc_source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
  "sources": {
   "BLS": {
@@ -29,16 +29,6 @@
   }
  },
  "events": [
-  {
-   "d": "2026-12-23",
-   "kind": "macro",
-   "title": "개인소득·지출(PCE 물가)",
-   "imp": 3,
-   "et": "08:30",
-   "kst": "2026-12-23 22:30",
-   "source": "BEA",
-   "detail": "Personal Income and Outlays, November 2026"
-  },
   {
    "d": "2027-01-05",
    "kind": "macro",
@@ -329,6 +319,26 @@
    "imp": 2,
    "tentative": false,
    "eps_est": 2.87
+  },
+  {
+   "d": "2027-02-25",
+   "kind": "macro",
+   "title": "GDP",
+   "imp": 3,
+   "et": "08:30",
+   "kst": "2027-02-25 22:30",
+   "source": "BEA",
+   "detail": "GDP (Second Estimate), 4th Quarter and Year 2026"
+  },
+  {
+   "d": "2027-02-25",
+   "kind": "macro",
+   "title": "개인소득·지출(PCE 물가)",
+   "imp": 3,
+   "et": "08:30",
+   "kst": "2027-02-25 22:30",
+   "source": "BEA",
+   "detail": "Personal Income and Outlays, January 2027"
   }
  ],
  "next_earnings": {
