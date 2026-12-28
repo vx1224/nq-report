@@ -16,8 +16,8 @@ concurrency:
 
 jobs:
   run:
-    # 예약된 시장환경점수 뒤에만 (점수를 수동으로 다시 돌릴 때는 매매하지 않음)
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule'
+    # 예약됐거나 update-market.yml 이 장 마감 뒤에 시작한 시장환경점수 뒤에만 (점수를 수동으로 다시 돌릴 때는 매매하지 않음)
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule' || github.event.workflow_run.actor.login == 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

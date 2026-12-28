@@ -1,16 +1,21 @@
 name: Update Market Data
 
-# 프리마켓·정규장(동부 04:00~16:00)에는 한 번 시작한 작업이 10분마다 되풀이해서 갱신한다. 그 밖의 시간에는 한 번만 갱신하고 끝난다.
-# GitHub 예약은 */30 으로 적어도 실제로는 30~110분 간격이라, 예약만 촘촘히 적어서는 10분 간격이 나오지 않는다.
+# 프리마켓부터 장 마감 뒤(동부 04:00~16:45)까지 10분마다 되풀이해서 갱신하고, 그 밖의 시간에는 한 번만 갱신한다.
+# GitHub 예약은 */30 으로 적어도 4~7시간씩 늦을 때가 있다(2026-12-24부터). 그래서 예약에 기대지 않고
+# ① 프리마켓 8시간 전부터는 열릴 때까지 기다리고 ② 5시간이 되면 다음 작업을 직접 시작하고
+# ③ 포지션(08:30)과 시장환경점수(16:45, 이어서 AI 펀드·일정·요약)도 여기서 시작한다. 시각은 update_market.py 의 plan()
 
 on:
   schedule:
     - cron: "*/30 * * * *"
+  push: # 이 파일을 고치면 바로 새 방식으로 돈다
+    branches: [main]
+    paths: [.github/workflows/update-market.yml]
   workflow_dispatch:
 
 permissions:
   contents: write
-  actions: read # 새 작업이 시작됐는지 확인
+  actions: write # 다음 작업과 이어지는 작업을 시작
 
 jobs:
   update-market:
@@ -30,16 +35,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install yfinance pandas
 
-      - name: Update (every 10 min while the US market is open)
+      - name: Update (every 10 min from premarket to 16:45 ET)
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONUTF8: "1"
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for i in $(seq 0 29); do
-            next=$((SECONDS + 600))
-            python scripts/update_market.py
+          refresh() {
+            python scripts/update_market.py || return 1
             # 아래 셋은 실패해도 시세 갱신은 커밋한다. 옵션은 종목당 요청이 많아 30분마다만 받는다
             python scripts/update_intraday.py || echo "::warning::장중 거래량 갱신 실패"
             if [ $((i % 3)) = 0 ]; then
@@ -48,16 +52,33 @@ jobs:
             fi
             git add data/market_data.json data/market_env.json
             for f in data/intraday.json data/options.json; do [ -f "$f" ] && git add "$f"; done
-            if ! git diff --staged --quiet; then
-              git commit -qm "chore: update market_data.json"
-              # 겹치면 먼저 올라온 값을 쓴다(시장환경점수를 옛 값으로 되돌리지 않게). 3번 다 안 되면 실패로 남긴다
-              ok=; for k in 1 2 3; do git pull -q --rebase -X ours origin main && git push -q && ok=1 && break || sleep 5; done
-              [ "$ok" ] || exit 1
-            fi
-            grep -qE '"session": "(premarket|regular)"' data/market_data.json || break
-            [ $SECONDS -lt $next ] && sleep $((next - SECONDS))
-            # 새 작업이 시작됐으면 넘겨주고 끝낸다
-            newer=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/update-market.yml/runs?status=in_progress" --jq "[.workflow_runs[] | select(.run_number > $GITHUB_RUN_NUMBER)] | length" || echo 0)
+            git diff --staged --quiet || git commit -qm "chore: update market_data.json"
+            # 겹치면 먼저 올라온 값을 쓴다(시장환경점수를 옛 값으로 되돌리지 않게)
+            for k in 1 2 3; do git pull -q --rebase -X ours origin main && git push -q && return 0 || sleep 5; done
+            return 1
+          }
+          start() { gh workflow run "$1" -R "$GITHUB_REPOSITORY" --ref main; }
+          runs=repos/$GITHUB_REPOSITORY/actions/workflows
+          i=0; bad=0
+          while :; do
+            # 잠깐 끊긴 것은 다음 차례에 다시 받고, 연속 3번 안 되면 실패로 남긴다
+            if refresh; then bad=0; else bad=$((bad + 1)); [ $bad -lt 3 ] || exit 1; fi
+            i=$((i + 1))
+            read -r wait due <<< "$(python scripts/update_market.py --plan)"
+            for w in $due; do # 시각이 지났는데 아직 안 돈 작업을 시작한다 (파일=예정 시각)
+              n=$(gh api "$runs/${w%=*}/runs?created=%3E%3D${w#*=}&per_page=1" --jq .total_count) || continue
+              [ "$n" != 0 ] || start "${w%=*}" || echo "::warning::${w%=*} 시작 실패"
+            done
+            [ "${wait:-0}" -gt 0 ] || break
+            # 작업 하나는 6시간까지만 돌 수 있어, 5시간이 되면 다음 작업을 직접 시작하고 끝낸다
+            left=$((SECONDS < 18000 ? 18000 - SECONDS : 0))
+            sleep $((wait < left ? wait : left))
+            # 새 작업이 이미 시작됐으면 넘겨주고 끝낸다
+            newer=$(gh api "$runs/update-market.yml/runs?status=in_progress" --jq "[.workflow_runs[] | select(.run_number > $GITHUB_RUN_NUMBER)] | length") || newer=0
             [ "$newer" = 0 ] || break
-            git pull -q --rebase -X ours origin main
+            if [ $SECONDS -ge 18000 ]; then
+              for k in 1 2 3; do start update-market.yml && exit 0 || sleep 10; done
+              exit 1
+            fi
+            git pull -q --rebase -X ours origin main || true
           done

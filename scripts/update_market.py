@@ -3,7 +3,7 @@ import pickle
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import pandas as pd
@@ -45,6 +45,23 @@ def get_us_market_session(now_utc: datetime | None = None) -> str:
     if 16 * 60 <= mins < 20 * 60:
         return "afterhours"
     return "closed"
+
+
+DUE = [("positions.yml", 8, 30), ("market-env.yml", 16, 45)]  # update-market.yml 이 직접 시작하는 작업(미국 동부 시각)
+
+
+def plan(now_utc: datetime | None = None) -> str:
+    """update-market.yml 용: '다음 갱신까지 쉴 초(0이면 끝) 시작돼 있어야 할작업=예정시각(UTC) …'"""
+    now = (now_utc or datetime.now(timezone.utc)).astimezone(ZoneInfo("America/New_York"))
+    at = lambda h, m=0, days=0: (now + timedelta(days=days)).replace(hour=h, minute=m, second=0, microsecond=0)
+    due = [f"{wf}={at(h, m).astimezone(timezone.utc):%Y-%m-%dT%H:%M:%SZ}" for wf, h, m in DUE if now.weekday() < 5 and now >= at(h, m)]
+    if now.weekday() < 5 and at(4) <= now < at(16, 45):
+        wait = 600 - int(now.timestamp()) % 600
+    else:  # 프리마켓 8시간 전부터는 열릴 때까지 기다린다. shortcut: 휴장일도 평일처럼 돈다
+        opens = at(4, days=now.hour >= 4)
+        wait = int((opens - now).total_seconds()) + 1
+        wait = wait if opens.weekday() < 5 and wait <= 8 * 3600 else 0
+    return " ".join([str(wait), *due])
 
 
 def calc_rsi(close_series, period: int = 14):
@@ -372,6 +389,12 @@ def main():
 
 
 def self_check() -> None:
+    ny = lambda *a: plan(datetime(2026, 12, *a, tzinfo=ZoneInfo("America/New_York")))  # 12/28 은 월요일
+    pos, env = "positions.yml=2026-12-28T13:30:00Z", "market-env.yml=2026-12-28T21:45:00Z"
+    assert (ny(28, 4), ny(28, 8, 29, 50), ny(28, 8, 31)) == ("600", "10", f"540 {pos}")
+    assert (ny(28, 16, 41), ny(28, 16, 50), ny(28, 19, 59)) == (f"540 {pos}", f"0 {pos} {env}", f"0 {pos} {env}")
+    assert ny(28, 20, 1) == f"28741 {pos} {env}" and ny(29, 0, 0) == "14401" and ny(27, 19) == "0" and ny(27, 22) == "21601"
+    assert ny(25, 21).startswith("0 ") and ny(26, 10) == ny(26, 23) == ny(27, 3) == "0"  # 금요일 밤과 주말에는 기다리지 않는다
     old = {"a": {"price": 1}, "b": {"price": 2}, "c": {"price": None}}
     got = keep_previous({"a": {"price": None}, "b": {"price": 3}, "c": {"price": None}, "d": {"price": None}}, old)
     assert got == ({"a": {"price": 1}, "b": {"price": 3}, "c": {"price": None}, "d": {"price": None}}, ["a"]), got
@@ -404,4 +427,4 @@ def self_check() -> None:
 
 
 if __name__ == "__main__":
-    self_check() if "--check" in sys.argv else main()
+    self_check() if "--check" in sys.argv else print(plan()) if "--plan" in sys.argv else main()
