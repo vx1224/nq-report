@@ -6,9 +6,9 @@ on:
     workflows: ["Market Environment Score"]
     types: [completed]
   workflow_dispatch:
-  push: # 이 파일을 고치면 바로 돈다. 장중이어도 오늘 값은 빼고, 이미 반영한 날은 다시 매매하지 않는다
+  push: # 이 파일이나 펀드 코드를 고치면 바로 돈다. 장중이어도 오늘 값은 빼고, 이미 반영한 날은 다시 매매하지 않는다
     branches: [main]
-    paths: [.github/workflows/ai-hedge-fund.yml]
+    paths: [.github/workflows/ai-hedge-fund.yml, scripts/ai_fund.py]
 
 permissions:
   contents: write

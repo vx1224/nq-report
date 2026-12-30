@@ -58,6 +58,7 @@ PEAD_WINDOW_DAYS = 60           # 실적 발표 후 이 기간 안에서만 PEAD
 
 # gemini-2.5-flash / 2.5-flash-lite 는 새 사용자에게 404(사용 중단). 3.6-flash 는 자주 503(과부하) → 기다렸다 재시도
 CALL_GAP_SEC = 5                # 무료 등급 분당 호출 제한 여유
+RETRY_WAIT_SEC = 180            # 모든 모델이 실패한 종목을 마지막에 다시 묻기 전에 기다리는 시간
 # 실행 시간 예산(분). 넘기면 남은 종목은 AI 호출 없이 보류하고 그때까지의 결과를 저장한다.
 # 워크플로 timeout-minutes 보다 작게 둬야 강제 종료로 결과를 통째로 잃지 않는다.
 TIME_BUDGET_SEC = float(os.environ.get("HF_TIME_BUDGET_MIN") or 40) * 60
@@ -385,11 +386,11 @@ def agent_views(snap: dict, token: str | None, models: list[str]):
                 return parse_views(call_model(model, messages)), model, None
             except Exception as exc:
                 code = getattr(exc, "code", None)
-                errors.append(f"{model}: {str(exc)[:120]}")
+                errors.append(f"{model.split('/')[-1]} {code or str(exc)[:60]}")
                 if code in llm.SKIP_CODES or attempt == 2:
                     break  # 한도 초과·없는 모델·키 문제: 기다리지 말고 다음 모델로
                 time.sleep((20 if code == 503 else CALL_GAP_SEC) * (attempt + 1))  # 과부하(503)면 20·40초 기다린다
-    return None, None, " / ".join(errors)[-300:]
+    return None, None, ", ".join(dict.fromkeys(errors))[:300]  # 모델마다 실패한 이유(HTTP 코드)
 
 
 # ---------------------------------------------------------------- 포트폴리오
@@ -425,7 +426,7 @@ def decide(universe: list[str], closes: pd.DataFrame, as_of: date, reuse: dict |
     """reuse: {티커: 신호 목록} - 같은 장 마감일 판단을 이어서 할 때 이미 의견을 받은 종목은 다시 묻지 않는다."""
     models = llm.chain()
     token = "llm" if models else None  # 쓸 수 있는 모델이 하나라도 있으면 AI 판단
-    signals, used, errors, skipped = [], None, [], []
+    signals, used, errors, skipped, failed = [], None, [], [], {}
     reuse = reuse or {}
     for i, t in enumerate(universe):
         if t in reuse:
@@ -442,10 +443,28 @@ def decide(universe: list[str], closes: pd.DataFrame, as_of: date, reuse: dict |
         signals += sigs
         used = used or model
         if err:
-            errors.append(f"{t}: {err}")
+            failed[t] = err
         print(f"[ai_fund] decided {t} ({i + 1}/{len(universe)}){' - ' + err[:80] if err else ''}")
         if token and i < len(universe) - 1:
             time.sleep(CALL_GAP_SEC)
+
+    # 서버 과부하는 잠깐인 때가 많다: 의견을 못 받은 종목만 잠시 뒤 한 번 더 묻는다
+    if failed and token and not out_of_time():
+        print(f"[ai_fund] retrying {', '.join(failed)} in {RETRY_WAIT_SEC}s")
+        time.sleep(RETRY_WAIT_SEC)
+        for t in list(failed):
+            if out_of_time():
+                break
+            sigs, model, err, _ = ticker_signals(t, closes, as_of, token, models)
+            print(f"[ai_fund] retried {t}{' - ' + err[:80] if err else ' ok'}")
+            if err:
+                failed[t] = err
+            else:
+                signals = sorted([s for s in signals if s["t"] != t] + sigs, key=lambda s: universe.index(s["t"]))
+                used = used or model
+                del failed[t]
+            time.sleep(CALL_GAP_SEC)
+    errors += [f"{t}: {err}" for t, err in failed.items()]
 
     def conviction(strategy):
         out = {}
@@ -759,6 +778,20 @@ def self_check() -> None:
     assert v["open"]["start"]["positions"] == {"A": [5, 100.0]} and v["open"]["summary"]["close_return_pct"] == v["summary"]["return_pct"], v["open"]
     st["pending"] = {"as_of": "2026-12-23", "final_weights": {"A": 0.5}}
     assert settle(st, "2026-12-24", {"A": 120.0, "B": 20.0}, {"B": 21.0}, 51.0) == ["A"]  # 시가가 없으면 종가로 체결하고 알린다
+    # 과부하: A 는 두 번째에 답을 받고 B 는 끝까지 못 받는다. 나머지는 다시 묻지 않는다
+    asked, keep = [], (globals()["ticker_signals"], time.sleep, llm.chain)
+    def fake(t, *_):
+        asked.append(t)
+        ok = t == "C" or (t == "A" and asked.count("A") == 2)
+        sig = [{"strategy": s, "agent": a, "t": t, "value": 0.5 if ok else 0.0, "abstained": not ok} for s, a in (("legends", "munger"), ("earnings-drift", "pead"))]
+        return sig, "m" if ok else None, None if ok else "gemini 503", None
+    try:
+        globals()["ticker_signals"], time.sleep, llm.chain = fake, lambda s: None, lambda: ["m"]
+        dec, used, errs = decide(["A", "B", "C"], pd.DataFrame({t: [1.0, 1.0] for t in "ABC"}), day)
+    finally:
+        globals()["ticker_signals"], time.sleep, llm.chain = keep
+    assert asked == ["A", "B", "C", "A", "B"] and errs == ["B: gemini 503"] and used == "m", (asked, errs, used)
+    assert [(s["t"], s["abstained"]) for s in dec["signals"]] == [("A", False)] * 2 + [("B", True)] * 2 + [("C", False)] * 2, dec["signals"]
     assert macro_backdrop(me, None, date(2027, 1, 15)) == {} == macro_backdrop(None, None, day)  # 묵었거나 없으면 금리 없이
 
 
