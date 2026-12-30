@@ -301,17 +301,54 @@ OUTLOOK_PROMPT = """너는 한국 개인투자자를 위한 미국 증시(나스
    - 근거 하나는 "사실 → 그래서 무슨 뜻" 한 문장, 30자 안팎. 숫자는 근거당 최대 1개.
    - 지수 원래 값(예: 6984.58)보다 "1개월 평균보다 3.5% 아래"처럼 % 거리를 쓴다.
    - 좋은 예: "VIX 24.4, 불안 구간(20 이상) → 흔들림 큼", "나스닥 100, 1개월 평균보다 2.7% 아래 → 단기 약세", "물가 부담 큼 → 금리 인하 기대 낮음"
-   - 나쁜 예: "시장환경점수 방향 개선 중", "등락률% 2.22", "기준금리 하단 4.0 및 상단 4.25"
+   - 나쁜 예: "시장환경점수 방향 개선 중", "등락률% 2.22", "기준금리 하단 4.0 및 상단 4.25", "물가 상태 '주식에 부담', 최근 한달 '비슷'"
+   - 평균과 비교할 때는 부호를 빼고 위/아래로만 쓴다: 데이터가 -0.85 면 "0.85% 아래" ("-0.85% 아래"는 틀림).
    - "→" 뒤의 뜻은 앞의 사실에서 바로 따라 나와야 한다. 금리 인상·높은 금리·물가 부담은 주식에 부담이고, 금리 인하·물가 둔화가 부담 완화다. 반대로 쓰지 않는다.
 5. short=1주~1개월(가격·변동성·다가오는 일정), mid=3개월~1년(금리·물가·성장 여건), long=1년 이상(큰 흐름, 숫자는 최소한).
 6. direction 은 up, mixed, down 중 하나. 데이터가 엇갈리면 mixed.
-7. 매수·매도 권유 대신 "앞으로 지켜볼 것"을 strategy 에 쉬운 말로 쓴다 (예: "VIX가 20 아래로 내려오는지").
+7. 매수·매도 권유 대신 "앞으로 지켜볼 것"을 strategy 에 쉬운 말로 쓴다 (예: "VIX가 20 아래로 내려오는지"). 이미 이루어진 조건은 쓰지 않는다: 현재 값을 보고, 이미 20 아래면 "20 아래를 유지하는지"로 쓴다.
 8. 아래 JSON 형식으로만 답한다.
 {"short": {"direction": "mixed", "label": "한 줄 판단(20자 안팎)", "catalysts": ["근거1", "근거2", "근거3"], "strategy": "확인할 조건 한 줄"}, "mid": {...같은 형식}, "long": {...같은 형식}}"""
 
 
 # 데이터 키 이름이 그대로 새어 나온 흔적 (독자가 모르는 말)
 JARGON = ["등락률", "변화%", "대비%", "시장환경점수", "경제·금융_여건", "과열도", "하단", "상단", "_"]
+
+
+QUOTED_STATE_RE = re.compile(r"""['"‘“](?:주식에 부담|주식에 우호적|중립|좋아짐|나빠짐|비슷|보통)['"’”]""")
+GAP_RE = re.compile(r"보다\s*([+\-−]?)(\d[\d,]*(?:\.\d+)?)\s*%\s*(위|높|상회|아래|낮|하회|밑)?")
+WATCH_RE = re.compile(r"(VIX|(?<!기준)금리)\D*?(\d+(?:\.\d+)?)\s*%?\s*(이하|아래|밑|이상|위)(.*)")
+
+
+def check_wording(text: str, facts: dict) -> list[str]:
+    """숫자는 맞아도 읽으면 이상한 문장: 데이터 상태값 인용, 부호와 위/아래 겹침, 방향 반대."""
+    problems = [f"데이터 상태값 {m} 을 따옴표로 옮김 → 문장으로 풀어 쓸 것" for m in QUOTED_STATE_RE.findall(text)]
+    nums, _ = collect_allowed(facts)
+    for m in GAP_RE.finditer(text):
+        sign, n, word = m.groups()
+        if sign:
+            problems.append(f"'{m.group(0)}' → 부호를 빼고 '{n}% 위' 또는 '{n}% 아래'로 쓸 것")
+        elif word and ("+" if word in ("위", "높", "상회") else "-") + n not in nums:
+            problems.append(f"'{m.group(0)}' 의 위/아래 방향이 데이터와 반대")
+    return problems
+
+
+def check_watch(strategy: str, facts: dict) -> list[str]:
+    """'지켜볼 것'이 현재 값과 어긋나는지 (금리 5.07%인데 '5% 이하 유지' 등). VIX 와 10년물 금리만 본다."""
+    m = WATCH_RE.search(strategy)
+    if not m or re.search(r"(?<!\d)(?:2|30)년", strategy):
+        return []
+    idx = facts.get("지수(이동평균·RSI 포함)", {})
+    cur = (idx.get("VIX" if m[1] == "VIX" else INDEX_LABEL["us10y"]) or {}).get("현재")
+    x, below, rest = float(m[2]), m[3] in ("이하", "아래", "밑"), m[4]
+    if cur is None or cur == x:
+        return []
+    met = (cur < x) == below
+    if "유지" in rest and not met:
+        return [f"'{strategy}' → 현재 {m[1]} 는 {cur} 라서 '유지'가 아님"]
+    if met and re.search("내려|떨어|낮아" if below else "오르|올라|넘", rest):
+        return [f"'{strategy}' → 현재 {m[1]} 는 {cur} 라서 이미 이루어진 조건"]
+    return []
 
 
 def verify_outlook(o: dict, facts: dict) -> list[str]:
@@ -330,12 +367,28 @@ def verify_outlook(o: dict, facts: dict) -> list[str]:
         for k in ("label", "strategy"):
             if not isinstance(c.get(k), str) or not c[k].strip():
                 problems.append(f"{h}.{k} 가 비어 있음")
+        if isinstance(c.get("strategy"), str):
+            problems += check_watch(c["strategy"], facts)
         texts += [c.get("label") or "", c.get("strategy") or ""] + cats
     text = " ".join(t for t in texts if isinstance(t, str))
     for w in JARGON:
         if w in text:
             problems.append(f"데이터 항목 이름 '{w}' 을 그대로 씀 → 쉬운 말로 풀어 쓸 것")
-    return check_text(" ".join(t for t in texts if isinstance(t, str)), facts, problems)
+    return check_text(text, facts, problems + check_wording(text, facts))
+
+
+def selftest() -> None:
+    facts = {"지수(이동평균·RSI 포함)": {"VIX": {"현재": 15.6}, "미국 10년물 금리(%)": {"현재": 5.07},
+                                 "S&P 500": {"3개월평균(60일선)대비%": -0.85, "1개월평균(20일선)대비%": 1.98}}}
+    for t in ("S&P 500 3개월 평균보다 0.85% 아래 → 약세", "S&P 500 1개월 평균보다 1.98% 위", "물가 부담 큼"):
+        assert not check_wording(t, facts), t
+    for t in ("3개월 평균보다 -0.85% 아래", "3개월 평균보다 0.85% 위", "물가 상태 '주식에 부담' 지속"):
+        assert check_wording(t, facts), t
+    for t in ("VIX가 20 이하 유지되는지 확인", "10년물 금리가 5% 아래로 떨어지는지", "기준금리 4.25% 이하 유지되는지", "1월 27일 FOMC 결과"):
+        assert not check_watch(t, facts), t
+    for t in ("금리 5% 이하 유지되는지 관찰", "VIX가 20 아래로 내려오는지"):
+        assert check_watch(t, facts), t
+    print("selftest ok")
 
 
 def read_json(path: Path) -> dict:
@@ -347,6 +400,9 @@ def read_json(path: Path) -> dict:
 
 # ------------------------------------------------------------------ 5. 실행
 def main() -> int:
+    if "--selftest" in sys.argv:
+        selftest()
+        return 0
     models = llm.chain()
     token = "llm" if models else ""
 
