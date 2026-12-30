@@ -18,6 +18,10 @@ on:
       - Score Backtest
     types: [completed]
   workflow_dispatch:
+    inputs: # 봇이 시작한 작업이 끝날 때 채운다. 손으로 누를 때는 비워 둔다(연결 확인 메시지)
+      name: { description: "끝난 작업 이름", required: false }
+      result: { description: "결과(success, failure)", required: false }
+      url: { description: "작업 주소", required: false }
 
 permissions:
   contents: write
@@ -40,11 +44,11 @@ jobs:
           python-version: "3.12"
 
       - name: Alert on failed run
-        if: github.event.workflow_run.conclusion == 'failure'
+        if: github.event.workflow_run.conclusion == 'failure' || inputs.result == 'failure'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          RUN_NAME: ${{ github.event.workflow_run.name }}
-          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          RUN_NAME: ${{ github.event.workflow_run.name || inputs.name }}
+          RUN_URL: ${{ github.event.workflow_run.html_url || inputs.url }}
         run: python scripts/notify.py --fail "$RUN_NAME" "$RUN_URL"
 
       - name: Alert on new data
@@ -53,7 +57,7 @@ jobs:
           DISCORD_TRADES_WEBHOOK_URL: ${{ secrets.DISCORD_TRADES_WEBHOOK_URL }}  # AI 펀드 매매 전용 채널(없으면 기본 채널)
           DISCORD_NEWS_WEBHOOK_URL: ${{ secrets.DISCORD_NEWS_WEBHOOK_URL }}  # 공시·공포탐욕 채널(없으면 기본 채널)
           DISCORD_POSITIONS_WEBHOOK_URL: ${{ secrets.DISCORD_POSITIONS_WEBHOOK_URL }}  # 선물·옵션 포지션 채널(없으면 안 보냄)
-        run: python scripts/notify.py ${{ github.event_name == 'workflow_dispatch' && '--test' || '' }}
+        run: python scripts/notify.py ${{ github.event_name == 'workflow_dispatch' && !inputs.name && '--test' || '' }}
 
       - name: Commit and push state
         run: |

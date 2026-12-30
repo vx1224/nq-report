@@ -545,6 +545,14 @@ def settle(state: dict, ds: str, closes: dict, opens: dict, bench: float) -> lis
     return no_open
 
 
+def missed_session(state: dict, mk: dict | None) -> list[str]:
+    """시세에는 있는데 펀드가 아직 반영하지 못한 장 마감일. 야후 일봉이 비면 조용히 건너뛰므로 오류로 알린다."""
+    saved = ((mk or {}).get("closes") or {}).get(state["benchmark"]) or []
+    if saved and state["nav_history"] and saved[-1][0] > state["nav_history"][-1]["d"]:
+        return [f"{saved[-1][0]} 장 마감 체결이 빠짐: 야후 일봉에 종가가 아직 없음"]
+    return []
+
+
 def run(state: dict) -> list[str]:
     universe, bench = state["universe"], state["benchmark"]
     closes = download_closes(universe + [bench])
@@ -735,6 +743,8 @@ def self_check() -> None:
     assert c["BRK-B"].iloc[-1] == 577.0 and c["A"].dropna().tolist() == [1.0], c
     st = {**new_state(["A", "B"]), "cash": 500.0, "capital": 1000.0, "positions": {"A": 5}, "last_marks": {"A": 100.0, "B": 10.0},
           "nav_history": [{"d": "2026-12-22", "nav": 1000.0, "bench": 50.0}], "pending": {"as_of": "2026-12-22", "final_weights": {"B": 0.5}}}
+    sv = lambda d: missed_session(st, {"closes": {st["benchmark"]: [["2026-12-21", 1.0], [d, 1.0]]}})
+    assert sv("2026-12-22") == [] == missed_session(st, None) and sv("2026-12-23")[0].startswith("2026-12-23 장")
     start_open_book(st)
     assert settle(st, "2026-12-23", {"A": 120.0, "B": 20.0}, {"A": 110.0, "B": 10.0}, 51.0) == [] and st["pending"] is None
     o = st["open"]
@@ -771,7 +781,7 @@ def main() -> int:
         print(f"[ai_fund] new fund over {', '.join(universe)}")
     error = None
     try:
-        errs = run(state)
+        errs = run(state) + missed_session(state, load_json(ROOT / "data" / "market_data.json"))
         if errs:
             error = "; ".join(errs)[:400]
     except Exception as exc:

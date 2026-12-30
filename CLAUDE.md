@@ -15,7 +15,7 @@ GitHub Pages가 `main` 브랜치를 그대로 서빙한다: https://vx1224.githu
 
 | 스크립트 | 출력 | 워크플로 / 주기 |
 |---|---|---|
-| update_market.py, update_intraday.py, update_options.py | market_data, intraday, options | update-market.yml, 프리마켓~동부 16:45 10분마다(한 작업이 되풀이하고 5시간마다 다음 작업을 직접 시작), 그 외 몇 시간마다. 옵션은 30분마다. GitHub 예약이 몇 시간씩 늦어서 positions.yml(08:30)과 market-env.yml(16:45)도 여기서 시작하고, 두 파일의 예약은 예비 |
+| update_market.py, update_intraday.py, update_options.py | market_data, intraday, options | update-market.yml, 프리마켓~동부 16:45 10분마다(한 작업이 되풀이하고 5시간마다 다음 작업을 직접 시작), 그 외 몇 시간마다. 옵션은 30분마다. GitHub 예약이 몇 시간씩 늦어서 positions.yml(08:30)과 market-env.yml(16:45)도 여기서 시작하고, 두 파일의 예약은 예비. 봇이 시작한 작업 뒤에는 workflow_run 이 안 걸려서, 각 파일의 `Start what follows` 단계가 다음 작업과 디스코드 알림을 직접 시작한다 |
 | ai_summary.py | ai_summary | ai-summary.yml, calendar.yml 이 끝나면 |
 | ai_fund.py | hedge_fund, hf_checks, ai_fund/state | ai-hedge-fund.yml (market-env.yml 이 끝나면), ai-fund-check.yml. 금리·물가는 market_env.json 을 읽어 판단에 함께 넣음. state/hedge_fund 의 `open` 은 같은 판단을 다음 날 시가에 체결하는 비교용 펀드(2026-12-22 시작, AI 추가 호출 없음) |
 | ai_score.py | ai_calls(판단 기록, 계속 쌓임: 지우지 말 것), ai_score(1주·1개월·3개월 성적, 매수·매도 의견은 이미 떨어진 종목·버티는 종목으로도 나눔) | ai-hedge-fund.yml 안에서 펀드 다음에. AI 에게 준 자료는 ai_fund.py 가 data/ai_inputs/월.jsonl 에 남김 |

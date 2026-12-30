@@ -6,9 +6,13 @@ on:
     workflows: ["Market Environment Score"]
     types: [completed]
   workflow_dispatch:
+  push: # 이 파일을 고치면 바로 돈다. 장중이어도 오늘 값은 빼고, 이미 반영한 날은 다시 매매하지 않는다
+    branches: [main]
+    paths: [.github/workflows/ai-hedge-fund.yml]
 
 permissions:
   contents: write
+  actions: write # 다음 작업 시작
 
 concurrency:
   group: ai-hedge-fund
@@ -16,8 +20,8 @@ concurrency:
 
 jobs:
   run:
-    # 예약됐거나 update-market.yml 이 장 마감 뒤에 시작한 시장환경점수 뒤에만 (점수를 수동으로 다시 돌릴 때는 매매하지 않음)
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule' || github.event.workflow_run.actor.login == 'github-actions[bot]'
+    # 예약된 시장환경점수 뒤에만. 장 마감 뒤에는 market-env.yml 이 직접 시작한다 (점수를 수동으로 다시 돌릴 때는 매매하지 않음)
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -68,3 +72,13 @@ jobs:
             for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && exit 0 || sleep 5; done
             exit 1
           fi
+
+      # 봇이 시작한 작업이 끝나면 GitHub 가 workflow_run 을 걸지 않아서, 다음 작업과 알림을 직접 시작한다
+      - name: Start what follows
+        if: always() && github.actor == 'github-actions[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NAME: ${{ github.workflow }}
+          RESULT: ${{ job.status }}
+        run: |
+          gh workflow run notify.yml -R "$GITHUB_REPOSITORY" --ref main -f name="$RUN_NAME" -f result="$RESULT" -f url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

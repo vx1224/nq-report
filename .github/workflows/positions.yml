@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # 다음 작업 시작
 
 concurrency:
   group: positions
@@ -51,3 +52,13 @@ jobs:
             for i in 1 2 3; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push && exit 0 || sleep 5; done
             exit 1
           fi
+
+      # 봇이 시작한 작업이 끝나면 GitHub 가 workflow_run 을 걸지 않아서, 다음 작업과 알림을 직접 시작한다
+      - name: Start what follows
+        if: always() && github.actor == 'github-actions[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NAME: ${{ github.workflow }}
+          RESULT: ${{ job.status }}
+        run: |
+          gh workflow run notify.yml -R "$GITHUB_REPOSITORY" --ref main -f name="$RUN_NAME" -f result="$RESULT" -f url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
