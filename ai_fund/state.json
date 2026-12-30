@@ -135,20 +135,20 @@
  "pending": {
   "as_of": "2026-12-29",
   "final_weights": {
-   "GEV": 0.1457,
-   "AVGO": 0.1296,
-   "NVDA": 0.127,
-   "GOOGL": 0.0769,
-   "TSM": 0.0728,
-   "META": 0.0728,
-   "BAC": 0.0728,
+   "GEV": 0.1299,
+   "AVGO": 0.1213,
+   "NVDA": 0.1143,
    "ORCL": 0.0708,
+   "GOOGL": 0.0686,
+   "MU": 0.0663,
    "PLTR": 0.0657,
-   "QCOM": 0.0622,
+   "TSM": 0.0649,
+   "META": 0.0649,
+   "BAC": 0.0649,
+   "QCOM": 0.0556,
    "AMD": 0.0377,
    "AAPL": 0.0247,
    "CRM": 0.0224,
-   "MU": -0.0095,
    "ETN": -0.0053
   }
  },
@@ -161,41 +161,41 @@
    "effective_fed_funds_pct": 4.14,
    "effective_fed_funds_1y_ago_pct": 3.64,
    "treasury_2y_pct": 4.85,
-   "treasury_10y_pct": 5.07,
+   "treasury_10y_pct": 5.08,
    "treasury_10y_change_13w_pctpt": -0.24,
    "real_10y_yield_pct": 2.87,
    "core_pce_yoy_pct": 3.4,
    "core_cpi_3m_annualized_pct": 3.6
   },
   "final_weights": {
-   "GEV": 0.1457,
-   "AVGO": 0.1296,
-   "NVDA": 0.127,
-   "GOOGL": 0.0769,
-   "TSM": 0.0728,
-   "META": 0.0728,
-   "BAC": 0.0728,
+   "GEV": 0.1299,
+   "AVGO": 0.1213,
+   "NVDA": 0.1143,
    "ORCL": 0.0708,
+   "GOOGL": 0.0686,
+   "MU": 0.0663,
    "PLTR": 0.0657,
-   "QCOM": 0.0622,
+   "TSM": 0.0649,
+   "META": 0.0649,
+   "BAC": 0.0649,
+   "QCOM": 0.0556,
    "AMD": 0.0377,
    "AAPL": 0.0247,
    "CRM": 0.0224,
-   "MU": -0.0095,
    "ETN": -0.0053
   },
   "target_weights": {
-   "NVDA": 0.127,
-   "AVGO": 0.1296,
+   "NVDA": 0.1143,
+   "AVGO": 0.1213,
    "AMD": 0.0377,
-   "TSM": 0.0728,
-   "MU": -0.0095,
+   "TSM": 0.0649,
+   "MU": 0.0663,
    "INTC": 0.0,
-   "QCOM": 0.0622,
+   "QCOM": 0.0556,
    "MSFT": 0.0,
-   "GOOGL": 0.0769,
+   "GOOGL": 0.0686,
    "AMZN": 0.0,
-   "META": 0.0728,
+   "META": 0.0649,
    "AAPL": 0.0247,
    "ORCL": 0.0708,
    "CRM": 0.0224,
@@ -203,19 +203,19 @@
    "ANT": 0.0,
    "TSLA": 0.0,
    "NFLX": 0.0,
-   "GEV": 0.1457,
-   "VRT": 0.004,
+   "GEV": 0.1299,
+   "VRT": 0.0036,
    "ETN": -0.0053,
    "SPCX": 0.0,
-   "BAC": 0.0728
+   "BAC": 0.0649
   },
   "convictions": {
    "legends": {
     "NVDA": 0.29,
     "AVGO": 0.19,
-    "AMD": 0.0,
+    "AMD": -0.57,
     "TSM": 0.18,
-    "MU": 0.0,
+    "MU": 0.21,
     "INTC": -0.73,
     "QCOM": 0.15,
     "MSFT": -0.3,
@@ -459,41 +459,65 @@
     "strategy": "legends",
     "agent": "buffett",
     "t": "AMD",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    "value": -0.7,
+    "signal": "bearish",
+    "confidence": 70,
+    "abstained": false,
+    "reasoning": "AMD는 높은 PER 103.3에 비해 잉여현금흐름 수익률 0.92%만을 제공하고 있어 10년 국채 수익률 5%와 비교하면 안전마진이 없습니다. 부채비율 13.5%와 유동비율 2.73은 좋지만, 지속 가능한 경쟁우위와 높은 ROE가 부족합니다.",
+    "summary": "가치가 과대평가됨",
+    "metrics": [
+     "PER 103.3",
+     "잉여현금흐름 수익률 0.92%",
+     "부채비율 13.5%"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "munger",
     "t": "AMD",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    "value": -0.65,
+    "signal": "bearish",
+    "confidence": 65,
+    "abstained": false,
+    "reasoning": "AMD는 ROE 12%에 머물며, 높은 PER 103.3와 PEG 13.47는 과대평가를 시사합니다. 베타 2.57의 변동성은 예측 가능한 경제를 방해합니다.",
+    "summary": "과대평가와 변동성",
+    "metrics": [
+     "PER 103.3",
+     "PEG 13.47",
+     "베타 2.57"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "graham",
     "t": "AMD",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    "value": -0.8,
+    "signal": "bearish",
+    "confidence": 80,
+    "abstained": false,
+    "reasoning": "PER 103.3과 PBR 11.59는 저평가 기준에 크게 벗어나며, 안전마진이 없습니다. 유동비율 2.73과 부채비율 13.5%는 건전하지만, 높은 평가액이 우려됩니다.",
+    "summary": "과대평가, 안전마진 부족",
+    "metrics": [
+     "PER 103.3",
+     "PBR 11.59",
+     "유동비율 2.73"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "lynch",
     "t": "AMD",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    "value": -0.7,
+    "signal": "bearish",
+    "confidence": 70,
+    "abstained": false,
+    "reasoning": "매출 성장 44.7%와 이익 성장 93.8%는 인상적이지만, PEG 13.47은 1 이하가 아니면 과대평가라 판단합니다. PER 103.3은 가격이 지나치게 비쌉니다.",
+    "summary": "성장 과대평가",
+    "metrics": [
+     "PEG 13.47",
+     "매출 성장 44.7%",
+     "PER 103.3"
+    ]
    },
    {
     "strategy": "legends",
@@ -501,9 +525,15 @@
     "t": "AMD",
     "value": 0.0,
     "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    "confidence": 55,
+    "abstained": false,
+    "reasoning": "베타 2.57로 변동성이 크고, 선행 PER 27.4는 여전히 높은 편이며, 최근 3개월 수익 -21.5%는 약세 흐름을 보여줍니다. 금리 5% 수준의 10년 국채와 비교해 위험이 크므로 보수적 입장을 유지합니다.",
+    "summary": "변동성 높아 신중",
+    "metrics": [
+     "베타 2.57",
+     "선행 PER 27.4",
+     "12개월 수익 121.85%"
+    ]
    },
    {
     "strategy": "earnings-drift",
@@ -616,39 +646,63 @@
     "t": "MU",
     "value": 0.0,
     "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    "confidence": 55,
+    "abstained": false,
+    "reasoning": "ROE가 104.5%로 뛰어나고 부채비율이 2.6%로 낮으며 잉여현금흐름 수익률이 5.89%로 10년 국채 수익률을 웃는다. 하지만 반도체 산업은 지속 가능한 경쟁우위가 확실치 않아 안전마진이 제한적이다.",
+    "summary": "가치 매력 있지만 경쟁 우위 불확실",
+    "metrics": [
+     "ROE 104.5%",
+     "부채비율 2.6%",
+     "잉여현금흐름 수익률 5.89%"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "munger",
     "t": "MU",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    "value": -0.6,
+    "signal": "bearish",
+    "confidence": 60,
+    "abstained": false,
+    "reasoning": "ROE는 높지만 반도체 시장은 수익 변동성이 크고 예측이 어렵다. PEG가 0.08이라 겉보기에 저평가돼 보이지만, 가격 권력과 단순하고 예측 가능한 비즈니스 모델이 부족해 위험이 크다.",
+    "summary": "사업 지속성 의문, 과대 성장",
+    "metrics": [
+     "ROE 104.5%",
+     "PEG 0.08",
+     "부채비율 2.6%"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "graham",
     "t": "MU",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    "value": 0.85,
+    "signal": "bullish",
+    "confidence": 85,
+    "abstained": false,
+    "reasoning": "PER 6.4와 선행 PER 3.4는 시장 평균보다 크게 낮아 매력적이다. 잉여현금흐름 수익률 5.89%가 10년 국채 5.08%를 초과해 안전마진이 있다.",
+    "summary": "저평가된 안전한 투자",
+    "metrics": [
+     "PER 6.4",
+     "선행 PER 3.4",
+     "잉여현금흐름 수익률 5.89%"
+    ]
    },
    {
     "strategy": "legends",
     "agent": "lynch",
     "t": "MU",
-    "value": 0.0,
-    "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    "value": 0.8,
+    "signal": "bullish",
+    "confidence": 80,
+    "abstained": false,
+    "reasoning": "PEG 0.08은 1 이하로 성장 대비 가격이 매우 저렴하다. 매출 성장률이 366.3%로 폭발적이며 PER도 6.4로 저렴해 10배 상승 가능성이 있다.",
+    "summary": "고성장 저평가 주식",
+    "metrics": [
+     "PEG 0.08",
+     "매출 성장 366.3%",
+     "PER 6.4"
+    ]
    },
    {
     "strategy": "legends",
@@ -656,9 +710,15 @@
     "t": "MU",
     "value": 0.0,
     "signal": "neutral",
-    "confidence": null,
-    "abstained": true,
-    "reasoning": "AI 호출 실패로 판단을 보류했습니다."
+    "confidence": 65,
+    "abstained": false,
+    "reasoning": "최근 1개월 수익이 +10%이지만 3~6개월은 -30% 이상 하락해 변동성이 크다. 선행 PER 3.4로 저평가돼 있어 상승 여력이 있지만 금리 상승 압력이 기술주에 부담을 줄 수 있다.",
+    "summary": "가격 변동성 크지만 매력",
+    "metrics": [
+     "1개월 수익률 10.13%",
+     "12개월 수익률 150.47%",
+     "선행 PER 3.4"
+    ]
    },
    {
     "strategy": "earnings-drift",
