@@ -1,9 +1,9 @@
 {
- "updated_at_utc": "2026-12-29 04:22:22 UTC",
+ "updated_at_utc": "2026-12-30 02:15:35 UTC",
  "since": "2026-12-04",
  "until": "2026-12-28",
- "calls": 560,
- "tickers": 283,
+ "calls": 598,
+ "tickers": 286,
  "bench": "QQQ",
  "horizons": {
   "5": {
@@ -12,7 +12,7 @@
     "avg": -1.01,
     "hit": 41.1
    },
-   "waiting": 306,
+   "waiting": 344,
    "split": {
     "weak": {
      "buy": {
@@ -149,7 +149,7 @@
     "avg": null,
     "hit": null
    },
-   "waiting": 560,
+   "waiting": 598,
    "split": {
     "weak": {
      "buy": {
@@ -286,7 +286,7 @@
     "avg": null,
     "hit": null
    },
-   "waiting": 560,
+   "waiting": 598,
    "split": {
     "weak": {
      "buy": {
