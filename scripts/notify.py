@@ -116,7 +116,7 @@ def cal_msg(cal: dict, now_kst: str | None = None) -> str | None:
         lines.append(f"\n**{dd.month}/{dd.day}({WD[dd.weekday()]})** 미국 날짜{' · 오늘' if d == cal['today_et'] else ''}")
         day = sorted((e for e in evs if e["d"] == d), key=lambda e: (e["kind"] == "earnings", e.get("kst") or "", e["title"]))
         for e in day:
-            when = f"`{e['kst'][5:].replace('-', '/')}`" if e.get("kst") else "`장 전·후`"
+            when = f"`{e['kst'][5:].replace('-', '/')}`" if e.get("kst") else "`종일`" if e["kind"] == "holiday" else "`장 전·후`"
             star = "🔴" if e.get("imp") == 3 else "⚪"
             extra = f" · EPS 예상 {e['eps_est']}" if isinstance(e.get("eps_est"), (int, float)) else ""
             extra += " · 날짜 미확정" if e.get("tentative") else ""
@@ -285,6 +285,7 @@ def self_check():
             {"d": "2026-12-17", "kind": "earnings", "title": "오늘 실적", "imp": 2},
             {"d": "2026-12-18", "kind": "earnings", "title": "MU 실적 발표", "imp": 2, "eps_est": 4.2, "tentative": True},
             {"d": "2026-12-18", "kind": "macro", "title": "소비자물가(CPI)", "imp": 3, "kst": "2026-12-18 22:30"},
+            {"d": "2026-12-18", "kind": "holiday", "title": "휴장", "imp": 2},
             {"d": "2026-12-25", "kind": "macro", "title": "너무 먼 것", "imp": 3, "kst": "2026-12-25 22:30"}]}
         fake["calendar.json"].update(cal)
         msgs, st4 = messages(st3)

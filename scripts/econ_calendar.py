@@ -6,6 +6,7 @@
   BLS 사이트는 자동 접근을 막는 경우가 있다(403). 그때는 막힌 채로 두고 '데이터 상태'에 사유를 보인다(우회하지 않는다).
 - BEA 공식 일정(iCal): GDP, 개인소득·지출(PCE 물가)
 - FOMC: 연준이 발표한 회의 일정(아래 FOMC_MEETINGS). 연준이 매년 다음 해 일정을 내면 손으로 갱신한다.
+- 휴장일·조기 폐장: 뉴욕증권거래소 공식 표(아래 NYSE_CLOSED). 새 해가 나오면 손으로 추가한다.
 - 실적 발표일: yfinance (대시보드 추적 종목 + AI 펀드 종목)
 시각은 미국 동부 시간으로 받아 한국 시간으로도 적는다.
 """
@@ -48,6 +49,16 @@ FOMC_MEETINGS = [
     ("2028-01-25", "2028-01-26", True),
 ]
 FOMC_SOURCE = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+
+# https://www.nyse.com/markets/hours-calendars (2027-01-01 확인, 2028년 1월 1일은 토요일이라 쉬지 않는다)
+NYSE_CLOSED = {
+    "2027-01-01": "새해 첫날", "2027-01-18": "마틴 루서 킹 데이", "2027-02-15": "대통령의 날", "2027-03-26": "성금요일",
+    "2027-05-31": "메모리얼 데이", "2027-06-18": "준틴스 대체", "2027-07-05": "독립기념일 대체", "2027-09-06": "노동절",
+    "2027-11-25": "추수감사절", "2027-12-24": "성탄절 대체",
+    "2028-01-17": "마틴 루서 킹 데이", "2028-02-21": "대통령의 날", "2028-04-14": "성금요일", "2028-05-29": "메모리얼 데이",
+    "2028-06-19": "준틴스", "2028-07-04": "독립기념일", "2028-09-04": "노동절", "2028-11-23": "추수감사절", "2028-12-25": "성탄절",
+}
+NYSE_EARLY = ["2027-11-26", "2028-07-03", "2028-11-24"]  # 동부 오후 1시 폐장
 
 # 대시보드 추적 종목(update_market.py) + AI 펀드 종목
 EARNINGS_TICKERS = ["NVDA", "MSFT", "AAPL", "AMZN", "META", "GOOGL", "TSLA", "AVGO", "AMD", "TSM", "MU", "INTC", "QCOM",
@@ -233,6 +244,12 @@ def fomc() -> list[dict]:
     return out
 
 
+def holidays() -> list[dict]:
+    day = lambda d, h=0: datetime.fromisoformat(d).replace(hour=h, tzinfo=ET)
+    return ([event(day(d), False, "holiday", f"미국 증시 휴장 ({name})", 2, source="NYSE") for d, name in NYSE_CLOSED.items()]
+            + [event(day(d, 13), True, "holiday", "미국 증시 조기 폐장", 2, source="NYSE") for d in NYSE_EARLY])
+
+
 def earnings(today: date) -> tuple[list[dict], list[str]]:
     import yfinance as yf
 
@@ -266,25 +283,17 @@ def earnings(today: date) -> tuple[list[dict], list[str]]:
 
 def next_earnings(today: date) -> dict[str, list]:
     """{화면 티커: [다음 실적일, 예상일이면 1]}. 종목 목록 전체를 야후 스크리너 몇 번으로 받는다(종목마다 부르지 않음)."""
-    import yfinance as yf
-    from yfinance import EquityQuery as Q
+    from yahoo import screen
 
     stocks = json.loads((OUT.parent / "universe.json").read_text(encoding="utf-8"))["stocks"]
     want = {(s.get("yf") or s["s"]).replace(".", "-"): s["s"] for s in stocks}
     # 목록 기준은 500억 달러지만 주가가 빠진 종목도 잡히게 넉넉히
-    q = Q("and", [Q("eq", ["region", "us"]), Q("is-in", ["exchange", "NMS", "NYQ", "NGM", "NCM", "ASE"]), Q("gt", ["intradaymarketcap", 25e9])])
-    out, offset = {}, 0
-    while True:
-        r = yf.screen(q, size=250, offset=offset, sortField="intradaymarketcap", sortAsc=False)
-        rows = r.get("quotes") or []
-        for x in rows:
-            days = sorted(datetime.fromtimestamp(x[k], ET).date() for k in ("earningsTimestampStart", "earningsTimestamp") if x.get(k))
-            days = [d for d in days if d >= today]
-            if x.get("symbol") in want and days:
-                out[want[x["symbol"]]] = [days[0].isoformat(), int(bool(x.get("isEarningsDateEstimate")))]
-        offset += len(rows)
-        if not rows or offset >= (r.get("total") or 0):
-            break
+    out = {}
+    for x in screen(25e9):
+        days = sorted(datetime.fromtimestamp(x[k], ET).date() for k in ("earningsTimestampStart", "earningsTimestamp") if x.get(k))
+        days = [d for d in days if d >= today]
+        if x.get("symbol") in want and days:
+            out[want[x["symbol"]]] = [days[0].isoformat(), int(bool(x.get("isEarningsDateEstimate")))]
     if len(out) < len(want) * 0.5:
         raise RuntimeError(f"{len(want)}종목 중 {len(out)}종목만 받음")
     return out
@@ -296,7 +305,7 @@ def main() -> int:
     lo, hi = today - timedelta(days=PAST_DAYS), today + timedelta(days=AHEAD_DAYS)
     prev = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     events, sources = [], {}
-    for name, fn in (("BLS", bls), ("BEA", bea), ("FOMC", fomc)):
+    for name, fn in (("BLS", bls), ("BEA", bea), ("FOMC", fomc), ("NYSE", holidays)):
         try:
             evs = fn()
             events += evs
@@ -328,6 +337,8 @@ def main() -> int:
     future_fomc = [m for m in FOMC_MEETINGS if m[1] >= today.isoformat()]
     if len(future_fomc) <= 2:
         sources["FOMC"]["warning"] = "코드에 넣어 둔 FOMC 일정이 거의 끝났습니다. 연준의 다음 해 일정으로 FOMC_MEETINGS 를 갱신하세요."
+    if sum(d > today.isoformat() for d in NYSE_CLOSED) <= 2:
+        sources["NYSE"]["warning"] = "코드에 넣어 둔 휴장일이 거의 끝났습니다. 거래소의 다음 해 일정으로 NYSE_CLOSED 를 갱신하세요."
     events = [e for e in events if lo.isoformat() <= e["d"] <= hi.isoformat()]
     seen, uniq = set(), []
     for e in sorted(events, key=lambda e: (e["d"], e.get("et") or "99", -e["imp"], e["title"])):

@@ -248,7 +248,7 @@ def summarize(facts: dict, token: str, models: list[str], system: str = SYSTEM_P
     raise RuntimeError(" | ".join(errors[-4:]) or "알 수 없는 오류")
 
 
-# ------------------------------------------------------------------ 4. 기간별 시나리오 (index.html 방향성 카드)
+# ------------------------------------------------------------------ 4. 기간별 시나리오 (theme.html 방향성 카드)
 HORIZONS = ["short", "mid", "long"]
 DIRECTIONS = {"up", "mixed", "down"}
 

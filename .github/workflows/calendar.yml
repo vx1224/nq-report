@@ -40,13 +40,18 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }} # 선택: 있으면 CPI·고용 등 발표일을 FRED API에서 받는다
         run: python -u scripts/econ_calendar.py
 
+      - name: Fundamentals (EPS, quarterly results)
+        env:
+          PYTHONUTF8: "1"
+        run: python -u scripts/fundamentals.py
+
       - name: Commit and push
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f data/calendar.json ] || exit 0
-          git add data/calendar.json
+          git add data/calendar.json data/fundamentals.json
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else

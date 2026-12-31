@@ -1,6 +1,6 @@
 """대시보드 점수(단기/중기/장기 주가 추세 점수) 백테스트.
 
-index.html 의 autoScores + calculateCompositeScore 를 그대로 옮겨,
+theme.html 의 autoScores + calculateCompositeScore 를 그대로 옮겨,
 매주(5거래일) 종합 점수 상위 N 종목을 동일 비중으로 사서 다음 거래일 종가에 체결한다.
 5일 주기를 어느 날 시작하느냐에 따라 결과가 크게 달라서(2026-12 에 총수익 -21% ~ +158%),
 자금을 5등분해 하루씩 늦게 시작한 5가지를 모두 계산하고 그 평균과 범위를 쓴다.
@@ -23,23 +23,23 @@ import pandas as pd
 import yfinance as yf
 
 ROOT = Path(__file__).resolve().parent.parent
-WEIGHTS = {"short": 25, "mid": 35, "long": 40}  # index.html 기본 가중치
+WEIGHTS = {"short": 25, "mid": 35, "long": 40}  # theme.html 기본 가중치
 COST_BPS = 12  # 편도 매매 비용, ai_fund.py 와 같다
 REBALANCE = 5
 WARMUP = 252  # 52주 고저·120일선 계산에 필요한 기간
 
 
 def rsi14(close: pd.DataFrame) -> pd.DataFrame:
-    """update_market.calc_rsi 와 같은 단순 평균 RSI."""
+    """update_market.calc_rsi 와 같은 와일더 방식 RSI."""
     d = close.diff()
-    gain = d.clip(lower=0).rolling(14).mean()
-    loss = (-d.clip(upper=0)).rolling(14).mean()
+    gain = d.clip(lower=0).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+    loss = (-d.clip(upper=0)).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
     out = 100 - 100 / (1 + gain / loss)
     return out.where(loss != 0, np.where(gain > 0, 100.0, 50.0))
 
 
 def scores(p, ma20, ma60, ma120, rsi, chg, hi, lo):
-    """index.html autoScores 를 배열 연산으로 옮긴 것. 입력은 모두 같은 모양의 ndarray."""
+    """theme.html autoScores 를 배열 연산으로 옮긴 것. 입력은 모두 같은 모양의 ndarray."""
     c = np.clip
     short = 62 + np.where(p >= ma20, 8, -8) + c((p / ma20 - 1) * 100, -6, 6)
     short = short + np.select([rsi >= 75, rsi >= 65, rsi >= 45, rsi >= 32], [-6, 2, 7, -2], 3)

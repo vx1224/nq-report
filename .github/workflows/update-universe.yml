@@ -28,6 +28,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install dependencies
+        run: pip install yfinance
+
       - name: Download symbol lists
         run: |
           set -euo pipefail
@@ -52,7 +55,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/symbols data/universe.json
+          git add data/symbols data/universe.json data/sectors.json
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else

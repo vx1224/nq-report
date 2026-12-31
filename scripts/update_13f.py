@@ -18,6 +18,7 @@ import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -25,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "data" / "13f.json"
 CUSIP_CACHE = ROOT / "data" / "cusip_map.json"
 SYMBOL_DIR = ROOT / "data" / "symbols"
+SECTOR_PATH = ROOT / "data" / "sectors.json"  # 야후 분류 (build_universe.py), 거래소 파일보다 우선
 
 UA = os.environ.get("SEC_USER_AGENT") or "nq-report vx1224@users.noreply.github.com"
 TOP_HOLDINGS = 40  # 화면에 쓰는 매니저별 상위 보유 종목 수
@@ -198,6 +200,8 @@ def load_sector_map() -> dict:
             continue
         for row in json.loads(path.read_text(encoding="utf-8")):
             out[row["symbol"]] = SECTOR_KO.get(row.get("sector") or "", "기타")
+    if SECTOR_PATH.exists():
+        out.update({t: SECTOR_KO[s] for t, s in json.loads(SECTOR_PATH.read_text(encoding="utf-8")).items()})
     return out
 
 
@@ -238,6 +242,41 @@ def resolve_cusips(cusips, cache: dict) -> None:
 
 
 # ---------------------------------------------------------------- 계산
+def issuer_key(name: str) -> str:
+    """기관마다 다르게 적는 회사 이름에서 Corp·Holdings 같은 꼬리말을 뗀다."""
+    key = normalize(name)
+    while (cut := re.sub(r"(?<=...)(corporation|corporatio|corp|holdings|holding|hldgs|hldg|inc|co|ltd|plc|new)$", "", key)) != key:
+        key = cut
+    return key
+
+
+def cusip_changes(loaded) -> dict:
+    """{옛 CUSIP: 새 CUSIP}. 증권 번호만 바뀐 회사가 전량 매도와 신규 매수로 잡히지 않게 한다 (2026년 3분기 엑손모빌).
+    같은 이름의 번호가 둘뿐이고 하나는 사라지고 하나는 새로 생겼을 때만. 앞 6자리가 같으면 우선주 등 다른 종류의 증권이다."""
+    now, before, by = Counter(), Counter(), defaultdict(set)
+    for *_, cur, prev in loaded:
+        now.update(cur.keys())
+        before.update(prev.keys())
+        for c, h in [*cur.items(), *prev.items()]:
+            by[issuer_key(h["n"])].add(c)
+    out = {}
+    for cs in by.values():
+        old = [c for c in cs if before[c] > 2 * now[c]]
+        new = [c for c in cs if now[c] > 2 * before[c]]
+        if len(cs) == 2 and len(old) == len(new) == 1 and old[0][:6] != new[0][:6]:
+            out[old[0]] = new[0]
+    return out
+
+
+def renumber(holdings: dict, changes: dict) -> dict:
+    out = {}
+    for c, h in holdings.items():
+        cur = out.setdefault(changes.get(c, c), {"n": h["n"], "v": 0.0, "sh": 0.0})
+        cur["v"] += h["v"]
+        cur["sh"] += h["sh"]
+    return out
+
+
 def summarize_manager(cik, person, firm, filings, cur, prev):
     aum = sum(h["v"] for h in cur.values())
     prev_aum = sum(h["v"] for h in prev.values()) if prev else None
@@ -312,11 +351,20 @@ def self_check() -> None:
     assert val("2026-09-30", 25000, 80, 4000) == [25000, 80, 4000]  # 동전주가 섞여도 달러 그대로
     assert val("2022-09-30", 25) == [25000]
     assert id_type("N07059210") == "ID_CINS" and id_type("02079K305") == "ID_CUSIP"
+    h = lambda n, sh: {"n": n, "v": sh * 100.0, "sh": float(sh)}
+    loaded = [({"30233Q108": h("EXXONMOBIL HOLDINGS CORPORATIO", 90), "116794207": h("BRUKER CORP", 5), "B1": h("OPEN CO", 7)},
+               {"30231G102": h("EXXON MOBIL CORP", 100), "116794108": h("BRUKER CORP", 5), "A1": h("CLOSED CO", 7)}),
+              ({}, {"30231G102": h("EXXON MOBIL CORP", 50)})]
+    ch = cusip_changes(loaded)
+    assert ch == {"30231G102": "30233Q108"}, ch  # 종류가 다른 증권(Bruker 우선주)과 다른 회사는 잇지 않는다
+    mv = [summarize_manager(1, "", "", [{"report": "", "filed": ""}], renumber(c, ch), renumber(p, ch))["moves"] for c, p in loaded]
+    xom = [(m["a"], m["dv"]) for ms in mv for m in ms if m["c"] == "30233Q108"]
+    assert xom == [("trim", -1000), ("exit", -5000)], xom
     print("self_check ok")
 
 
 def main():
-    managers, errors = [], []
+    loaded, errors = [], []
     for cik, person, firm, keyword in MANAGERS:
         try:
             edgar_name, filings = recent_13f_filings(cik)
@@ -331,15 +379,19 @@ def main():
             if not cur:
                 errors.append(f"{person}: 보유내역 비어 있음")
                 continue
-            managers.append(summarize_manager(cik, person, firm, filings, cur, prev))
-            print(f"OK {person} {filings[0]['report']} ${managers[-1]['aum'] / 1e9:.1f}B")
+            loaded.append((cik, person, firm, filings, cur, prev))
+            print(f"OK {person} {filings[0]['report']} {len(cur)}종목")
         except Exception as e:  # noqa: BLE001
             errors.append(f"{person}: {e}")
             print("FAIL", person, e)
 
-    if len(managers) < MIN_MANAGERS:
-        print(f"성공 {len(managers)}명 < {MIN_MANAGERS}명, 기존 파일 유지")
+    if len(loaded) < MIN_MANAGERS:
+        print(f"성공 {len(loaded)}명 < {MIN_MANAGERS}명, 기존 파일 유지")
         sys.exit(0 if OUT_PATH.exists() else 1)
+
+    changes = cusip_changes(loaded)
+    print("증권 번호가 바뀐 회사:", changes)
+    managers = [summarize_manager(*m, renumber(cur, changes), renumber(prev, changes)) for *m, cur, prev in loaded]
 
     cache = json.loads(CUSIP_CACHE.read_text(encoding="utf-8")) if CUSIP_CACHE.exists() else {}
     need = {h["c"] for m in managers for h in m["top"]} | {mv["c"] for m in managers for mv in m["moves"]}

@@ -1,7 +1,10 @@
 """data/symbols/*_full_tickers.json -> data/universe.json
 
 미국 3개 거래소 종목 중 시가총액 상위 보통주만 추려 사이트 테마(11개)로 분류한다.
-사이트(index.html)는 이 파일의 메타데이터와 market_data.json 의 `universe` 시세를 합쳐 쓴다.
+사이트(theme.html)는 이 파일의 메타데이터와 market_data.json 의 `universe` 시세를 합쳐 쓴다.
+
+섹터(sec)는 야후 분류를 쓴다. 거래소 파일은 비자를 임의소비재, 테슬라를 산업재로 적어서 일반적인 기준과 다르다.
+야후 분류는 data/sectors.json 에도 남겨 13F 화면(update_13f.py)이 함께 쓴다.
 
     python scripts/build_universe.py [시총 하한(USD), 기본 5e10]
 """
@@ -11,12 +14,15 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from yahoo import screen
+
 ROOT = Path(__file__).resolve().parent.parent
 SYMBOL_DIR = ROOT / "data" / "symbols"
 OUT_PATH = ROOT / "data" / "universe.json"
+SECTOR_PATH = ROOT / "data" / "sectors.json"
 MIN_MARKET_CAP = float(sys.argv[1]) if len(sys.argv) > 1 else 5e10
 
-# index.html 의 themeCatalog 키와 같아야 한다.
+# theme.html 의 themeCatalog 키와 같아야 한다.
 AI_SEMI = "AI 반도체"
 BIGTECH = "빅테크 클라우드"
 DEVICE = "온디바이스"
@@ -104,6 +110,28 @@ def market_cap(row) -> float:
         return 0.0
 
 
+# 야후 섹터 이름 -> 화면에서 쓰는 이름
+YAHOO_SECTOR = {
+    "Technology": "Technology", "Financial Services": "Finance", "Healthcare": "Health Care",
+    "Consumer Cyclical": "Consumer Discretionary", "Consumer Defensive": "Consumer Staples",
+    "Communication Services": "Telecommunications", "Industrials": "Industrials", "Energy": "Energy",
+    "Basic Materials": "Basic Materials", "Utilities": "Utilities", "Real Estate": "Real Estate",
+}
+
+
+def yahoo_sectors() -> dict:
+    """{화면 티커: 섹터}, 시총 10억 달러 초과. 못 받으면 지난번 파일을 그대로 쓴다."""
+    try:
+        out = {x["symbol"].replace("-", "."): name for y, name in YAHOO_SECTOR.items() for x in screen(1e9, y)}
+        if len(out) < 1500:
+            raise RuntimeError(f"{len(out)}종목만 받음")
+    except Exception as exc:  # noqa: BLE001
+        print(f"야후 섹터를 받지 못해 지난번 값을 씁니다: {exc}")
+        return json.loads(SECTOR_PATH.read_text(encoding="utf-8")) if SECTOR_PATH.exists() else {}
+    SECTOR_PATH.write_text(json.dumps(out, sort_keys=True, indent=0) + "\n", encoding="utf-8")
+    return out
+
+
 def theme_of(symbol: str, sector: str, industry: str):
     if symbol in OVERRIDES:
         return OVERRIDES[symbol]
@@ -119,7 +147,7 @@ def main():
             row["ex"] = ex
             rows.append(row)
 
-    picked, dropped = {}, []
+    picked, dropped, sectors = {}, [], yahoo_sectors()
     for row in sorted(rows, key=market_cap, reverse=True):
         raw = row["symbol"]
         if market_cap(row) < MIN_MARKET_CAP:
@@ -142,7 +170,7 @@ def main():
         item = {
             "s": symbol,
             "n": NAME_FIX.get(symbol) or clean_name(row.get("name", "")) or symbol,
-            "sec": row.get("sector") or "",
+            "sec": sectors.get(symbol) or row.get("sector") or "",
             "ind": (row.get("industry") or "").strip(),
             "mc": round(market_cap(row)),
             "ex": row["ex"],

@@ -65,11 +65,12 @@ def plan(now_utc: datetime | None = None) -> str:
 
 
 def calc_rsi(close_series, period: int = 14):
+    """트레이딩뷰 등 차트 프로그램과 같은 와일더 방식 RSI."""
     if close_series is None or len(close_series) < period + 1:
         return None
     delta = close_series.diff()
-    gain = delta.where(delta > 0, 0.0).rolling(period).mean()
-    loss = (-delta.where(delta < 0, 0.0)).rolling(period).mean()
+    gain = delta.where(delta > 0, 0.0).ewm(alpha=1 / period, adjust=False).mean()
+    loss = (-delta.where(delta < 0, 0.0)).ewm(alpha=1 / period, adjust=False).mean()
     last_loss = loss.iloc[-1]
     if last_loss is None or last_loss == 0:
         return 100.0 if gain.iloc[-1] > 0 else 50.0  # 하락일이 없으면 RSI 100 (오르기만 함)

@@ -163,6 +163,7 @@
   .tag.fomc { border-color: rgba(245,179,47,.6); color: #f5c76a; } .tag.macro { border-color: rgba(79,140,255,.6); color: #8fb4ff; } .tag.earnings { border-color: rgba(47,191,113,.55); color: #7fe0a8; }
   .hf-chart svg { width: 100%; height: 220px; display: block; }
   .hf-legend { display: flex; gap: 14px; padding: 0 14px 10px; font-size: 11.5px; color: var(--mute); }
+  @media (max-width: 600px) { .fd-t th, .fd-t td { padding-left: 5px; padding-right: 5px; font-size: 12px; } .fd-t small { display: block; } .fd-t tr > :first-child { padding-left: 14px; } .fd-t tr > :last-child { padding-right: 14px; } }
   @media (max-width: 600px) { .bt-t th, .bt-t td { padding-left: 5px; padding-right: 5px; white-space: normal; font-size: 12px; } .bt-t td.num { white-space: nowrap; } .bt-t tr > :first-child { padding-left: 12px; } .bt-t tr > :last-child { padding-right: 12px; } }
   .hf-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
   .why { padding: 0 14px 6px; }
@@ -310,6 +311,7 @@ function hfFair(h) {
 async function loadHf() { const [hf, sc] = await Promise.all([getJson('data/hedge_fund.json', true), getJson('data/ai_score.json', true)]); S.hf = hfFair(hf); S.score = sc; }
 // 종목 점검 기록은 크고(수백 KB) AI 펀드 탭에서만 쓰므로 첫 화면이 뜬 뒤 받는다. undefined = 아직, null = 실패
 function loadHfChecks() { return (S.hfChecksP ||= getJson('data/hf_checks.json', true).then((d) => { S.hfChecks = d; renderStatusBadge(); })); }
+function loadFund() { return (S.fundP ||= getJson('data/fundamentals.json', true).then((d) => { S.fund = d; renderStatusBadge(); })); }
 async function loadBt() { S.bt = await getJson('data/backtest.json', true); }
 async function loadMacro() { S.me = await getJson('data/market_env.json', true); }
 async function loadPos() { S.pos = await getJson('data/positions.json', true); }
@@ -474,11 +476,14 @@ function renderTable() {
   renderPager('#pager', pages, S.page, (p) => { S.page = p; renderTable(); });
   renderFavs();
 }
+// 미국 동부 기준 오늘 (파일에 적힌 날짜는 갱신 전까지 하루 늦다)
+const etToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+const daysTo = (d) => Math.round((Date.parse(d) - Date.parse(etToday())) / 864e5);
 // 다음 실적이 7일 안이면 티커 옆에 "실적 D-3"
 function soonTag(t) {
   const e = S.cal?.next_earnings?.[t];
   if (!e) return '';
-  const left = Math.round((Date.parse(e[0]) - Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }))) / 864e5);
+  const left = daysTo(e[0]);
   return left >= 0 && left <= 7 ? ` <span class="soon" title="실적 발표 ${esc(e[0])} (미국 날짜)${e[1] ? ' · 회사 확정 전 예상일' : ''}">실적 ${left ? `D-${left}` : '오늘'}</span>` : '';
 }
 function renderFavs() {
@@ -1300,7 +1305,7 @@ function setupSearch() {
 const pctTxt = (v) => Number(v).toFixed(2);
 const kstShort = (k) => { const [d, t] = k.split(' '); return `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))} ${t}`; };
 function nextEvents(pred, n) {
-  const today = S.cal?.today_et || new Date().toISOString().slice(0, 10);
+  const today = etToday();
   return (S.cal?.events || []).filter((e) => e.d >= today && pred(e)).slice(0, n);
 }
 function policyCard(m) {
@@ -1408,15 +1413,15 @@ function viewPositions(arg) {
 }
 
 /* ---------------------------------------------------------------- 경제 일정 (scripts/econ_calendar.py) */
-const CAL_KIND = { macro: '경제지표', fomc: 'FOMC', earnings: '실적' };
+const CAL_KIND = { macro: '경제지표', fomc: 'FOMC', earnings: '실적', holiday: '휴장' };
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 function viewCalendar() {
   const C = S.cal;
   if (!C || !C.events) { $('#view').innerHTML = '<div class="card"><div class="card-h">경제 일정</div><div class="empty">아직 데이터가 없습니다.<br />Actions → <b>Economic Calendar</b> 워크플로가 매일 만듭니다.</div></div>'; return; }
-  const f = S.calF || 'all', onlyImp = !!S.calImp, today = C.today_et;
+  const f = S.calF || 'all', onlyImp = !!S.calImp, today = etToday();
   const evs = C.events.filter((e) => (f === 'all' || e.kind === f) && (!onlyImp || e.imp >= 3));
   const days = [...new Set(evs.map((e) => e.d))];
-  const rel = (d) => { const diff = Math.round((Date.parse(d) - Date.parse(today)) / 864e5); return diff === 0 ? '오늘' : diff === 1 ? '내일' : diff === -1 ? '어제' : diff > 0 ? `${diff}일 뒤` : `${-diff}일 전`; };
+  const rel = (d) => { const diff = daysTo(d); return diff === 0 ? '오늘' : diff === 1 ? '내일' : diff === -1 ? '어제' : diff > 0 ? `${diff}일 뒤` : `${-diff}일 전`; };
   const evRow = (e) => {
     const time = e.kst ? `${kstShort(e.kst).split(' ')[1]}${e.kst.slice(0, 10) !== e.d ? '<small> (다음날)</small>' : ''}` : '';
     const extra = e.kind === 'earnings' ? [e.tentative ? '날짜 미확정(예상)' : '', isNum(e.eps_est) ? `예상 EPS $${e.eps_est}` : ''].filter(Boolean).join(' · ') : e.kind === 'fomc' ? e.detail : (e.detail || '');
@@ -1424,9 +1429,9 @@ function viewCalendar() {
   };
   const failed = Object.entries(C.sources || {}).filter(([, v]) => !v.ok || v.warning);
   $('#view').innerHTML = `<div class="card"><div class="card-h"><span>다가오는 일정 ${evs.filter((e) => e.d >= today).length}건 · 앞으로 60일</span><span class="mute" style="font-weight:400;font-size:11.5px">시각은 한국 시간 · 날짜는 미국 기준 · 갱신 ${esc(C.updated_at_utc)}</span></div>
-    <div class="chips">${[['all', '전체'], ['macro', '경제지표'], ['fomc', 'FOMC'], ['earnings', '실적']].map(([k, t]) => `<button class="chip ${f === k ? 'on' : ''}" data-calf="${k}">${t}</button>`).join('')}<button class="chip ${onlyImp ? 'on' : ''}" data-calimp="1">중요한 것만</button></div>
+    <div class="chips">${[['all', '전체'], ['macro', '경제지표'], ['fomc', 'FOMC'], ['earnings', '실적'], ['holiday', '휴장']].map(([k, t]) => `<button class="chip ${f === k ? 'on' : ''}" data-calf="${k}">${t}</button>`).join('')}<button class="chip ${onlyImp ? 'on' : ''}" data-calimp="1">중요한 것만</button></div>
     ${days.map((d) => `<div class="cal-day ${d < today ? 'past' : ''}"><div class="cal-date"><b>${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))} (${WD[new Date(d + 'T12:00:00').getDay()]})</b><span class="mute" style="font-size:11.5px">${rel(d)}</span></div><div>${evs.filter((e) => e.d === d).map(evRow).join('')}</div></div>`).join('') || '<div class="empty">조건에 맞는 일정이 없습니다.</div>'}
-    <div class="note">출처: 미국 노동통계국(BLS)·경제분석국(BEA) 공식 발표 일정, <a href="${esc(C.fomc_source)}" target="_blank" rel="noopener" style="text-decoration:underline">연준 FOMC 일정</a>, 실적 발표일은 Yahoo Finance(yfinance). 굵은 글씨는 시장을 크게 움직이는 발표입니다. 실적 날짜는 회사 확정 전에는 예상일이라 바뀔 수 있습니다.${(() => { const cov = Object.entries(C.sources || {}).filter(([k, v]) => v.ok && v.until && (k === 'BLS' || k === 'BEA')); return cov.length ? `<br />공개된 일정 범위: ${cov.map(([k, v]) => `${k === 'BLS' ? 'CPI·고용·PPI(BLS)' : 'GDP·PCE(BEA)'} ${esc(v.until)}까지`).join(' · ')}. 그 뒤 발표일은 기관이 일정을 공개하면 자동으로 채워집니다.` : ''; })()}${failed.length ? `<br /><span class="down">일부 출처 문제: ${failed.map(([k, v]) => `${esc(k)} ${esc(v.ok ? v.warning : '받기 실패' + (v.kept ? ` (지난번 일정 ${v.kept}건 유지)` : ''))}`).join(' · ')}</span>` : ''}</div></div>`;
+    <div class="note">출처: 미국 노동통계국(BLS)·경제분석국(BEA) 공식 발표 일정, <a href="${esc(C.fomc_source)}" target="_blank" rel="noopener" style="text-decoration:underline">연준 FOMC 일정</a>, <a href="https://www.nyse.com/markets/hours-calendars" target="_blank" rel="noopener" style="text-decoration:underline">뉴욕증권거래소 휴장일</a>, 실적 발표일은 Yahoo Finance(yfinance). 굵은 글씨는 시장을 크게 움직이는 발표입니다. 실적 날짜는 회사 확정 전에는 예상일이라 바뀔 수 있습니다.${(() => { const cov = Object.entries(C.sources || {}).filter(([k, v]) => v.ok && v.until && (k === 'BLS' || k === 'BEA')); return cov.length ? `<br />공개된 일정 범위: ${cov.map(([k, v]) => `${k === 'BLS' ? 'CPI·고용·PPI(BLS)' : 'GDP·PCE(BEA)'} ${esc(v.until)}까지`).join(' · ')}. 그 뒤 발표일은 기관이 일정을 공개하면 자동으로 채워집니다.` : ''; })()}${failed.length ? `<br /><span class="down">일부 출처 문제: ${failed.map(([k, v]) => `${esc(k)} ${esc(v.ok ? v.warning : '받기 실패' + (v.kept ? ` (지난번 일정 ${v.kept}건 유지)` : ''))}`).join(' · ')}</span>` : ''}</div></div>`;
   $('#view').onclick = (e) => {
     const b = e.target.closest('[data-calf]'); if (b) { S.calF = b.dataset.calf; viewCalendar(); return; }
     if (e.target.closest('[data-calimp]')) { S.calImp = !S.calImp; viewCalendar(); }
@@ -1456,6 +1461,7 @@ function statusSources() {
     { name: 'AI 종목 개별 점검', wf: 'ai-fund-check.yml', sched: '화~토 오후', maxH: 80, has: S.hfChecks !== null, t: S.hfChecks?.updated_at_utc },
     { name: '시장환경점수·경제지표', wf: 'market-env.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.me, t: S.me?.updated_at_utc, err: S.me && 'policy_range' in S.me && !S.me.policy_range ? '기준금리 목표 범위를 받지 못함' : null },
     { name: '경제 일정', wf: 'calendar.yml', sched: '매일', maxH: 30, has: !!S.cal, t: S.cal?.updated_at_utc, err: calBad.length ? calBad.join(' / ') : null, warn: calWarn.join(' ') || null },
+    { name: '종목별 EPS·분기 실적', wf: 'calendar.yml', sched: '매일', maxH: 30, has: S.fund !== null, t: S.fund?.updated_at_utc, warn: S.fund?.errors?.length ? `이번에 못 받아 이전 값을 쓰는 종목 ${S.fund.errors.length}개` : null },
     { name: '선물·옵션 포지션', wf: 'positions.yml', sched: '평일 장 시작 전', maxH: 80, has: !!S.pos, t: S.pos?.updated_at_utc, err: S.pos?.errors?.length ? S.pos.errors.join(' / ') : null, warn: S.pos?.no_oi?.length ? `야후가 선물 미결제약정(${S.pos.no_oi.join(', ')})을 주지 않아 마지막으로 받은 값이나 CFTC 주간 값을 표시합니다. 옵션과 CFTC 자료는 이와 별개로 받습니다.` : null },
     { name: '거장 13F', wf: 'update-13f.yml', sched: '매일 (분기마다 새 공시)', maxH: 30, has: !!S.f13, t: S.f13?.generated_at_utc, warn: S.f13?.errors?.length ? `일부 기관 ${S.f13.errors.length}곳 수집 오류` : null },
     { name: '점수 백테스트', wf: 'backtest.yml', sched: '매주 금요일 장 마감 후', maxH: 24 * 8 + 6, has: !!S.bt, t: S.bt?.generated_at_utc },
@@ -1478,7 +1484,7 @@ function renderStatusBadge() {
   el.title = bad ? `데이터 ${bad}개가 늦거나 실패했습니다. 눌러서 확인` : '모든 데이터가 제때 갱신되고 있습니다';
 }
 async function viewStatus() {
-  await loadHfChecks();
+  await Promise.all([loadHfChecks(), loadFund()]);
   const srcs = statusSources(), now = Date.now();
   const rows = (runs) => srcs.map((s) => {
     const j = judge(s, now), r = runs?.[s.wf];
@@ -1616,6 +1622,27 @@ function bindVolTip() {
   };
 }
 
+/* PER·다음 실적일·분기와 연도별 실적 (scripts/fundamentals.py) */
+function fundCard(t) {
+  const head = '<div class="card-h"><span>가치평가·실적</span><span class="mute" style="font-weight:400;font-size:11.5px">야후 파이낸스 기준 · 하루 한 번 갱신</span></div>', f = S.fund?.stocks?.[t];
+  if (!f) return `${head}<div class="empty" style="padding:18px">${S.fund === undefined ? '불러오는 중…' : '실적 자료가 없습니다.'}</div>`;
+  const p = S.quotes[t]?.p, per = (e) => (!isNum(e) || !isNum(p) ? '-' : e <= 0 ? '적자' : `${(p / e).toFixed(1)}배`), next = S.cal?.next_earnings?.[t], left = next && daysTo(next[0]);
+  const stat = (k, v, tip) => `<div title="${tip}"><div class="mute" style="font-size:11px;font-weight:400;margin-bottom:2px">${k}</div><div>${v}</div></div>`;
+  const money = (v) => (isNum(v) ? fmtUsd(v).replace('$', '') : '-'), mg = (r, n) => (r > 0 && isNum(n) ? `${((n / r) * 100).toFixed(1)}%` : '-');
+  const eps = ([, , , , a, e]) => (isNum(a) ? `${Number(a).toFixed(2)}${isNum(e) ? ` <small class="${a > e ? 'up' : a < e ? 'down' : 'mute'}">예상 ${Number(e).toFixed(2)}</small>` : ''}` : '-');
+  const tbl = (cols, rows) => `<div class="tbl-wrap"><table class="fd-t"><thead><tr>${cols.map((c, i) => `<th${i ? ' class="num"' : ''}>${c}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${cols.length}" class="empty">자료 없음</td></tr>`}</tbody></table></div>`;
+  const row = (name, r, n, more = '') => `<tr><td>${esc(name)}</td><td class="num">${money(r)}</td><td class="num">${money(n)}</td><td class="num">${mg(r, n)}</td>${more}</tr>`;
+  const cur = f.cur || 'USD';
+  return `${head}<div style="display:flex;flex-wrap:wrap;gap:10px 36px;padding:2px 14px 14px;font-size:14px;font-weight:600">
+      ${stat('PER (최근 1년 실적)', per(f.eps), '현재가 ÷ 최근 네 분기 주당순이익')}${stat('예상 PER (다음 회계연도)', per(f.fwd), '현재가 ÷ 증권사들이 예상한 주당순이익 평균')}${stat('최근 분기 매출 증가율', fmtPct(f.g), '1년 전 같은 분기와 비교')}${stat('다음 실적 발표', next && left >= 0 ? `${esc(next[0])} <span class="mute" style="font-weight:400;font-size:12px">${left ? `${left}일 뒤` : '오늘'}${next[1] ? ' · 예상일' : ''}</span>` : '-', '미국 날짜')}
+    </div>
+    <div class="two" style="gap:0 14px">
+      ${tbl(['분기', '매출', '순이익', '순이익률', 'EPS'], [...f.q].reverse().map((x) => row(x[1] ? `${x[1].replace('-', '.')}` : `${x[0].slice(2)}.${x[0][0]}분기`, x[2], x[3], `<td class="num">${eps(x)}</td>`)))}
+      ${tbl(['회계연도', '매출', '순이익', '순이익률'], [...f.y].reverse().map((x) => row(x[0], x[1], x[2])))}
+    </div>
+    <div class="note">분기는 끝난 달입니다. 매출과 순이익 단위는 ${esc(cur)}입니다.${cur !== 'USD' ? ' 표의 EPS는 현지 통화이거나 달러일 수 있습니다.' : ''} PER의 순이익에는 일회성 손익이 들어 있고, 예상 PER과 표의 EPS는 보통 이를 뺀 값이라 서로 차이가 클 수 있습니다.</div>`;
+}
+
 /* ---------------------------------------------------------------- 종목 상세 (#stock/TICKER): 흩어진 정보를 한 화면에 */
 function viewStock(arg) {
   const t = String(arg || S.sel || '').toUpperCase(), u = byTicker()[t];
@@ -1630,6 +1657,7 @@ function viewStock(arg) {
         ${stat('1주', fmtPct(q.w1))}${stat('1달', fmtPct(q.m1))}${stat('6달', fmtPct(q.m6))}${stat('올해', fmtPct(q.ytd))}${stat('1년', fmtPct(q.y1))}${stat('RSI(14)', isNum(q.rsi) ? Number(q.rsi).toFixed(0) : '-')}${stat('52주 고가', fmtPrice(q.hi))}${stat('52주 저가', fmtPrice(q.lo))}${stat('시가총액', fmtUsd(u.mc))}
       </div></div>
     <div class="card" style="margin-top:14px"><div id="tv"></div></div>
+    <div class="card" id="stFund" style="margin-top:14px">${fundCard(t)}</div>
     <div class="two" style="margin-top:14px">
       <div class="card" id="stVol">${volCard(t)}</div>
         <div class="card fill"><div class="card-h"><span>최근 뉴스·공시</span>${S.news?.tickers?.[t] ? `<a class="mute" style="font-weight:400;font-size:12px" href="#news/${esc(t)}">전체 보기 →</a>` : ''}</div>
@@ -1644,6 +1672,7 @@ function viewStock(arg) {
     </div>`;
   drawFavBar(); drawChart(); drawFits(); bindVolTip();
   if (S.intra === undefined) loadIntra().then(() => { const el = $('#stVol'); if (el && S.sel === t) { el.innerHTML = volCard(t); drawFits(); } });
+  if (S.fund === undefined) loadFund().then(() => { const el = $('#stFund'); if (el && S.sel === t) el.innerHTML = fundCard(t); });
   if (S.hfChecks === undefined) loadHfChecks().then(() => { const el = $('#stAi'); if (el && S.sel === t) el.lastElementChild.innerHTML = hfCheckResult(t); });
   $('#view').onclick = (e) => {
     const mo = e.target.closest('[data-more]'); if (mo) { const ag = mo.closest('.ag'); ag.classList.toggle('open'); mo.textContent = ag.classList.contains('open') ? '접기' : '더보기'; return; }
