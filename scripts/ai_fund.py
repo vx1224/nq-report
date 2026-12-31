@@ -138,6 +138,14 @@ def write_json(path: Path, data) -> None:
 
 
 # ---------------------------------------------------------------- 데이터 (yfinance)
+def closed_only(df: pd.DataFrame, now: datetime | None = None) -> pd.DataFrame:
+    """장중에 실행하면 오늘 행은 아직 확정 종가가 아니다 → 뺀다 (ai_score.py 도 쓴다)."""
+    ny = now or datetime.now(ZoneInfo("America/New_York"))
+    last = df.index[-1] if len(df) else None
+    today = (last.date() if hasattr(last, "date") else last) == ny.date()
+    return df.iloc[:-1] if today and (ny.hour, ny.minute) < (16, 20) else df
+
+
 def download_closes(tickers: list[str], field: str = "Close", period: str = "14mo") -> pd.DataFrame:
     try:
         df = yf.download(tickers, period=period, interval="1d", auto_adjust=True, progress=False, threads=False)
@@ -162,12 +170,7 @@ def download_closes(tickers: list[str], field: str = "Close", period: str = "14m
     if getattr(closes.index, "tz", None) is not None:
         closes.index = closes.index.tz_localize(None)
     closes.index = [d.date() if hasattr(d, "date") else d for d in closes.index]
-    closes = closes.groupby(level=0).last().sort_index().dropna(how="all")
-    # 장중에 수동 실행하면 오늘 행은 아직 확정 종가가 아니다 → 뺀다
-    ny = datetime.now(ZoneInfo("America/New_York"))
-    if len(closes) and closes.index[-1] == ny.date() and (ny.hour, ny.minute) < (16, 20):
-        closes = closes.iloc[:-1]
-    return closes
+    return closed_only(closes.groupby(level=0).last().sort_index().dropna(how="all"))
 
 
 def fill_last_close(closes: pd.DataFrame, mk: dict | None) -> pd.DataFrame:
@@ -233,6 +236,22 @@ def fix_foreign(info: dict, fx: float | None, equity: float | None, bs_debt: flo
     return out
 
 
+def drop_nonsense(snap: dict) -> dict:
+    """AI 가 근거로 쓰면 안 되는 값을 뺀다. 실제로 PEG 0.04 (GEV) 를 보고 확신 90 매수가 나온 적이 있다."""
+    ratios = ("trailing_pe", "forward_pe", "peg_ratio", "price_to_book", "ev_to_ebitda")  # 0 이하면 적자·자본 잠식이라 배수로 읽을 수 없다
+    out = {k: v for k, v in snap.items() if v is not None and not (k in ratios and v <= 0)
+           and not (k == "gross_margin_pct" and v == 0)}  # 야후는 은행의 매출총이익률을 0 으로 준다
+    pe, fwd, peg, net, op = (out.get(k) for k in ("trailing_pe", "forward_pe", "peg_ratio", "net_margin_pct", "operating_margin_pct"))
+    if peg and (not pe or pe / peg > 100):  # 이익이 해마다 두 배 넘게 는다고 본 PEG
+        out.pop("peg_ratio")
+    # 순이익률이 영업이익률보다 높고 앞으로 이익이 준다고 예상되면, 지분 매각 같은 영업 밖 이익이 최근 이익을 부풀렸을 수 있다
+    if pe and fwd and fwd > pe * 1.1 and net is not None and op is not None and net > op:
+        out.pop("peg_ratio", None)
+        out["earnings_caution"] = ("Net margin exceeds operating margin and forward P/E is above trailing P/E, so trailing earnings may include "
+                                   "one-time or non-operating gains. Trailing P/E, net margin, ROE and earnings growth may look better than the business is.")
+    return out
+
+
 def snapshot(t: str, closes: pd.DataFrame) -> dict:
     """에이전트에게 보여 줄 재무·주가 요약. 없는 값은 빠진다."""
     info = {}
@@ -279,7 +298,7 @@ def snapshot(t: str, closes: pd.DataFrame) -> dict:
         "below_52w_high_pct": num((px / s.iloc[-252:].max() - 1) * 100, 1) if px else None,
         "analyst_target_upside_pct": num((target / px - 1) * 100, 1) if target and px else None,
     }
-    return {k: v for k, v in snap.items() if v is not None}
+    return drop_nonsense(snap)
 
 
 def pead_signal(t: str, closes: pd.DataFrame, as_of: date) -> dict:
@@ -422,12 +441,13 @@ def ticker_signals(t: str, closes: pd.DataFrame, as_of: date, token: str | None,
     return signals, model, err, snap
 
 
-def decide(universe: list[str], closes: pd.DataFrame, as_of: date, reuse: dict | None = None):
-    """reuse: {티커: 신호 목록} - 같은 장 마감일 판단을 이어서 할 때 이미 의견을 받은 종목은 다시 묻지 않는다."""
+def decide(universe: list[str], closes: pd.DataFrame, as_of: date, reuse: dict | None = None, reuse_models: dict | None = None):
+    """reuse: {티커: 신호 목록} - 같은 장 마감일 판단을 이어서 할 때 이미 의견을 받은 종목은 다시 묻지 않는다. reuse_models: 그 종목들에 답한 모델."""
     models = llm.chain()
     token = "llm" if models else None  # 쓸 수 있는 모델이 하나라도 있으면 AI 판단
     signals, used, errors, skipped, failed = [], None, [], [], {}
     reuse = reuse or {}
+    by_model = {t: m for t, m in (reuse_models or {}).items() if t in reuse}  # 종목마다 실제로 답한 모델
     for i, t in enumerate(universe):
         if t in reuse:
             signals += reuse[t]
@@ -442,6 +462,8 @@ def decide(universe: list[str], closes: pd.DataFrame, as_of: date, reuse: dict |
         sigs, model, err, _ = ticker_signals(t, closes, as_of, token, models)
         signals += sigs
         used = used or model
+        if model:
+            by_model[t] = model
         if err:
             failed[t] = err
         print(f"[ai_fund] decided {t} ({i + 1}/{len(universe)}){' - ' + err[:80] if err else ''}")
@@ -462,6 +484,7 @@ def decide(universe: list[str], closes: pd.DataFrame, as_of: date, reuse: dict |
             else:
                 signals = sorted([s for s in signals if s["t"] != t] + sigs, key=lambda s: universe.index(s["t"]))
                 used = used or model
+                by_model[t] = model
                 del failed[t]
             time.sleep(CALL_GAP_SEC)
     errors += [f"{t}: {err}" for t, err in failed.items()]
@@ -498,6 +521,7 @@ def decide(universe: list[str], closes: pd.DataFrame, as_of: date, reuse: dict |
 
     decision = {
         "as_of": as_of.isoformat(), "macro": current_macro(),  # 이 판단에 쓴 금리·물가 (빈 값이면 없이 판단)
+        "models": by_model,
         "final_weights": dict(sorted(final.items(), key=lambda x: -abs(x[1]))),
         "target_weights": {t: round(w, 4) for t, w in target.items()},
         "convictions": {"legends": {t: round(c, 3) for t, c in legends.items()},
@@ -620,7 +644,7 @@ def run(state: dict) -> list[str]:
                 if x["t"] not in bad:
                     reuse.setdefault(x["t"], []).append(x)
             print(f"[ai_fund] retrying {', '.join(sorted(bad))} (keeping {len(reuse)} tickers)")
-        decision, model, errs = decide(universe, closes.loc[: date.fromisoformat(latest)], date.fromisoformat(latest), reuse)
+        decision, model, errs = decide(universe, closes.loc[: date.fromisoformat(latest)], date.fromisoformat(latest), reuse, state["decision"].get("models") if reuse else None)
         state["decision"], state["pending"] = decision, {"as_of": latest, "final_weights": decision["final_weights"]}
         state["last_decision_session"] = latest
         state["llm_model"] = model or state.get("llm_model")
@@ -628,14 +652,14 @@ def run(state: dict) -> list[str]:
     return errors
 
 
-def book_view(book: dict, marks: dict, base: float) -> tuple[dict, list]:
-    """장부 하나의 (요약, 보유 종목). base: 수익률을 재는 시작 금액"""
+def book_view(book: dict, marks: dict, base: float, since: str | None = None) -> tuple[dict, list]:
+    """장부 하나의 (요약, 보유 종목). base: 수익률을 재는 시작 금액, since: 벤치마크와 비교를 시작하는 날"""
     hist = book["nav_history"]
-    nav = hist[-1]["nav"]
+    nav, first = hist[-1]["nav"], next((h for h in hist if h["d"] == since), hist[0])
     summary = {
         "session": hist[-1]["d"], "nav": nav, "cash": round(book["cash"], 2),
         "return_pct": round((nav / base - 1) * 100, 3),
-        "bench_return_pct": round((hist[-1]["bench"] / hist[0]["bench"] - 1) * 100, 3), "since": hist[0]["d"],
+        "bench_return_pct": round((hist[-1]["bench"] / first["bench"] - 1) * 100, 3), "since": first["d"],
     }
     positions = sorted(
         [{"t": t, "shares": sh, "mark": round(marks.get(t, 0.0), 2), "value": round(sh * marks.get(t, 0.0), 2),
@@ -663,7 +687,9 @@ def export(state: dict, error: str | None, previous: dict | None) -> dict:
     elif not error:
         out["last_success_utc"] = out["updated_at_utc"]
     if hist:
-        out["summary"], out["positions"] = book_view(state, marks, state["capital"])
+        # 첫 체결일부터 비교한다: 그 전에는 전액 현금이라 QQQ 만 움직였다 (dashboard.html hfFair 와 같은 규칙)
+        out["summary"], out["positions"] = book_view(state, marks, state["capital"], state["trades"][-1]["d"] if state["trades"] else None)
+        out["sessions"] = sum(h["d"] >= out["summary"]["since"] for h in hist)
     o = state.get("open")
     if o:
         summary, positions = book_view(o, marks, o["start"]["nav"])
@@ -755,6 +781,17 @@ def self_check() -> None:
     assert m == {"as_of": "2026-12-18", "fed_funds_target_pct": "4.00-4.25", "last_fed_move": "+25bp on 2026-12-10",
                  "treasury_10y_pct": 4.98, "core_pce_yoy_pct": 3.3}, m
     assert macro_backdrop(me, None, day)["treasury_10y_pct"] == 4.99  # 시세가 없으면 FRED 값
+    # 은행 매출총이익률 0, 음수 배수, 말이 안 되는 PEG 는 AI 에게 주지 않는다. 멀쩡한 값은 그대로
+    ok = {"trailing_pe": 30.0, "forward_pe": 25.0, "peg_ratio": 1.5, "price_to_book": 9.0, "gross_margin_pct": 40.0, "net_margin_pct": 20.0, "operating_margin_pct": 30.0}
+    assert drop_nonsense({**ok, "beta": None}) == ok
+    assert drop_nonsense({"gross_margin_pct": 0.0, "price_to_book": -584.2, "ev_to_ebitda": -22006.5, "forward_pe": -62.1, "peg_ratio": 0.02, "return_1m_pct": -3.0}) == {"return_1m_pct": -3.0}
+    assert "peg_ratio" not in drop_nonsense({**ok, "trailing_pe": 26.5, "peg_ratio": 0.02}) and drop_nonsense({**ok, "trailing_pe": 6.3, "peg_ratio": 0.08})["peg_ratio"] == 0.08
+    gev = drop_nonsense({"trailing_pe": 21.2, "forward_pe": 30.4, "peg_ratio": 0.5, "net_margin_pct": 23.5, "operating_margin_pct": 8.2})
+    assert "peg_ratio" not in gev and "earnings_caution" in gev and gev["trailing_pe"] == 21.2, gev
+    # 장중이면 오늘 행을 뺀다 (날짜·Timestamp 둘 다)
+    ny = lambda h: datetime(2026, 12, 22, h, 30, tzinfo=ZoneInfo("America/New_York"))
+    for ix in ([date(2026, 12, 21), date(2026, 12, 22)], pd.to_datetime(["2026-12-21", "2026-12-22"])):
+        assert [len(closed_only(pd.DataFrame({"A": [1, 2]}, index=ix), ny(h))) for h in (10, 17)] == [1, 2]
     c = pd.DataFrame({"BRK-B": [570.0], "A": [1.0]}, index=[date(2026, 12, 21)])
     mk = {"session": "closed", "universe": {"BRK.B": {"p": 577.0, "d": "2026-12-22"}, "A": {"p": 9.0, "d": "2026-12-21"}}}
     assert len(fill_last_close(c.copy(), {**mk, "session": "regular"})) == 1
@@ -776,6 +813,7 @@ def self_check() -> None:
     assert st["open"] is o  # 두 번 시작하지 않는다
     v = export(st, None, None)
     assert v["open"]["start"]["positions"] == {"A": [5, 100.0]} and v["open"]["summary"]["close_return_pct"] == v["summary"]["return_pct"], v["open"]
+    assert (v["summary"]["since"], v["summary"]["bench_return_pct"], v["open"]["summary"]["bench_return_pct"]) == ("2026-12-23", 0.0, 2.0), v["summary"]  # 첫 체결일부터 비교
     st["pending"] = {"as_of": "2026-12-23", "final_weights": {"A": 0.5}}
     assert settle(st, "2026-12-24", {"A": 120.0, "B": 20.0}, {"B": 21.0}, 51.0) == ["A"]  # 시가가 없으면 종가로 체결하고 알린다
     # 과부하: A 는 두 번째에 답을 받고 B 는 끝까지 못 받는다. 나머지는 다시 묻지 않는다
@@ -787,10 +825,14 @@ def self_check() -> None:
         return sig, "m" if ok else None, None if ok else "gemini 503", None
     try:
         globals()["ticker_signals"], time.sleep, llm.chain = fake, lambda s: None, lambda: ["m"]
-        dec, used, errs = decide(["A", "B", "C"], pd.DataFrame({t: [1.0, 1.0] for t in "ABC"}), day)
+        px = pd.DataFrame({t: [1.0, 1.0] for t in "ABC"})
+        dec, used, errs = decide(["A", "B", "C"], px, day)
+        first = list(asked)
+        again = decide(["A", "B", "C"], px, day, {"C": [s for s in dec["signals"] if s["t"] == "C"]}, {"C": "old", "B": "x"})[0]
     finally:
         globals()["ticker_signals"], time.sleep, llm.chain = keep
-    assert asked == ["A", "B", "C", "A", "B"] and errs == ["B: gemini 503"] and used == "m", (asked, errs, used)
+    assert dec["models"] == {"A": "m", "C": "m"} and again["models"]["C"] == "old" and "B" not in again["models"], (dec["models"], again["models"])
+    assert first == ["A", "B", "C", "A", "B"] and errs == ["B: gemini 503"] and used == "m", (asked, errs, used)
     assert [(s["t"], s["abstained"]) for s in dec["signals"]] == [("A", False)] * 2 + [("B", True)] * 2 + [("C", False)] * 2, dec["signals"]
     assert macro_backdrop(me, None, date(2027, 1, 15)) == {} == macro_backdrop(None, None, day)  # 묵었거나 없으면 금리 없이
 

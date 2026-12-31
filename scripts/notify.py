@@ -139,7 +139,8 @@ def pos_msg(p: dict) -> str:
         f, o, lines = m.get("fut"), m.get("opt"), [f"**{name}**"]
         if f:
             log = f["log"]
-            lines.append(f"미결제약정 **{f['oi']:,}**" + (f" (지난 기록 대비 {f['oi'] - log[-2][1]:+,})" if len(log) > 1 else ""))
+            old = f" ({int(log[-1][0][5:7])}/{int(log[-1][0][8:])}에 받은 값)" if log[-1][0] != day else ""  # 이번에 못 받아 이전 값을 유지한 것
+            lines.append(f"미결제약정 **{f['oi']:,}**" + (old or (f" (지난 기록 대비 {f['oi'] - log[-2][1]:+,})" if len(log) > 1 else "")))
         if o:
             at = lambda w: f"**{root} {round(w[0] * o['ratio'] / 5) * 5:,}** ({(w[0] / o['spot'] - 1) * 100:+.1f}%)"
             lines += [f"풋콜 비율 **{o['put'] / o['call']:.2f}**", f"콜 최다 {at(o['call_wall'])} · 풋 최다 {at(o['put_wall'])}"]
@@ -297,6 +298,8 @@ def self_check():
         msgs, st5 = messages(st4)
         assert [c for c, _ in msgs] == ["pos", "pos"] and messages(st5)[0] == [], msgs
         assert "**120** (지난 기록 대비 +20)" in msgs[0][1] and "NQ 4,510** (+10.0%)" in msgs[0][1] and "받지 못했어요" in msgs[0][1], msgs
+        late = {**mk, "fut": {"oi": 90, "log": [["2026-12-20", 80], ["2026-12-21", 90]]}}
+        assert "**90** (12/21에 받은 값)" in pos_msg({"markets": {"nq": mk, "es": late}})
         assert "12/16 기준" in msgs[1][1] and "헤지펀드 **-5** (+3)" in msgs[1][1], msgs
         fake["positions.json"]["updated_at_utc"] = "2026-12-22 21:20 UTC"
         assert messages(st5)[0] == []  # 같은 날 다시 받은 것은 안 보냄

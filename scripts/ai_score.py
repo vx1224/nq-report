@@ -3,6 +3,7 @@
 hedge_fund.json(펀드)과 hf_checks.json(종목 점검)의 의견을 data/ai_calls.json 에 계속 쌓고, 결과를 data/ai_score.json 에 쓴다.
 - 판단 다음 거래일 종가에 사서 5·21·63거래일 뒤 종가에 판 것으로 친다(펀드 체결 방식과 같고, 미래 정보를 쓰지 않는다).
 - 같은 사람이 같은 종목에 같은 의견을 매일 반복하면 기간이 겹치므로, 채점 기간이 끝날 때까지는 한 번만 센다.
+- 같은 주에 나온 의견은 시장 분위기를 함께 타므로, 횟수(n)와 따로 서로 겹치지 않는 기간 수(p)를 센다.
 - 거장 5명 평균의 매수·매도 의견은 판단하기 전 3개월 동안 QQQ 보다 약했던 종목(weak)과 강했던 종목(strong)으로 나눠서도 채점한다.
 """
 
@@ -46,7 +47,7 @@ def harvest(hf: dict | None, checks: dict | None) -> dict:
     for s in dec.get("signals") or []:
         by.setdefault(s["t"], []).append(s)
     for t, sigs in by.items():
-        add(dec.get("as_of"), t, sigs, None, "fund")
+        add(dec.get("as_of"), t, sigs, (dec.get("models") or {}).get(t), "fund")
     return out
 
 
@@ -59,6 +60,15 @@ def signal(who: str, v: dict) -> int:
         x = v.get(who)
     cut = 0.2 if who == "all" else 0.0  # 평균은 0 근처가 흔해 어느 정도 기울어야 의견으로 친다
     return None if x is None else 1 if x > cut else -1 if x < -cut else 0
+
+
+def periods(idx, h: int) -> int:
+    """판단일 번호들에서 채점 기간(h 거래일)이 서로 겹치지 않게 고를 수 있는 최대 개수."""
+    n, end = 0, None
+    for i in sorted(set(idx)):
+        if end is None or i >= end:
+            n, end = n + 1, i + h
+    return n
 
 
 def score(calls: list[dict], closes: dict, days: list[str]) -> dict:
@@ -90,12 +100,13 @@ def score(calls: list[dict], closes: dict, days: list[str]) -> dict:
                 if s is None or (prev and prev[0] == s and i < prev[1] + h):
                     continue
                 last[(w, c["t"])] = (s, i)
-                (base if w == "base" else got[w][s]).append(ex)
+                (base if w == "base" else got[w][s]).append((ex, i))
                 if group and (w == "base" or (w == "all" and s)):
-                    split[group][s or "base"].append(ex)
+                    split[group][s or "base"].append((ex, i))
 
-        def stat(xs, side=1):
-            return {"n": len(xs), "avg": round(sum(xs) / len(xs), 2) if xs else None,
+        def stat(rows, side=1):
+            xs = [x for x, _ in rows]
+            return {"n": len(xs), "p": periods([i for _, i in rows], h), "avg": round(sum(xs) / len(xs), 2) if xs else None,
                     "hit": round(sum(x * side > 0 for x in xs) / len(xs) * 100, 1) if xs else None}
 
         out[str(h)] = {"base": stat(base), "waiting": waiting,
@@ -112,8 +123,9 @@ def self_check() -> None:
              {"d": "d00", "t": "DN", "v": v}, {"d": "d28", "t": "UP", "v": v}]
     r = score(calls, closes, days)["5"]
     b = r["who"]["buffett"]["buy"]
+    assert (periods([0, 0, 1, 4, 5, 9, 10], 5), periods([], 5), b["p"]) == (3, 0, 2), b  # d00·d05 만 겹치지 않는다
     assert b["n"] == 3 and b["hit"] == 66.7 and r["waiting"] == 1, r  # d01 은 d00 과 기간이 겹쳐 세지 않는다
-    assert r["who"]["munger"]["sell"] == {"n": 3, "avg": b["avg"], "hit": 33.3}
+    assert r["who"]["munger"]["sell"] == {"n": 3, "p": 2, "avg": b["avg"], "hit": 33.3}
     assert r["who"]["all"]["hold"] == 3 and r["who"]["lynch"]["buy"]["n"] == 0
     days = [f"d{i:03d}" for i in range(80)]  # 앞 3개월 동안 A 는 QQQ 보다 약했고 B 는 강했다. 판단 뒤에는 A 가 오르고 B 가 내린다. C 는 상장한 지 얼마 안 됐다
     closes = {BENCH: {d: 100.0 for d in days}, "A": {d: 100.0 - i if i <= 65 else 40.0 for i, d in enumerate(days)},
@@ -134,6 +146,7 @@ def main() -> int:
         print("self_check ok")
         return 0
     import yfinance as yf
+    from ai_fund import closed_only
 
     log = load(CALLS)
     if log is None and CALLS.exists():
@@ -148,7 +161,7 @@ def main() -> int:
         return 0
     CALLS.write_text('{"calls": [\n' + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]}\n", encoding="utf-8")
 
-    px = yf.download(sorted({r["t"] for r in rows} | {BENCH}), start=str(date.fromisoformat(rows[0]["d"]) - timedelta(days=110)), interval="1d", auto_adjust=True, progress=False)["Close"]
+    px = closed_only(yf.download(sorted({r["t"] for r in rows} | {BENCH}), start=str(date.fromisoformat(rows[0]["d"]) - timedelta(days=110)), interval="1d", auto_adjust=True, progress=False)["Close"])
     closes = {t: {d.strftime("%Y-%m-%d"): float(x) for d, x in px[t].dropna().items()} for t in px.columns}
     days = sorted(closes.get(BENCH) or {})
     if not days:

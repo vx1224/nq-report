@@ -2,6 +2,8 @@
 
 index.html 의 autoScores + calculateCompositeScore 를 그대로 옮겨,
 매주(5거래일) 종합 점수 상위 N 종목을 동일 비중으로 사서 다음 거래일 종가에 체결한다.
+5일 주기를 어느 날 시작하느냐에 따라 결과가 크게 달라서(2026-12 에 총수익 -21% ~ +158%),
+자금을 5등분해 하루씩 늦게 시작한 5가지를 모두 계산하고 그 평균과 범위를 쓴다.
 비교: QQQ 보유, 같은 종목군 동일 비중(매주 리밸런싱). 결과는 data/backtest.json 에 쓴다.
 
 한계: 종목군은 '지금' 시총 상위 종목(data/universe.json)이라 생존 편향이 있다.
@@ -137,22 +139,29 @@ def main():
     close, comp, qqq = close.loc[test], comp.loc[test], qqq.loc[test]
     signal_days = close.index[::REBALANCE][:-1]
 
-    top_w, eq_w = {}, {}
-    for d in signal_days:
-        c = comp.loc[d].dropna()
-        picks = c.sort_values(ascending=False).index[: a.top]
-        top_w[d] = pd.Series(1 / len(picks), index=picks)
-        eq_w[d] = pd.Series(1 / len(c), index=c.index)
-    cols = close.columns
-    top_nav, top_turn = run_portfolio(close, pd.DataFrame(top_w).T.reindex(columns=cols))
-    eq_nav, _ = run_portfolio(close, pd.DataFrame(eq_w).T.reindex(columns=cols))
-    start = close.index[1]  # 첫 체결일
-    navs = {f"점수 상위 {a.top}": top_nav, "종목군 동일비중": eq_nav, "QQQ 보유": qqq}
-    navs = {k: v.loc[start:] / v.loc[start] for k, v in navs.items()}
+    start = close.index[REBALANCE]  # 다섯 번째로 시작한 것까지 체결된 날
+    cols, tops, eqs, turns = close.columns, [], [], []
+    for k in range(REBALANCE):
+        top_w, eq_w = {}, {}
+        for d in close.index[k::REBALANCE][:-1]:
+            c = comp.loc[d].dropna()
+            picks = c.sort_values(ascending=False).index[: a.top]
+            top_w[d] = pd.Series(1 / len(picks), index=picks)
+            eq_w[d] = pd.Series(1 / len(c), index=c.index)
+        nav, turn = run_portfolio(close, pd.DataFrame(top_w).T.reindex(columns=cols))
+        tops.append(nav)
+        turns.append(turn)
+        eqs.append(run_portfolio(close, pd.DataFrame(eq_w).T.reindex(columns=cols))[0])
+    mine, eq = f"점수 상위 {a.top}", "종목군 동일비중"
+    tops, eqs = ([v.loc[start:] / v.loc[start] for v in xs] for xs in (tops, eqs))
+    navs = {mine: sum(tops) / REBALANCE, eq: sum(eqs) / REBALANCE, "QQQ 보유": qqq.loc[start:] / qqq.loc[start]}
+    starts = {k: [float(v.iloc[-1] - 1) for v in xs] for k, xs in ((mine, tops), (eq, eqs))}
+    top_turn = float(np.mean(turns))
 
     print(f"기간 {start.date()} ~ {close.index[-1].date()} · 종목 {close.shape[1]}개 · 주 1회 · 비용 {COST_BPS}bp")
     st = {k: stats(v) for k, v in navs.items()}
     print(pd.DataFrame({k: {STAT_LABEL[x]: fmt_stat(x, y) for x, y in v.items()} for k, v in st.items()}).to_string())
+    print("\n시작일별 총수익\n" + "\n".join(f"{k}: " + " ".join(f"{x:+.1%}" for x in v) for k, v in starts.items()))
     print(f"\n점수 상위 {a.top} 평균 회전율(리밸런싱당, 매수+매도): {top_turn:.0%}")
 
     ye = {k: v.resample("YE").last() for k, v in navs.items()}
@@ -183,6 +192,7 @@ def main():
                    "top": a.top, "cost_bps": COST_BPS, "rebalance_sessions": REBALANCE, "weights": WEIGHTS},
         "names": list(navs),
         "stats": {k: {x: r4(y) for x, y in v.items()} for k, v in st.items()},
+        "starts": {k: [r4(x) for x in v] for k, v in starts.items()},  # 시작일을 하루씩 늦춘 5가지의 총수익
         "turnover": r4(top_turn),
         "yearly": [{"year": int(y), **{k: r4(yearly.loc[y, k]) for k in navs}} for y in yearly.index],
         "quintiles": [r4(x) for x in qt.mean()],
