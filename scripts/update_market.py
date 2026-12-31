@@ -190,6 +190,9 @@ def fetch_quote(symbol: str, session: str = "regular", include_premarket: bool =
         if "=" not in symbol:  # 선물·환율은 거의 24시간 거래라 날짜로 비교하지 않는다
             result["d"] = f"{close.index[-1]:%Y-%m-%d}"
 
+        if symbol in INDEX_TICKERS.values():
+            result["spark"] = [round(float(x), 2) for x in close.iloc[-22:]]  # 지수 카드의 1개월 추세선
+
         if include_premarket and session == "premarket":
             if raw.get("preMarketPrice"):
                 pre = float(raw["preMarketPrice"])
@@ -257,6 +260,7 @@ def quote_from_close(close) -> dict | None:
         "n": len(close),  # 받은 거래일 수(최대 약 1년). 신규 상장 종목은 '상장 n거래일'로 표시
         "w1": ret(5),
         "m1": ret(21),
+        "m3": ret(63),
         "m6": ret(126),
         "ytd": ytd(),
         "y1": round((price - first) / first * 100, 2) if len(window) >= 200 and first > 0 else None,
@@ -432,6 +436,7 @@ def self_check() -> None:
     assert [cross_check([("BMY", "BMY", p, c)], {"BMY": ex}, "regular")["bad"] for p, c in ((55.28, -1.36), (55.28, -3.5), (50.0, -1.36))] == [[], ["BMY"], ["BMY"]]  # 배당락은 빼고, 이틀치 등락률과 틀린 가격은 그대로 잡는다
     fx = {"KRW=X": pd.Series([1342.4, 1331.51, 1339.0], index=ix("2026-12-21", "2026-12-22", "2026-12-23"))}
     assert fetch_quote("KRW=X", raw={"KRW=X": {"regularMarketPreviousClose": 1336.6}}, hist=fx)["change_pct"] == 0.18
+    assert fetch_quote("KRW=X", hist=fx)["spark"] == [1342.4, 1331.51, 1339.0] and "spark" not in fetch_quote("AAPL", hist={"AAPL": full})
     assert fetch_quote("KRW=X", raw={"AAPL": {}}, hist=fx)["price"] is None  # 시세가 비면 틀린 일봉 대신 직전 값을 쓰게 한다
     print("self_check ok")
 
