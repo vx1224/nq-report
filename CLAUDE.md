@@ -41,6 +41,7 @@ GitHub Pages가 `main` 브랜치를 그대로 서빙한다: https://vx1224.githu
 - 유료 API 금지: 무료 티어만 쓴다
 - 푸시 전에 `git pull --rebase`: 봇이 10~60분마다 `data/`를 커밋하므로 `main`이 자주 앞서 있다
 - 화면을 바꾸면 PC와 모바일(375px) 둘 다 확인. 로컬 미리보기: `py -m http.server 8765` 후 `http://127.0.0.1:8765/dashboard.html`
+- 종목이 나오는 표의 줄에는 `pk(티커)`를 붙인다. 누르면 종목 옆 창(`peek`)이 열리고, 뒤로 가기나 Esc 로 닫힌다. 첫 화면의 TOP 10·관심종목은 옆의 차트를 바꾸는 `selectStock`을 쓴다
 - 새 카드에는 `kindTag()`로 숫자의 성격(발표·공시·계산값·추정·분석가 예상·AI 의견·모의 투자·과거 시험)을 붙인다
 - 디자인: 무채색 그래파이트 배경, 강조색은 파랑 하나, 색은 상승/하락과 차트에만. 한글은 Pretendard, 숫자는 JetBrains Mono. 그라데이션·글로우·이모지 아이콘 금지
 - 이 PC에서 `python`은 Windows Store 껍데기라 `py`를 쓴다. 테스트·린터 설정은 없다
