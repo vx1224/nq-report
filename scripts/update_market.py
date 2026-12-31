@@ -107,9 +107,16 @@ def with_quote(close, r: dict | None):
     return pd.concat([close.iloc[:-1] if day == last else close, pd.Series([float(price)], index=[pd.Timestamp(day, tz=close.index.tz)])])
 
 
+def is_ex_dividend(price: float, chg: float, r: dict) -> bool:
+    """배당락일인가: 야후가 전일 종가를 배당 1회분(연 배당의 1/1·1/2·1/4·1/12)만큼 낮춰 준다. 우리는 실제 종가를 쓴다.
+    shortcut: 특별 배당은 연 배당에 없어 못 알아본다(그날 하루 '다름'으로 남음), 잦아지면 배당락일을 따로 받을 것."""
+    prev, div = r.get("regularMarketPreviousClose"), r.get("dividendRate")
+    return bool(prev and div) and any(abs((price / (1 + chg / 100) - prev) * n / div - 1) < 0.1 for n in (1, 2, 4, 12))
+
+
 def cross_check(rows: list, raw: dict, session: str) -> dict:
     """일봉으로 계산한 (이름, 야후 티커, 가격, 등락률)을 야후 묶음 시세와 대조한다.
-    등락률은 1%p 넘게 다를 때만 센다: 배당락일에는 야후가 전일 종가를 배당만큼 낮춰 조금 다르다."""
+    등락률은 1%p 넘게 다를 때만, 배당락 때문이 아니면 센다."""
     tol, n, bad = 1.0 if session == "regular" else 0.1, 0, []  # 장중에는 두 번 받는 사이에도 값이 움직인다
     for name, sym, price, chg in rows:
         r = raw.get(sym) or {}
@@ -117,7 +124,7 @@ def cross_check(rows: list, raw: dict, session: str) -> dict:
         if not p or c is None or price is None:
             continue
         n += 1
-        if abs(price / p - 1) * 100 > tol or abs((chg or 0) - c) > 1:
+        if abs(price / p - 1) * 100 > tol or (abs((chg or 0) - c) > 1 and not is_ex_dividend(price, chg or 0, r)):
             bad.append(name)
     return {"n": n, "bad": bad}
 
@@ -420,6 +427,8 @@ def self_check() -> None:
     assert with_quote(full, {"regularMarketPrice": 9, "regularMarketTime": at(18, 10)}) is full and with_quote(full, None) is full
     q = {"A": {"regularMarketPrice": 100, "regularMarketChangePercent": 0.0}, "B": {"regularMarketPrice": 50, "regularMarketChangePercent": 1.0}}
     assert cross_check([("A", "A", 100, -4.6), ("B", "B", 50.0, 1.3), ("C", "C", 1, 1)], q, "closed") == {"n": 2, "bad": ["A"]}  # 이틀치 등락률을 잡아낸다
+    ex = {"regularMarketPrice": 55.28, "regularMarketChangePercent": -0.23, "regularMarketPreviousClose": 55.405, "dividendRate": 2.54}  # 2026-12-31 BMY
+    assert [cross_check([("BMY", "BMY", p, c)], {"BMY": ex}, "regular")["bad"] for p, c in ((55.28, -1.36), (55.28, -3.5), (50.0, -1.36))] == [[], ["BMY"], ["BMY"]]  # 배당락은 빼고, 이틀치 등락률과 틀린 가격은 그대로 잡는다
     fx = {"KRW=X": pd.Series([1342.4, 1331.51, 1339.0], index=ix("2026-12-21", "2026-12-22", "2026-12-23"))}
     assert fetch_quote("KRW=X", raw={"KRW=X": {"regularMarketPreviousClose": 1336.6}}, hist=fx)["change_pct"] == 0.18
     assert fetch_quote("KRW=X", raw={"AAPL": {}}, hist=fx)["price"] is None  # 시세가 비면 틀린 일봉 대신 직전 값을 쓰게 한다
