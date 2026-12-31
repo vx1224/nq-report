@@ -1,151 +1,173 @@
 {
- "updated_at_utc": "2026-12-30 22:05:10 UTC",
+ "updated_at_utc": "2026-12-31 01:57:58 UTC",
  "since": "2026-12-04",
- "until": "2026-12-30",
+ "until": "2026-12-29",
  "calls": 669,
  "tickers": 287,
  "bench": "QQQ",
  "horizons": {
   "5": {
    "base": {
-    "n": 317,
-    "avg": -0.69,
-    "hit": 45.7
+    "n": 255,
+    "p": 3,
+    "avg": -0.86,
+    "hit": 43.1
    },
-   "waiting": 321,
+   "waiting": 384,
    "split": {
     "weak": {
      "buy": {
-      "n": 30,
-      "avg": 1.61,
-      "hit": 60.0
+      "n": 23,
+      "p": 2,
+      "avg": 2.07,
+      "hit": 65.2
      },
      "sell": {
-      "n": 34,
-      "avg": 1.07,
-      "hit": 50.0
+      "n": 27,
+      "p": 2,
+      "avg": 1.75,
+      "hit": 44.4
      },
      "base": {
-      "n": 115,
-      "avg": 0.38,
-      "hit": 49.6
+      "n": 86,
+      "p": 3,
+      "avg": 0.76,
+      "hit": 52.3
      }
     },
     "strong": {
      "buy": {
-      "n": 30,
-      "avg": -2.05,
-      "hit": 43.3
+      "n": 22,
+      "p": 2,
+      "avg": -2.65,
+      "hit": 36.4
      },
      "sell": {
-      "n": 80,
-      "avg": -0.86,
-      "hit": 50.0
+      "n": 67,
+      "p": 3,
+      "avg": -1.17,
+      "hit": 55.2
      },
      "base": {
-      "n": 199,
-      "avg": -1.44,
-      "hit": 43.2
+      "n": 167,
+      "p": 3,
+      "avg": -1.79,
+      "hit": 38.3
      }
     }
    },
    "who": {
     "buffett": {
      "buy": {
-      "n": 59,
-      "avg": -0.86,
-      "hit": 49.2
+      "n": 50,
+      "p": 3,
+      "avg": -1.12,
+      "hit": 44.0
      },
      "sell": {
-      "n": 94,
+      "n": 76,
+      "p": 3,
       "avg": 0.35,
-      "hit": 46.8
+      "hit": 46.1
      },
-     "hold": 172
+     "hold": 139
     },
     "munger": {
      "buy": {
-      "n": 72,
-      "avg": -0.8,
-      "hit": 48.6
+      "n": 59,
+      "p": 3,
+      "avg": -1.06,
+      "hit": 44.1
      },
      "sell": {
-      "n": 136,
+      "n": 109,
+      "p": 3,
       "avg": 0.18,
-      "hit": 47.1
+      "hit": 46.8
      },
-     "hold": 117
+     "hold": 97
     },
     "graham": {
      "buy": {
-      "n": 43,
-      "avg": -1.35,
-      "hit": 39.5
+      "n": 29,
+      "p": 2,
+      "avg": -1.77,
+      "hit": 31.0
      },
      "sell": {
-      "n": 233,
-      "avg": -0.39,
-      "hit": 51.9
+      "n": 202,
+      "p": 3,
+      "avg": -0.53,
+      "hit": 54.5
      },
-     "hold": 47
+     "hold": 33
     },
     "lynch": {
      "buy": {
-      "n": 124,
-      "avg": -0.17,
-      "hit": 50.0
+      "n": 95,
+      "p": 3,
+      "avg": -0.05,
+      "hit": 52.6
      },
      "sell": {
-      "n": 105,
-      "avg": -1.13,
-      "hit": 58.1
+      "n": 87,
+      "p": 3,
+      "avg": -1.54,
+      "hit": 64.4
      },
-     "hold": 92
+     "hold": 80
     },
     "druckenmiller": {
      "buy": {
-      "n": 163,
-      "avg": -0.91,
-      "hit": 42.9
+      "n": 142,
+      "p": 2,
+      "avg": -1.09,
+      "hit": 42.3
      },
      "sell": {
-      "n": 94,
-      "avg": -0.01,
-      "hit": 51.1
+      "n": 70,
+      "p": 3,
+      "avg": 0.11,
+      "hit": 52.9
      },
-     "hold": 74
+     "hold": 62
     },
     "all": {
      "buy": {
-      "n": 60,
-      "avg": -0.22,
-      "hit": 51.7
+      "n": 45,
+      "p": 3,
+      "avg": -0.24,
+      "hit": 51.1
      },
      "sell": {
-      "n": 116,
-      "avg": -0.16,
-      "hit": 50.0
+      "n": 96,
+      "p": 3,
+      "avg": -0.18,
+      "hit": 52.1
      },
-     "hold": 146
+     "hold": 120
     },
     "pead": {
      "buy": {
-      "n": 188,
-      "avg": -1.04,
-      "hit": 43.1
+      "n": 166,
+      "p": 3,
+      "avg": -1.22,
+      "hit": 41.0
      },
      "sell": {
-      "n": 92,
-      "avg": -0.45,
-      "hit": 48.9
+      "n": 74,
+      "p": 3,
+      "avg": -0.62,
+      "hit": 52.7
      },
-     "hold": 32
+     "hold": 16
     }
    }
   },
   "21": {
    "base": {
     "n": 0,
+    "p": 0,
     "avg": null,
     "hit": null
    },
@@ -154,16 +176,19 @@
     "weak": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "base": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      }
@@ -171,16 +196,19 @@
     "strong": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "base": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      }
@@ -190,11 +218,13 @@
     "buffett": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -203,11 +233,13 @@
     "munger": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -216,11 +248,13 @@
     "graham": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -229,11 +263,13 @@
     "lynch": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -242,11 +278,13 @@
     "druckenmiller": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -255,11 +293,13 @@
     "all": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -268,11 +308,13 @@
     "pead": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -283,6 +325,7 @@
   "63": {
    "base": {
     "n": 0,
+    "p": 0,
     "avg": null,
     "hit": null
    },
@@ -291,16 +334,19 @@
     "weak": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "base": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      }
@@ -308,16 +354,19 @@
     "strong": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "base": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      }
@@ -327,11 +376,13 @@
     "buffett": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -340,11 +391,13 @@
     "munger": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -353,11 +406,13 @@
     "graham": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -366,11 +421,13 @@
     "lynch": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -379,11 +436,13 @@
     "druckenmiller": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -392,11 +451,13 @@
     "all": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
@@ -405,11 +466,13 @@
     "pead": {
      "buy": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },
      "sell": {
       "n": 0,
+      "p": 0,
       "avg": null,
       "hit": null
      },

@@ -1,5 +1,5 @@
 {
- "updated_at_utc": "2026-12-30 22:04:47 UTC",
+ "updated_at_utc": "2026-12-31 01:57:37 UTC",
  "status": "ok",
  "last_error": null,
  "engine": "yfinance + Gemini (virattt/ai-hedge-fund 방식)",
@@ -60,7 +60,7 @@
  "created": "2026-12-05",
  "halted": null,
  "llm_model": "groq:openai/gpt-oss-120b",
- "sessions": 18,
+ "sessions": 16,
  "nav_history": [
   {
    "d": "2026-12-04",
@@ -3491,8 +3491,8 @@
   "nav": 102056.23,
   "cash": 5517.58,
   "return_pct": 2.056,
-  "bench_return_pct": 2.326,
-  "since": "2026-12-04"
+  "bench_return_pct": 3.063,
+  "since": "2026-12-08"
  },
  "positions": [
   {
@@ -3601,7 +3601,7 @@
    "weight_pct": -0.32
   }
  ],
- "last_success_utc": "2026-12-30 22:04:47 UTC",
+ "last_success_utc": "2026-12-31 01:57:37 UTC",
  "open": {
   "start": {
    "d": "2026-12-22",
