@@ -50,14 +50,20 @@ def contracts(root: str, today: date, ex: str = "CME", n: int = 2) -> list[str]:
     return out
 
 
+class NoValue(Exception):
+    """종목은 맞는데 Yahoo 가 미결제약정만 비워 보냄 (2026-12-30 부터 모든 선물). 수집 오류가 아니라 출처에 값이 없는 것."""
+
+
 def futures(root: str, ex: str, today: date, old_log: list) -> dict:
     rows = []
     for s in contracts(root, today, ex):
         i = yf.Ticker(s).info
-        rows.append({"s": s.split(".")[0], "name": i.get("shortName"), "oi": int(i.get("openInterest") or 0)})
+        rows.append({"s": s.split(".")[0], "name": i.get("shortName"), "oi": int(i.get("openInterest") or 0), "px": i.get("regularMarketPrice")})
     total = sum(r["oi"] for r in rows)
     if not rows[0]["oi"]:
-        raise RuntimeError(f"{rows[0]['s']} 미결제약정이 비어 있음")
+        raise (NoValue if rows[0]["px"] else RuntimeError)(f"{rows[0]['s']} 미결제약정이 비어 있음")  # 가격도 없으면 종목 코드나 접속 문제
+    for r in rows:
+        del r["px"]
     log = [x for x in old_log if x[0] != today.isoformat()] + [[today.isoformat(), total]]
     return {"contracts": rows, "oi": total, "log": log[-KEEP_LOG:]}
 
@@ -135,6 +141,19 @@ def self_check() -> None:
     old = [row(f"{2020 + i // 28}-02-{i % 28 + 1:02d}", "999", "0") for i in range(3)] + [row(f"2026-{i // 28 + 1:02d}-{i % 28 + 1:02d}", str(i), "0") for i in range(53)]
     g = cot_summary(old)
     assert g["groups"][0]["pos"] == 100 and len(g["hist"]["d"]) == 56, g["groups"][0]  # 1년보다 오래된 값은 위치 계산에서 뺀다
+    real, day = yf.Ticker, date(2026, 12, 31)
+    try:
+        for info, want in (({"regularMarketPrice": 27700.75, "openInterest": None}, NoValue), ({}, RuntimeError)):
+            yf.Ticker = lambda s, info=info: type("T", (), {"info": info})
+            try:
+                futures("NQ", "CME", day, [])
+                raise AssertionError("빈 값을 저장함")
+            except (NoValue, RuntimeError) as exc:
+                assert type(exc) is want, exc
+        yf.Ticker = lambda s: type("T", (), {"info": {"regularMarketPrice": 1.0, "openInterest": 5, "shortName": "n"}})
+        assert futures("NQ", "CME", day, [["2026-12-30", 9]]) == {"contracts": [{"s": s, "name": "n", "oi": 5} for s in ("NQH27", "NQM27")], "oi": 10, "log": [["2026-12-30", 9], ["2026-12-31", 10]]}
+    finally:
+        yf.Ticker = real
     assert max_pain(pd.Series({90.0: 10, 100.0: 50}), pd.Series({100.0: 50, 110.0: 10})) == 100
     print("self_check ok")
 
@@ -145,7 +164,7 @@ def main() -> int:
         old = json.loads(OUT.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         old = {}
-    markets, errors, done = {}, [], 0
+    markets, errors, no_oi, done = {}, [], [], 0
     for key, m in MARKETS.items():
         prev = (old.get("markets") or {}).get(key) or {}
         log = (prev.get("fut") or {}).get("log") or []
@@ -158,12 +177,16 @@ def main() -> int:
                 done += 1
             except Exception as exc:  # 못 받은 부분만 이전 값을 유지
                 cur[part] = prev.get(part)
+                if isinstance(exc, NoValue):
+                    no_oi.append(m["fut"])
+                    print(f"[positions] {exc} (Yahoo 에 값이 없음)")
+                    continue
                 errors.append(f"{m['fut']} {label}: {str(exc)[:120]}")
                 print(f"[positions] {errors[-1]}")
     if not done:
         print("[positions] 하나도 받지 못해 이전 파일을 유지합니다.")
         return 1
-    OUT.write_text(json.dumps({"updated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "errors": errors,
+    OUT.write_text(json.dumps({"updated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "errors": errors, "no_oi": no_oi,
                                "markets": markets}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"[positions] {done}/{len(MARKETS) * 3} 저장, 오류 {len(errors)}건")
     return 0

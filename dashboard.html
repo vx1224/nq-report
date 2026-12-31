@@ -1341,7 +1341,7 @@ function posHist(f, c, p) {
   return Object.fromEntries(Object.entries(c.hist).map(([k, v]) => [k, idx.map((i) => v[i])]));
 }
 /* 이번 실행에서 선물 미결제약정을 못 받아 이전 값을 보여 주는 중이면 그 값을 받은 날 */
-const posOld = (root, f) => (f && (S.pos.errors || []).some((e) => e.startsWith(`${root} 선물`)) ? meMd(f.log.at(-1)[0]) : '');
+const posOld = (root, f) => (f && (S.pos.no_oi?.includes(root) || (S.pos.errors || []).some((e) => e.startsWith(`${root} 선물`))) ? meMd(f.log.at(-1)[0]) : '');
 function posPeriod(f, c, old) {
   const p = S.posP ||= 'w', day = p === 'd', mt = day ? 'oi' : (S.posMt || 'net'), h = posHist(f, c, p), n = h.d.length, nets = ['am', 'lev', 'dealer'], cols = day ? ['oi'] : ['oi', ...nets], ks = mt === 'oi' ? ['oi'] : nets;
   const chip = (a, v, on, t) => `<button class="chip ${on ? 'on' : ''}" data-${a}="${v}">${t}</button>`;
@@ -1377,9 +1377,9 @@ function viewPositions(arg) {
   const mk = POS_MK[arg] ? arg : 'nq', [name, root] = POS_MK[mk], m = S.pos?.markets?.[mk];
   if (!m) { $('#view').innerHTML = '<div class="card"><div class="empty">아직 데이터가 없습니다. 평일 미국장이 열리기 전에 만들어집니다.</div></div>'; return; }
   const { fut: f, cot: c, opt: o } = m, g = (k) => c.groups.find((x) => x.k === k), none = '<div class="empty">이번에 받지 못했습니다.</div>';
-  const lg = f?.log || [], prev = lg[lg.length - 2], old = posOld(root, f), where = (p) => (p == null ? '' : p >= 80 ? '1년 중 매수 쪽 끝부분' : p <= 20 ? '1년 중 매도 쪽 끝부분' : '1년 중 중간 범위');
+  const lg = f?.log || [], prev = lg[lg.length - 2], old = posOld(root, f), wk = old && c && c.d > lg.at(-1)[0], where = (p) => (p == null ? '' : p >= 80 ? '1년 중 매수 쪽 끝부분' : p <= 20 ? '1년 중 매도 쪽 끝부분' : '1년 중 중간 범위');
   const boxes = [
-    f && posBox(`${root} 선물 미결제약정`, posN(f.oi), old ? `야후에 값이 없어 ${old} 값 표시` : prev ? `지난 기록(${meMd(prev[0])}) 대비 ${posS(f.oi - prev[1])}` : '비교는 다음 기록부터'),
+    f && posBox(`${root} 선물 미결제약정`, posN(wk ? c.oi : f.oi), wk ? `야후에 값이 없어 CFTC ${meMd(c.d)} 값 표시` : old ? `야후에 값이 없어 ${old} 값 표시` : prev ? `지난 기록(${meMd(prev[0])}) 대비 ${posS(f.oi - prev[1])}` : '비교는 다음 기록부터'),
     c && posBox('자산운용사 순포지션', posS(g('am').net), where(g('am').pos)),
     c && posBox('헤지펀드 순포지션', posS(g('lev').net), where(g('lev').pos)),
     o && posBox('콜이 가장 많은 위쪽 가격', `${root} ${posFut(o, o.call_wall[0])}`, `${esc(o.u)} ${o.call_wall[0]} · ${posN(o.call_wall[1])}계약`),
@@ -1456,7 +1456,7 @@ function statusSources() {
     { name: 'AI 종목 개별 점검', wf: 'ai-fund-check.yml', sched: '화~토 오후', maxH: 80, has: S.hfChecks !== null, t: S.hfChecks?.updated_at_utc },
     { name: '시장환경점수·경제지표', wf: 'market-env.yml', sched: '평일 장 마감 후', maxH: 80, has: !!S.me, t: S.me?.updated_at_utc, err: S.me && 'policy_range' in S.me && !S.me.policy_range ? '기준금리 목표 범위를 받지 못함' : null },
     { name: '경제 일정', wf: 'calendar.yml', sched: '매일', maxH: 30, has: !!S.cal, t: S.cal?.updated_at_utc, err: calBad.length ? calBad.join(' / ') : null, warn: calWarn.join(' ') || null },
-    { name: '선물·옵션 포지션', wf: 'positions.yml', sched: '평일 장 시작 전', maxH: 80, has: !!S.pos, t: S.pos?.updated_at_utc, err: S.pos?.errors?.length ? S.pos.errors.join(' / ') : null },
+    { name: '선물·옵션 포지션', wf: 'positions.yml', sched: '평일 장 시작 전', maxH: 80, has: !!S.pos, t: S.pos?.updated_at_utc, err: S.pos?.errors?.length ? S.pos.errors.join(' / ') : null, warn: S.pos?.no_oi?.length ? `야후가 선물 미결제약정(${S.pos.no_oi.join(', ')})을 주지 않아 마지막으로 받은 값이나 CFTC 주간 값을 표시합니다. 옵션과 CFTC 자료는 이와 별개로 받습니다.` : null },
     { name: '거장 13F', wf: 'update-13f.yml', sched: '매일 (분기마다 새 공시)', maxH: 30, has: !!S.f13, t: S.f13?.generated_at_utc, warn: S.f13?.errors?.length ? `일부 기관 ${S.f13.errors.length}곳 수집 오류` : null },
     { name: '점수 백테스트', wf: 'backtest.yml', sched: '매주 금요일 장 마감 후', maxH: 24 * 8 + 6, has: !!S.bt, t: S.bt?.generated_at_utc },
     { name: '종목 목록 (시총 $50B+)', wf: 'update-universe.yml', sched: '매주 일요일', maxH: 24 * 8 + 6, has: !!S.uniAt, t: S.uniAt },

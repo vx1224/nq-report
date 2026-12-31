@@ -13,7 +13,9 @@ import json
 import os
 import sys
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 STATE = DATA / "notify_state.json"
@@ -126,8 +128,9 @@ POS_MK = {"nq": ("나스닥 100", "NQ"), "es": ("S&P 500", "ES"), "rty": ("러�
 
 
 def pos_day(p: dict) -> str | None:
-    """마지막 미결제약정 기록 날짜(미국 동부)."""
-    return max((m["fut"]["log"][-1][0] for m in (p.get("markets") or {}).values() if m.get("fut")), default=None)
+    """마지막으로 받은 날짜(미국 동부). 선물 미결제약정이 비어도 옵션 요약은 보내야 해서 그 기록 날짜를 쓰지 않는다."""
+    at = p.get("updated_at_utc")
+    return at and datetime.strptime(at, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc).astimezone(ZoneInfo("America/New_York")).date().isoformat()
 
 
 def pos_msg(p: dict) -> str:
@@ -299,12 +302,13 @@ def self_check():
         assert [c for c, _ in msgs] == ["pos", "pos"] and messages(st5)[0] == [], msgs
         assert "**120** (지난 기록 대비 +20)" in msgs[0][1] and "NQ 4,510** (+10.0%)" in msgs[0][1] and "받지 못했어요" in msgs[0][1], msgs
         late = {**mk, "fut": {"oi": 90, "log": [["2026-12-20", 80], ["2026-12-21", 90]]}}
-        assert "**90** (12/21에 받은 값)" in pos_msg({"markets": {"nq": mk, "es": late}})
+        assert "**90** (12/21에 받은 값)" in pos_msg({**fake["positions.json"], "markets": {"nq": mk, "es": late}})
         assert "12/16 기준" in msgs[1][1] and "헤지펀드 **-5** (+3)" in msgs[1][1], msgs
         fake["positions.json"]["updated_at_utc"] = "2026-12-22 21:20 UTC"
         assert messages(st5)[0] == []  # 같은 날 다시 받은 것은 안 보냄
-        mk["fut"]["log"].append(["2026-12-23", 120])
-        assert len(messages(st5)[0]) == 1  # 주간 자료가 그대로면 매일 요약만
+        fake["positions.json"].update(updated_at_utc="2026-12-23 13:30 UTC", no_oi=["NQ"])
+        msgs = messages(st5)[0]
+        assert len(msgs) == 1 and "**120** (12/22에 받은 값)" in msgs[0][1] and "풋콜 비율" in msgs[0][1], msgs  # 주간 자료가 그대로면 매일 요약만. 미결제약정이 비어도 보낸다
         assert cal_msg({"today_et": "2026-12-20", "events": cal["events"]}) is None  # 일정 없으면 안 보냄
     finally:
         load = real
